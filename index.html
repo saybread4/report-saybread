@@ -83,7 +83,7 @@ main{padding:10px 12px 24px}
 .opt{display:flex;gap:7px;padding:4px;border-radius:7px;cursor:pointer;align-items:flex-start}
 .opt:hover{background:var(--soft)}
 .opt input{accent-color:var(--pr)}
-/* pemilih area KOORBAM / BAM / CABANG (daftar akun, kelola pengguna): panel mengembang di tempat (bukan melayang) agar tidak terpotong kartu/modal */
+/* pemilih area KOORBAM / BAM / Branches Detail (daftar akun, kelola pengguna): panel mengembang di tempat (bukan melayang) agar tidak terpotong kartu/modal */
 .ap{display:grid;gap:10px}
 .ap.row{grid-template-columns:repeat(var(--n,3),minmax(0,1fr));align-items:start}
 .ap.gate{gap:14px;margin-bottom:6px}
@@ -680,7 +680,7 @@ td.qc{background:var(--hl)!important;font-weight:700;color:#5b3a00}
           <div class="gf"><label for="rgNama">Nama lengkap</label><input id="rgNama" autocomplete="name"></div>
           <div class="gf"><label for="rgJab">Jabatan</label><select id="rgJab"><option value="">Pilih jabatan…</option><option value="KOORBAM">KOORBAM</option><option value="BAM">BAM</option><option value="BAS">BAS</option><option value="BASTR">BASTR</option></select></div>
           <div class="ap gate" id="rgAp"></div>
-          <div class="ghint" id="rgApHint">Pilih satu KOORBAM dan satu BAM; CABANG boleh lebih dari satu. KOORBAM / CABANG boleh dikosongkan.</div>
+          <div class="ghint" id="rgApHint">Pilih satu KOORBAM dan satu BAM; Branches Detail boleh lebih dari satu. KOORBAM / Branches Detail boleh dikosongkan.</div>
           <div class="gf"><label for="rgKontak">No. WhatsApp <span class="gopt">(opsional)</span></label><input id="rgKontak" inputmode="tel" autocomplete="tel" placeholder="Agar admin bisa menghubungi Anda"></div>
           <div class="gf pw"><label for="rgPw">Password</label><input id="rgPw" type="password" autocomplete="new-password"><button type="button" class="geye" data-for="rgPw" aria-label="Tampilkan password"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
           <div class="gf pw"><label for="rgPw2">Ulangi password</label><input id="rgPw2" type="password" autocomplete="new-password"><button type="button" class="geye" data-for="rgPw2" aria-label="Tampilkan password"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
@@ -868,11 +868,11 @@ td.qc{background:var(--hl)!important;font-weight:700;color:#5b3a00}
     <div id="bOut"><div class="card empty" style="margin-top:8px"><div class="e"><svg class="ic" aria-hidden="true"><use href="#i-building"/></svg></div><div>Pilih filter <b>BAS / BASTR / AM / AS</b>, lalu klik <b>Terapkan</b>.</div></div></div>
   </section>
 
-  <!-- ===== Halaman Rank (Cabang, Cabang PNL, BAS, BASTR, AM, AS) ===== -->
+  <!-- ===== Halaman Rank (Cabang, Branch PNL, BAS, BASTR, AM, AS) ===== -->
   <section class="page on" id="pgRank">
     <div class="card"><div class="mrow"><div class="filters four" id="fR"></div><div class="tools"><button class="b p" id="rApply" type="button"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Terapkan</button><button class="b s" id="rReset" type="button"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg>Reset</button></div></div></div>
     <div class="subbar">
-      <span class="seg big" id="rGrp"><button data-s="cab" class="on">Cabang</button><button data-s="pnl">Cabang PNL</button><button data-s="bam">BAM</button><button data-s="bas">BAS</button><button data-s="bastr">BASTR</button><button data-s="am">AM</button><button data-s="as">AS</button></span>
+      <span class="seg big" id="rGrp"><button data-s="cab" class="on">Branches Detail</button><button data-s="pnl">Branch PNL</button><button data-s="bam">BAM</button><button data-s="bas">BAS</button><button data-s="bastr">BASTR</button><button data-s="am">AM</button><button data-s="as">AS</button></span>
             <div class="subtools">
         <select id="rBln" class="sel" title="Pilih bulan"></select>
         <select id="rCmp" class="sel" title="Pembanding untuk kolom growth SPD dan varian BAP">
@@ -978,7 +978,7 @@ td.qc{background:var(--hl)!important;font-weight:700;color:#5b3a00}
  <div style="background:#fff;color:#1f2937;border-radius:16px;width:640px;max-width:100%;max-height:88vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.35)">
   <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid #e3e6ea"><b style="font-size:13px" id="arT">Area</b><button class="b s" id="arX" type="button"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div style="padding:12px"><div id="arAp"></div>
-   <div class="amn" style="padding:8px 0 0">KOORBAM dan BAM satu pilihan, CABANG boleh lebih dari satu. Dikosongkan di tingkat bawah = semua di tingkat atasnya. Perubahan berlaku saat pengguna masuk lagi.</div>
+   <div class="amn" style="padding:8px 0 0">KOORBAM dan BAM satu pilihan, Branches Detail boleh lebih dari satu. Dikosongkan di tingkat bawah = semua di tingkat atasnya. Perubahan berlaku saat pengguna masuk lagi.</div>
    <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:10px"><button class="b s" id="arNo" type="button">Batal</button><button class="b p" id="arOk" type="button">Simpan area</button></div></div>
  </div></div>
 <div id="usW" style="display:none;position:fixed;inset:0;z-index:250;background:rgba(15,23,42,.55);align-items:center;justify-content:center;padding:12px">
@@ -991,7 +991,7 @@ td.qc{background:var(--hl)!important;font-weight:700;color:#5b3a00}
     <button type="button" id="usTabX" role="tab">Reset password<span id="tabRstN"></span></button>
   </div>
   <div id="usPaneU" style="display:flex;flex-direction:column;min-height:0">
-   <div class="amn">Setiap pengguna masuk dengan <b>NIK</b>. Area = KOORBAM / BAM / CABANG yang boleh dilihat. <b>Admin Utama</b> dan <b>Administrator</b> melihat semua BAM. Password sementara hanya tampil <b>sekali</b>; pengguna wajib menggantinya saat masuk pertama.</div>
+   <div class="amn">Setiap pengguna masuk dengan <b>NIK</b>. Area = KOORBAM / BAM / Branches Detail yang boleh dilihat. <b>Admin Utama</b> dan <b>Administrator</b> melihat semua BAM. Password sementara hanya tampil <b>sekali</b>; pengguna wajib menggantinya saat masuk pertama.</div>
    <div style="display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid #e3e6ea">
     <input id="usNik" placeholder="NIK" style="width:120px" autocomplete="off">
     <input id="usNama" placeholder="Nama" style="flex:1;min-width:140px" autocomplete="off">
@@ -999,7 +999,7 @@ td.qc{background:var(--hl)!important;font-weight:700;color:#5b3a00}
     <button class="b p" id="usAdd" type="button">+ Tambah</button>
    </div>
    <div id="usApW" style="padding:8px 12px 0"><div id="usAp"></div></div>
-   <div id="usHint" class="amn" style="padding-top:2px">Area: pilih satu KOORBAM dan/atau satu BAM; CABANG boleh lebih dari satu (saling terhubung). Dikosongkan di tingkat bawah = semua di tingkat atasnya. Admin Utama dan Administrator melihat semuanya.</div>
+   <div id="usHint" class="amn" style="padding-top:2px">Area: pilih satu KOORBAM dan/atau satu BAM; Branches Detail boleh lebih dari satu (saling terhubung). Dikosongkan di tingkat bawah = semua di tingkat atasnya. Admin Utama dan Administrator melihat semuanya.</div>
    <div style="overflow:auto;padding:0 12px 12px"><table><thead><tr><th>NIK</th><th>Nama</th><th>Jabatan</th><th>Area</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="usL"><tr><td colspan="6">Memuat…</td></tr></tbody></table></div>
   </div>
   <div id="usPaneR" style="display:none;flex-direction:column;min-height:0">
@@ -1156,7 +1156,7 @@ async function doRegister(){
   const nik=v('rgNik'),nama=v('rgNama'),jab=$('#rgJab').value,kontak=v('rgKontak'),pw=$('#rgPw').value,pw2=$('#rgPw2').value;
   const area=RGP?RGP.get():null;
   if(!nik||!nama||!jab||!pw){msg('Lengkapi NIK, nama, jabatan, dan password.');return}
-  if(!RGP||!RGP.any()){msg('Pilih area Anda: minimal satu KOORBAM, BAM, atau CABANG.');return}
+  if(!RGP||!RGP.any()){msg('Pilih area Anda: minimal satu KOORBAM, BAM, atau Branches Detail.');return}
   if(pw!==pw2){msg('Ulangi password dengan benar.');return}
   $('#rgGo').disabled=true;msg('');
   try{
@@ -1244,18 +1244,18 @@ function setPending(p){
 }
 async function refreshPending(){try{const j=await api('/api/auth/me');setPending(j.pending)}catch(e){}}
 
-/* ================= PEMILIH AREA: KOORBAM / BAM / CABANG =================
-   Tiga dropdown multi-pilih yang saling terhubung dari atas ke bawah: daftar BAM mengikuti KOORBAM, daftar CABANG mengikuti KOORBAM dan BAM,
+/* ================= PEMILIH AREA: KOORBAM / BAM / Branches Detail =================
+   Tiga dropdown multi-pilih yang saling terhubung dari atas ke bawah: daftar BAM mengikuti KOORBAM, daftar Branches Detail mengikuti KOORBAM dan BAM,
    dan pilihan yang tidak cocok lagi dibuang otomatis. Data = [[koorbam, bam, cabang], ...] dari tabel toko (server).
    Dipakai di form Daftar, Kelola Pengguna (tambah & ubah area), dan persetujuan pendaftaran. Server menghitung ulang area dari pilihan ini. */
 const apU=v=>String(v==null?'':v).trim().toUpperCase();
 document.addEventListener('click',e=>document.querySelectorAll('.ap .apf.open').forEach(f=>{if(!f.contains(e.target))f.classList.remove('open')}));
 function areaPicker(root,o){
-  const KEYS=[['k','KOORBAM',0],['b','BAM',1],['c','CABANG',2]];
-  const ONE=new Set(['k','b']);   // KOORBAM dan BAM: satu pilihan saja; CABANG boleh lebih dari satu
+  const KEYS=[['k','KOORBAM',0],['b','BAM',1],['c','Branches Detail',2]];
+  const ONE=new Set(['k','b']);   // KOORBAM dan BAM: satu pilihan saja; Branches Detail boleh lebih dari satu
   let H=[];const S={k:new Map(),b:new Map(),c:new Map()},OPT={k:new Map(),b:new Map(),c:new Map()};
   const rowsFor=skip=>H.filter(r=>KEYS.every(([k,,i])=>k===skip||!S[k].size||S[k].has(apU(r[i]))));
-  // Berjenjang dari atas: KOORBAM selalu menampilkan semua pilihan, BAM mengikuti KOORBAM, CABANG mengikuti KOORBAM dan BAM.
+  // Berjenjang dari atas: KOORBAM selalu menampilkan semua pilihan, BAM mengikuti KOORBAM, Branches Detail mengikuti KOORBAM dan BAM.
   // (Pilihan di tingkat bawah tidak menyempitkan tingkat atas, sehingga KOORBAM / BAM tetap bisa dipilih lebih dari satu.)
   const rowsAbove=i=>H.filter(r=>KEYS.every(([k,,j])=>j>=i||!S[k].size||S[k].has(apU(r[j]))));
   const cascade=()=>{for(const [k,,i] of KEYS){
@@ -1310,7 +1310,7 @@ function areaPicker(root,o){
   };
 }
 const apMode=j=>j==='KOORBAM'?'k':j==='BAM'?'b':'all';   // jabatan KOORBAM memilih KOORBAM saja, BAM memilih BAM saja
-const apHint=m=>m==='k'?'Pilih satu KOORBAM. BAM dan cabang di bawahnya otomatis ikut.':m==='b'?'Pilih satu BAM. KOORBAM dan cabangnya otomatis ikut.':'Pilih satu KOORBAM dan satu BAM; CABANG boleh lebih dari satu. Pilihan saling terhubung. KOORBAM / CABANG boleh dikosongkan.';
+const apHint=m=>m==='k'?'Pilih satu KOORBAM. BAM dan cabang di bawahnya otomatis ikut.':m==='b'?'Pilih satu BAM. KOORBAM dan cabangnya otomatis ikut.':'Pilih satu KOORBAM dan satu BAM; Branches Detail boleh lebih dari satu. Pilihan saling terhubung. KOORBAM / Branches Detail boleh dikosongkan.';
 let APH=null;   // daftar [koorbam, bam, cabang] untuk form Daftar (tanpa login)
 async function apLoad(){if(APH)return APH;const j=await api('/api/auth/area-options');APH=(j&&j.h)||[];return APH}
 
@@ -1325,7 +1325,7 @@ async function usLoad(){
     $('#usJab').innerHTML=US.jabatan.map(j=>`<option value="${esc(j.key)}">${esc(j.label)}</option>`).join('');
     if(!USP){USP=areaPicker($('#usAp'));$('#usAp').classList.add('row');$('#usJab').onchange=usJabUI}
     USP.setHier(US.hier||[]);usJabUI();
-    if(!(US.hier||[]).length)$('#usHint').textContent='Data toko belum ada (impor tabel toko dulu), jadi pilihan KOORBAM / BAM / CABANG masih kosong.';
+    if(!(US.hier||[]).length)$('#usHint').textContent='Data toko belum ada (impor tabel toko dulu), jadi pilihan KOORBAM / BAM / Branches Detail masih kosong.';
     usDraw();
   }catch(e){$('#usL').innerHTML='<tr><td colspan="6" style="color:#b4361f">'+esc(e.message||e)+'</td></tr>'}
 }
@@ -1358,7 +1358,7 @@ $('#usAdd').onclick=async()=>{
   const nik=$('#usNik').value.trim(),nama=$('#usNama').value.trim(),jab=$('#usJab').value;
   if(!nik||!nama){toast('Isi NIK dan nama');return}
   try{
-    if(!FULLJ.includes(jab)&&!USP.any()){toast('Pilih area: minimal satu KOORBAM, BAM, atau CABANG');return}
+    if(!FULLJ.includes(jab)&&!USP.any()){toast('Pilih area: minimal satu KOORBAM, BAM, atau Branches Detail');return}
     await usPost({action:'create',nik,nama,jabatan:jab,area:FULLJ.includes(jab)?undefined:USP.get()});
     $('#usNik').value='';$('#usNama').value='';USP.clear();
   }catch(err){toast(err.message||'Gagal',4000)}
@@ -1376,7 +1376,7 @@ function arOpen(u){
 const arClose=()=>{$('#arW').style.display='none';ARU=null};
 $('#arX').onclick=arClose;$('#arNo').onclick=arClose;
 $('#arOk').onclick=async()=>{
-  if(!ARU)return;if(!ARP.any()){toast('Pilih minimal satu KOORBAM, BAM, atau CABANG');return}
+  if(!ARU)return;if(!ARP.any()){toast('Pilih minimal satu KOORBAM, BAM, atau Branches Detail');return}
   const b=$('#arOk');b.disabled=true;
   try{await usPost({action:'update',nik:ARU.nik,area:ARP.get()});toast('Area disimpan',2500);arClose()}
   catch(err){toast(err.message||'Gagal',4000)}finally{b.disabled=false}
@@ -1426,7 +1426,7 @@ $('#rgL').onclick=async e=>{
   try{
     if(b.dataset.a==='approve'){
       const jab=c.querySelector('.rqj').value,p=RQP.get(id);
-      if(!FULLJ.includes(jab)&&!(p&&p.any())){toast('Pilih area dulu: minimal satu KOORBAM, BAM, atau CABANG');return}
+      if(!FULLJ.includes(jab)&&!(p&&p.any())){toast('Pilih area dulu: minimal satu KOORBAM, BAM, atau Branches Detail');return}
       b.disabled=true;
       const j=await api('/api/admin/requests',{action:'approve',id,jabatan:jab,area:FULLJ.includes(jab)?undefined:p.get()});
       toast('Disetujui — '+j.nik+' sekarang bisa masuk',3500);
@@ -1454,7 +1454,7 @@ $('#rsL').onclick=async e=>{
 
 /* ================= util ================= */
 const KEYS=['cab','bas','as','tk','ds','jn'];
-const LABEL={kb:'KOORBAM',bam:'BAM',pnl:'CAB PNL',cab:'CABANG',bas:'BAS',bastr:'BASTR',am:'AM',as:'AS',tk:'KODE / TOKO',ds:'DESKRIPSI',jn:'JENIS'};
+const LABEL={kb:'KOORBAM',bam:'BAM',pnl:'BRANCH PNL',cab:'Branches Detail',bas:'BAS',bastr:'BASTR',am:'AM',as:'AS',tk:'KODE / TOKO',ds:'DESKRIPSI',jn:'JENIS'};
 const IM=8; // indeks MODIS pada baris data stock
 const COL={cab:0,bas:1,as:2,tk:3,ds:4,jn:5};
 const IQ=6,IP=7; // indeks STOCK_QTY dan QPD pada baris data stock
@@ -1749,7 +1749,7 @@ $('#bClose').onclick=()=>document.querySelectorAll('#out tr.gh.op').forEach(clos
 
 function filterText(S,jenis){
   const p=[];
-  [['cab','Cabang'],['bas','BAS'],['as','AS'],['tk','Toko']].forEach(([k,l])=>{
+  [['cab','Branches Detail'],['bas','BAS'],['as','AS'],['tk','Toko']].forEach(([k,l])=>{
     const a=[...S.sel[k]].map(v=>DL[k][v]);
     if(a.length)p.push(l+': '+(a.length<=2?a.join(', '):a.length+' dipilih'));
   });
@@ -1919,8 +1919,8 @@ function jfaBuild(r){
   const C=(v,s,o)=>{o=o||{};return`<Cell ss:StyleID="${s}"${o.i?` ss:Index="${o.i}"`:''}${o.a?` ss:MergeAcross="${o.a}"`:''}${o.d?` ss:MergeDown="${o.d}"`:''}>`+(v===''||v==null?'':`<Data ss:Type="${typeof v==='number'?'Number':'String'}">${X(v)}</Data>`)+'</Cell>'};
   const R=a=>'<Row>'+a.join('')+'</Row>';
   const pn=[...new Set(r.stores.map(s=>s[3]).filter(Boolean))].join(' & '),a=dd(r.awal),k=dd(r.akhir),t=dd(r.tgl);
-  const rows=[R([C('STOK FD SAY BREAD','t')]),R([C('CAB PNL : '+pn,'t')]),R([C('STOCK UPDATE : '+t.d+' '+t.m+' '+t.y,'t')]),R([C('SALES UPDATE : '+a.d+' - '+k.d+' '+k.m+' '+k.y,'t')])];
-  const lead=['NO.','CAB PNL','CABANG','KODE','TOKO'];
+  const rows=[R([C('STOK FD SAY BREAD','t')]),R([C('BRANCH PNL : '+pn,'t')]),R([C('STOCK UPDATE : '+t.d+' '+t.m+' '+t.y,'t')]),R([C('SALES UPDATE : '+a.d+' - '+k.d+' '+k.m+' '+k.y,'t')])];
+  const lead=['NO.','BRANCH PNL','Branches Detail','KODE','TOKO'];
   rows.push(R(lead.map(x=>C(x,'h',{d:3})).concat(B.map(b=>C(b.k,b.k==='DCF'?'g1':'g2',{i:b.c0,a:b.it.length*2+1})))));
   rows.push(R(B.flatMap(b=>b.it.flatMap((it,j)=>[C(String(it[1]),'p',j?{}:{i:b.c0}),C(String(it[2]||''),'p')]).concat([C('TOTAL STOK FD','h',{d:2}),C('TOTAL SALES','h',{d:2})]))));
   rows.push(R(B.flatMap(b=>b.it.map((it,j)=>C(it[3],'h2',j?{a:1}:{a:1,i:b.c0})))));
@@ -1953,9 +1953,9 @@ function jfaBuild(r){
   toast('Excel Stock JFA diunduh',2500);
 }
 
-/* ================= HALAMAN PERFORM TOKO & PERFORM CABANG (sub halaman: Per Tanggal & Per Item) =================
+/* ================= HALAMAN PERFORM TOKO & PERFORM Branches Detail (sub halaman: Per Tanggal & Per Item) =================
    Perform Toko   : satu toko (KODE / TOKO).
-   Perform Cabang : gabungan semua toko pada CAB PNL / CABANG yang dipilih (kosong = semua toko).
+   Perform Cabang : gabungan semua toko pada BRANCH PNL / Branches Detail yang dipilih (kosong = semua toko).
    Data dimuat per pilihan (ringan) dan disimpan di browser (MC, TC). */
 let SHOWX=false,CAPP=null,SHOWRP=false,TSEL='',TCMP=true,CM='q',MONKEY='',CMETA=null,FC=null,CHARTX=null,metaBusy=false,BGM=null,BGCHARTX=null,BGNAME='';
 let SHOWOG=false,KRIT='all',ORG=null,forceO=false;   // SHOWOG: kolom BAS/BASTR di Per Toko; KRIT: filter KRITERIA (mis. FRESH); ORG: data sheet TOKO per toko
@@ -1981,7 +1981,7 @@ function buildFC(){
   const dl={pnl:CMETA.pnl.map(x=>x||'(kosong)'),cab:CMETA.cab.map(x=>x||'(kosong)')},rk={};
   ['pnl','cab'].forEach(k=>{const idx=dl[k].map((_,i)=>i).sort((a,b)=>CO(dl[k][a],dl[k][b]));rk[k]=[];idx.forEach((v,r)=>rk[k][v]=r)});
   CMETA.src={rows:CMETA.pairs,COL:{pnl:0,cab:1},DL:dl,RK:rk};
-  CAPP=null;FC=mkFilters($('#fC'),['pnl','cab'],['pnl'],{},()=>{},CMETA.src);   // CAB PNL pilih 1; CABANG kosong = semua cabang pada PNL itu; data dimuat setelah klik Terapkan
+  CAPP=null;FC=mkFilters($('#fC'),['pnl','cab'],['pnl'],{},()=>{},CMETA.src);   // BRANCH PNL pilih 1; Branches Detail kosong = semua cabang pada PNL itu; data dimuat setelah klik Terapkan
   FC.build();FC.reset();
 }
 function loadMeta(){
@@ -2035,11 +2035,11 @@ function target(){
   const tx=a=>a.length?(a.length<=2?a.join(', '):a.length+' dipilih'):'Semua';
   const cbq=(cb.length||!SCOPE||SCOPE.all)?cb:[...new Set(st.map(s=>CMETA.cab[s[3]]))];   // cabang kosong = semua cabang dalam cakupan, bukan semua cabang di sheet
   return{mode:'cabang',key:'C|'+pn.join('~')+'|'+cbq.join('~'),pnl:pn,cab:cbq,stores:st,ns:st.length,pt:tx(pn),ct:tx(cb),
-    name:'CAB PNL: '+tx(pn)+' · CABANG: '+tx(cb)};
+    name:'BRANCH PNL: '+tx(pn)+' · Branches Detail: '+tx(cb)};
 }
 const sameTg=tg=>{const c=target();return !!c&&c.key===tg.key};
 function infoHtml(tg){
-  if(tg.mode==='cabang')return`<div class="info2"><span><small>JML TOKO</small><b>${nf(tg.ns)}</b></span><span><small>CAB PNL</small><b>${esc(tg.pt)}</b></span><span><small>CABANG</small><b>${esc(tg.ct)}</b></span></div>`;
+  if(tg.mode==='cabang')return`<div class="info2"><span><small>JML TOKO</small><b>${nf(tg.ns)}</b></span><span><small>BRANCH PNL</small><b>${esc(tg.pt)}</b></span><span><small>Branches Detail</small><b>${esc(tg.ct)}</b></span></div>`;
   const t=D.d.tk[tg.tk],fr=(bytk().get(tg.tk)||[])[0]||sbytk().get(tg.tk),am=t[2]&&t[2]!=='0'?t[2]:'';
   return`<div class="info2"><span><small>BAS</small><b>${esc(fr?DL.bas[fr[1]]:'-')}</b></span><span><small>AM</small><b>${esc(am||'-')}</b></span><span><small>AS</small><b>${esc(fr?DL.as[fr[2]]:'-')}</b></span></div>`;
 }
@@ -2049,7 +2049,7 @@ function monSelect(){
   if(isCab()&&!CMETA){loadMeta();return}
   const tg=target();
   $('#mInfo').innerHTML=tg?infoHtml(tg):'';
-  if(!tg){subPrompt(isCab()?'Pilih <b>CAB PNL</b> (dan CABANG bila perlu), lalu klik <b>Terapkan</b>.':'Pilih <b>KODE / TOKO</b> untuk menampilkan perform toko.');return}
+  if(!tg){subPrompt(isCab()?'Pilih <b>BRANCH PNL</b> (dan Branches Detail bila perlu), lalu klik <b>Terapkan</b>.':'Pilih <b>KODE / TOKO</b> untuk menampilkan perform toko.');return}
   if(tg.mode==='cabang'&&!tg.ns){subPrompt('Tidak ada toko untuk filter ini.','<svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>');return}
   isT()?ensureT(tg):SUB==='Item'?ensureM(tg):SUB==='Budged'?(window.BGV==='Toko'?ensureBgt(tg):ensureBg(tg)):ensureC(tg);
 }
@@ -2081,7 +2081,7 @@ $('#selKrit').onchange=e=>{KRIT=e.target.value;renderCab()};
 $('#bResetM').onclick=()=>{if(isCab()){if(FC)FC.reset();CAPP=null}else FM.reset();TSEL='';TCMP=true;SHOWRP=false;SHOWX=false;SHOWOG=false;KRIT='all';DSEL.clear();dsLabel();syncRp();syncOg();fillKrit();monSelect()};
 $('#bApplyC').onclick=()=>{
   if(!CMETA||!FC){toast('Memuat daftar cabang…');return}
-  if(!FC.sel.pnl.size){toast('Pilih CAB PNL dulu');return}
+  if(!FC.sel.pnl.size){toast('Pilih BRANCH PNL dulu');return}
   closeAll();CAPP={pnl:[...FC.sel.pnl],cab:[...FC.sel.cab]};monSelect();
 };
 
@@ -2236,12 +2236,12 @@ function monitorModel(){
     const b=bb=>[Math.round(bb.pr),Math.round(bb.q),Math.round(bb.r),(m.cab?Math.round(bb.qpd):n1(bb.qpd)),Math.round(bb.spd),Math.round(bb.bq),Math.round(bb.br),pz(bb.ba)];
     return b(o.p).concat(b(o.c),[pc(o.gr,1),pc(o.vr,1),pz(o.kt),Math.round(o.st),o.dsi===null?'':Math.round(o.dsi)]).filter((_,i)=>cmp||!(i<8||i===16||i===17));
   };
-  const lead=m.cab?['CAB PNL','CABANG','JML TOKO','NO','DESKRIPSI']:['KODE','TOKO','BAS','AM','AS','NO','DESKRIPSI'];
+  const lead=m.cab?['BRANCH PNL','Branches Detail','JML TOKO','NO','DESKRIPSI']:['KODE','TOKO','BAS','AM','AS','NO','DESKRIPSI'];
   const pre=m.cab?(no,name)=>[m.pt,m.ct,m.ns,no,name]:(no,name)=>[m.kode,m.toko,m.bas,m.am,m.as,no,name];
   const csv=[lead.concat(cmp?MH:[],MH,cmp?['SPD','BA%']:[],['% KONTRIBUSI','STOCK','DSI'])];
   m.rows.forEach((o,i)=>csv.push(pre(i+1,o.name).concat(raw(o))));
   csv.push(pre('','TOTAL').concat(raw(m.tot)));
-  const info=m.cab?[['JML TOKO',nf(m.ns)],['CAB PNL',m.pt],['CABANG',m.ct]]:[['BAS',m.bas||'-'],['AM',m.am||'-'],['AS',m.as||'-']];
+  const info=m.cab?[['JML TOKO',nf(m.ns)],['BRANCH PNL',m.pt],['Branches Detail',m.ct]]:[['BAS',m.bas||'-'],['AM',m.am||'-'],['AS',m.as||'-']];
   const ln=lead.length;
   const xg=cmp?[['',ln,'#1f2937'],[pL,8,'#64748b'],[cL,8,'#334155'],['GROWTH',1,'#0f766e'],['VARIAN',1,'#0f766e'],['',1,'#0f766e'],['STOCK',2,'#a16207']]
     :[['',ln,'#1f2937'],[cL,8,'#334155'],['',1,'#0f766e'],['STOCK',2,'#a16207']];
@@ -2811,7 +2811,7 @@ function rekapModel(R){
 }
 function dlTgl(f){ if(!TCUR)return; runDl(SUB==='Rekap'?rekapModel():tanggalModel(),f) }
 
-/* ================= PERFORM CABANG · PER TOKO (Top N toko: growth, SPD, %BAP, varian BAP) ================= */
+/* ================= PERFORM Branches Detail · PER TOKO (Top N toko: growth, SPD, %BAP, varian BAP) ================= */
 const CMPU={ct:false,bs:false,r:false};   // true = pengguna memilih pembanding sendiri (jangan ditimpa otomatis)
 function cmpAuto(w,last,key){   // data sudah mencapai akhir bulan -> closing bulan lalu; belum -> vs tgl yang sama
   if(CMPU[w])return;
@@ -3390,7 +3390,7 @@ const bamOf=kode=>{
     (D&&D.srows||[]).forEach(r=>{const k=norm(D.d.tk[r[3]][0]);if(!BAMM.has(k))BAMM.set(k,cb.get(norm(D.d.cab[r[0]]))||'')})}
   return BAMM.get(norm(kode))||(SCOPE&&SCOPE.bam&&!/^SEMUA/i.test(SCOPE.bam)?SCOPE.bam:'');
 };
-function bModelT(R,nm,ttl,shrt,full,bx,lead){   // lead (opsional, Map kode->[CAB PNL,CABANG]): tambah kolom CAB PNL & CABANG sebelum KODE (dipakai sheet Per Toko di Master Excel)
+function bModelT(R,nm,ttl,shrt,full,bx,lead){   // lead (opsional, Map kode->[BRANCH PNL,Branches Detail]): tambah kolom BRANCH PNL & Branches Detail sebelum KODE (dipakai sheet Per Toko di Master Excel)
   R=R||BCUR;nm=nm||BAPP.name;ttl=ttl||'Monitor Area Per Toko';const x=R.x,ex=!!x.ext,TEAL='#0f766e',SOFT='#f1f5f4',OG='#4f46e5',OGL='#eef2ff',PCT='0.0%;-0.0%;\\-';
   const od=v=>{const s=v||'-';return shrt?ogShort(s):s};   // shrt: BAS/BASTR dipendekkan ke teks setelah "-" (Perform Cabang)
   const pc=ttl==='Perform Cabang Per Toko',hd=pc?(full?['HR'].concat(lead?['PROD']:[],['SALES_QTY','SALES_RP','PPD','QPD','SPD','MARGIN','BA_QTY','BA_RP','BA %','NET MARGIN']):['HR','SLS QTY','SLS RP','PPD','QPD','SPD','BA %'])
@@ -3398,7 +3398,7 @@ function bModelT(R,nm,ttl,shrt,full,bx,lead){   // lead (opsional, Map kode->[CA
         :bx?BXH:ex?['HR','SLS RP','QPD','SPD','BA %']:['HR','QPD','SPD','BA %'];
   const bcol=bg=>hd.map(t=>({t,al:'c',bg}));
   const LD=lead?2:0,lk=k=>(lead&&lead.get(norm(k)))||['',''];
-  let head=[{t:'NO',al:'c'}].concat(lead?[{t:'CAB PNL',al:'l'},{t:'CABANG',al:'l'}]:[],[{t:'KODE',al:'c'},{t:'TOKO',al:'l'}]);const g=[['',3+LD,'#1f2937']];
+  let head=[{t:'NO',al:'c'}].concat(lead?[{t:'BRANCH PNL',al:'l'},{t:'Branches Detail',al:'l'}]:[],[{t:'KODE',al:'c'},{t:'TOKO',al:'l'}]);const g=[['',3+LD,'#1f2937']];
   if(x.cmp){head=head.concat(bcol('#748297'));g.push([x.pL,hd.length,'#64748b'])}
   head=head.concat(bcol('#475569'));g.push([x.cL,hd.length,'#334155']);
   if(x.cmp){head.push({t:'GROWTH\nSPD',al:'c',bg:TEAL,rs:1},{t:'VARIAN %\nBAP',al:'c',bg:TEAL,rs:1});g.push(['',2,TEAL])}
@@ -3493,7 +3493,7 @@ $('#basTab').onclick=e=>{
   closeAll();syncBCtl();BD?renderB():basSelect();
 };
 
-/* ================= HALAMAN RANK CABANG (agregasi SALES_TGL per CABANG / CAB PNL dalam cakupan) =================
+/* ================= HALAMAN RANK Branches Detail (agregasi SALES_TGL per Branches Detail / BRANCH PNL dalam cakupan) =================
    Server getRankCab(cabs, token): cabs kosong = semua cabang (semua BAM) dan hanya untuk administrator.
    rows server: [gi, di, SALES_QTY, SALES_RP, BA_RP, JML_TOKO, JML_TOKO_SALES>0]   (gi -> names, di -> dates)
    Tampilan meniru Monitor Area Per Toko: bulan lalu vs bulan berjalan (vs tgl yang sama / vs closing),
@@ -3502,7 +3502,7 @@ $('#basTab').onclick=e=>{
    JML TK = jumlah toko tertinggi pada periode itu. */
 let RD=null,RCUR=null,RGRP='cab',RSEL='',RSORT='growh',RCMP='same',RBLNKEY='';
 let FR=null,FRP=null,RAPP=null;const RDC=new Map();
-/* Filter Rank: KOORBAM > BAM > CAB PNL > CABANG, saling terhubung. Data baru dimuat setelah klik Terapkan (RAPP = filter yang sedang diterapkan). */
+/* Filter Rank: KOORBAM > BAM > BRANCH PNL > Branches Detail, saling terhubung. Data baru dimuat setelah klik Terapkan (RAPP = filter yang sedang diterapkan). */
 const rkNone=()=>!FR||!FR.keys.some(k=>FR.sel[k].size);
 const rkCabs=()=>{   // nama cabang dari filter yang dipilih sekarang (kosong = semua dalam cakupan)
   if(!SCOPE)return[];
@@ -3556,7 +3556,7 @@ function syncRTabs(){
   return false;
 }
 function setRGrp(g){RGRP=g;document.querySelectorAll('#rGrp button').forEach(x=>x.classList.toggle('on',x.dataset.s===g))}
-const rkPrompt=()=>{$('#rInfo').innerHTML='';$('#rOut').innerHTML='<div class="card empty" style="margin-top:8px"><div class="e"><svg class="ic" aria-hidden="true"><use href="#i-rank"/></svg></div><div>Pilih filter <b>KOORBAM / BAM / CAB PNL / CABANG</b> (boleh dikosongkan = semua), lalu klik <b>Terapkan</b>.</div></div>'};
+const rkPrompt=()=>{$('#rInfo').innerHTML='';$('#rOut').innerHTML='<div class="card empty" style="margin-top:8px"><div class="e"><svg class="ic" aria-hidden="true"><use href="#i-rank"/></svg></div><div>Pilih filter <b>KOORBAM / BAM / BRANCH PNL / Branches Detail</b> (boleh dikosongkan = semua), lalu klik <b>Terapkan</b>.</div></div>'};
 function rankSelect(){
   RCUR=null;$('#dlR button').disabled=true;
   if(!SCOPE)return;
@@ -3585,7 +3585,7 @@ function rkLoad(g){
     .finally(()=>{bt.disabled=false});
 }
 /* per[gi] = Map(tanggal 'yyyy-MM-dd' -> [SALES_QTY, SALES_RP, BA_RP, JML_TOKO, JML_TOKO_SALES>0]); last[bulan] = tanggal terakhir yang ada penjualannya */
-const GR=['cab','pnl','bam','bas','bastr','am','as'],GL={cab:'CABANG',pnl:'CAB PNL',bam:'BAM',bas:'BAS',bastr:'BASTR',am:'AM',as:'AS'};
+const GR=['cab','pnl','bam','bas','bastr','am','as'],GL={cab:'Branches Detail',pnl:'BRANCH PNL',bam:'BAM',bas:'BAS',bastr:'BASTR',am:'AM',as:'AS'};
 function prepRD(r){
   const tot=new Map();
   const add=(m,x)=>{const d=r.dates[x[1]];let o=m.get(d);if(!o)m.set(d,o=[0,0,0,0,0]);o[0]+=x[2];o[1]+=x[3];o[2]+=x[4];if(x[5]>o[3])o[3]=x[5];o[4]+=x[6]};   // o[4] = jumlah toko yang SALES_QTY-nya > 0
@@ -3652,7 +3652,7 @@ function rankCalc(grp){
   const tc=rsum(L.map(o=>o.c0)),tp=x.cmp?rsum(L.map(o=>o.p0)):null;   // TOTAL selalu dari data asli (edit hanya mengubah barisnya)
   return{grp,x,L,tc,tp,tg:rgr(tc,tp),tv:rvr(tc,tp)};
 }
-const rkOneCab=()=>!!(RD&&RD.cab&&RD.cab.names.filter(n=>n!=='(kosong)').length===1);   // hanya 1 cabang: tab Cabang PNL sama dengan Cabang, jadi disembunyikan
+const rkOneCab=()=>!!(RD&&RD.cab&&RD.cab.names.filter(n=>n!=='(kosong)').length===1);   // hanya 1 cabang: tab Branch PNL sama dengan Cabang, jadi disembunyikan
 /* Grup BAM dimuat terpisah saat tabnya dibuka (4 query tambahan), supaya pemuatan Rank biasa tidak lebih berat. */
 function loadRankBam(){
   const cur=RD,key=rkKey();
@@ -4012,7 +4012,7 @@ function salesTglModel(B,key,cm,nm){
   const N=B.last[key]||dim(key),days=[...Array(N).keys()].map(j=>j+1),wk=days.map(j=>isWk(dinfo(key,j)));
   const L=B.ks.map((k,i)=>{const d=days.map(j=>{const v=B.per[i].get(key+'-'+p2(j));return v?v[1]:0});return{k,d,t:d.reduce((a,c)=>a+c,0)}}).filter(o=>o.t>0).sort((a,c)=>c.t-a.t);
   const lab=MONF[+key.slice(5)]+' '+key.slice(0,4)+(N<dim(key)?' (1-'+N+')':'');
-  const head=[{t:'NO',al:'c'},{t:'KODE',al:'c'},{t:'TOKO',al:'l'},{t:'CABANG',al:'l'}].concat(days.map((j,i)=>({t:String(j),al:'r',bg:wk[i]?'#b4361f':'#475569'})),[{t:'TOTAL',al:'r',bg:'#0f766e'}]);
+  const head=[{t:'NO',al:'c'},{t:'KODE',al:'c'},{t:'TOKO',al:'l'},{t:'Branches Detail',al:'l'}].concat(days.map((j,i)=>({t:String(j),al:'r',bg:wk[i]?'#b4361f':'#475569'})),[{t:'TOTAL',al:'r',bg:'#0f766e'}]);
   const dc=d=>d.map((v,j)=>wk[j]?{t:v,bg:'#FDE8E2'}:v);
   const rows=L.map((o,i)=>({c:[i+1,o.k[0],o.k[1],cm.get(norm(o.k[0]))||''].concat(dc(o.d),[{t:o.t,b:1}])}));
   const tot=days.map((_,j)=>L.reduce((a,o)=>a+o.d[j],0));
@@ -4021,7 +4021,7 @@ function salesTglModel(B,key,cm,nm){
 }
 /* Stock: satu baris per toko x item (cakupan terpilih); baris tanpa stock dan tanpa QPD dilewati */
 function stockMaster(rs,plu,nm,NF){
-  const T='#1F2937',head=[['CABANG','l'],['BAS','l'],['AS','l'],['AM','l'],['KODE','l'],['TOKO','l'],['PLU','c'],['JENIS','l'],['DESKRIPSI','l'],['QPD','r'],['STOCK','r','#a16207'],['DSI','r'],['MODIS','l']].map(([t,al,bg])=>({t,al,bg:bg||T}));
+  const T='#1F2937',head=[['Branches Detail','l'],['BAS','l'],['AS','l'],['AM','l'],['KODE','l'],['TOKO','l'],['PLU','c'],['JENIS','l'],['DESKRIPSI','l'],['QPD','r'],['STOCK','r','#a16207'],['DSI','r'],['MODIS','l']].map(([t,al,bg])=>({t,al,bg:bg||T}));
   const L=rs.filter(r=>r[IQ]!==0||r[IP]>0).sort((a,b)=>RK.cab[a[0]]-RK.cab[b[0]]||RK.tk[a[3]]-RK.tk[b[3]]||b[IP]-a[IP]||b[IQ]-a[IQ]||RK.ds[a[4]]-RK.ds[b[4]]);
   const rows=L.map(r=>{
     const t=D.d.tk[r[3]],md=D.d.md[r[IM]],na=md==='Tidak Aktif',d=dsiOf(r[IQ],r[IP]),bg=na?'#FDEEEE':null;
@@ -4034,7 +4034,7 @@ function stockMaster(rs,plu,nm,NF){
 /* Sheet "Per Toko Per Tanggal": isi sama dengan sheet SALES_TGL (satu baris per toko per tanggal) + kolom BAS di belakang */
 function tglRawModel(raw,nm,allow){
   const T='#1F2937',AMB='#a16207',OG='#4f46e5';
-  const cols=[['CAB PNL','l'],['CABANG','l'],['KODE','l'],['TOKO','l'],['TANGGAL','c'],['STOCK_QTY','r',AMB],['PROD','r'],['SALES_QTY','r'],['SALES_RP','r'],['MARGIN','r'],['BA_QTY','r'],['BA_RP','r'],['BAS','l',OG]];
+  const cols=[['BRANCH PNL','l'],['Branches Detail','l'],['KODE','l'],['TOKO','l'],['TANGGAL','c'],['STOCK_QTY','r',AMB],['PROD','r'],['SALES_QTY','r'],['SALES_RP','r'],['MARGIN','r'],['BA_QTY','r'],['BA_RP','r'],['BAS','l',OG]];
   const head=cols.map(([t,al,bg])=>({t,al,bg:bg||T}));
   const num=v=>({t:v,n:v,nf:'#,##0'});
   const ym=v=>{const t=String(v==null?'':v);let m=t.match(/(\d{4})[-\/.](\d{1,2})/);if(m)return m[1]+'-'+p2(+m[2]);m=t.match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);return m?m[3]+'-'+p2(+m[2]):''};
@@ -4315,7 +4315,7 @@ bootAuth();
 </script>
 <script>
 /* ================= HALAMAN BUDGED (Perform Cabang) =================
-   Budged bulanan per CABANG dari sheet BUDGED. Pola harian = histori penjualan bulan lalu (cakupan yang sama), dinormalkan ke jumlah hari bulan ini.
+   Budged bulanan per Branches Detail dari sheet BUDGED. Pola harian = histori penjualan bulan lalu (cakupan yang sama), dinormalkan ke jumlah hari bulan ini.
    Budged BAS = budged cabang x porsi penjualan BAS di cabang itu pada bulan lalu (sheet BUDGED tidak memuat BAS). Minggu = Senin-Minggu. */
 function ensureBg(tg){
   const key=tg.key;BGNAME=tg.name||'';BGM=null;setDl();
@@ -4464,7 +4464,7 @@ function bgAnalisa(M){
 <script>
 function bgHtml(M){
   const MN=MONF[+M.key.slice(5)]+' '+M.key.slice(0,4);
-  if(!(M.B>0))return`<div class="card empty" style="margin-top:8px"><div class="e"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg></div><div><b>Belum ada budged untuk ${MN}</b><br>Isi sheet <b>BUDGED</b> (CABANG, BULAN, TAHUN, BUDGED) untuk bulan ini.${M.nobud.length?'<br><small>Cabang tanpa budged: '+M.nobud.map(esc).join(', ')+'</small>':''}${bgEmptyEdit(M)}</div></div>`;
+  if(!(M.B>0))return`<div class="card empty" style="margin-top:8px"><div class="e"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg></div><div><b>Belum ada budged untuk ${MN}</b><br>Isi sheet <b>BUDGED</b> (Branches Detail, BULAN, TAHUN, BUDGED) untuk bulan ini.${M.nobud.length?'<br><small>Cabang tanpa budged: '+M.nobud.map(esc).join(', ')+'</small>':''}${bgEmptyEdit(M)}</div></div>`;
   const achT=M.L&&M.budMtd>0?M.A/M.budMtd:null,ach=M.A/M.B,sisa=M.B-M.A,left=M.N-M.L,proy=achT!==null?achT*M.B:null;
   const kc=(l,v,s)=>`<div class="kc"><small>${l}</small><b>${v}</b><i>${s||'&nbsp;'}</i></div>`;
   const kp=`<div class="kp">`
@@ -4522,7 +4522,7 @@ function bgHtml(M){
     +`<div class="bgh">Per Hari</div>`+dayT
     +`<div class="bgh">Per Minggu (Senin–Minggu)</div>`+wT
     +`<div class="bgh">Per BAS</div>`+grp(M.bas,'BAS')
-    +(M.cabs.length>=1?`<div class="bgh">Per Cabang</div>`+grp(M.cabs,'CABANG',1):'')
+    +(M.cabs.length>=1?`<div class="bgh">Per Cabang</div>`+grp(M.cabs,'Branches Detail',1):'')
     +bgOvNote(M.key)+bgAnalisa(M)+`</div>`;
 }
 (window.__bg=window.__bg||[]).push('html');
@@ -4577,7 +4577,7 @@ function bgModels(M){
     out.push(fin(key,'Budged '+sheet+' · '+cN,sheet,gh,null,rows,[lbl,'BUDGED','PENCAPAIAN','% ACH','KURANG','PROYEKSI','% ACH S/D TGL'],[0],null));
   };
   grpM(M.bas,'BAS','Per BAS','Budged_PerBAS');
-  if(M.cabs.length>1)grpM(M.cabs,'CABANG','Per Cabang','Budged_PerCabang');
+  if(M.cabs.length>1)grpM(M.cabs,'Branches Detail','Per Cabang','Budged_PerCabang');
   return out;
 }
 function bgMenu(){
@@ -4630,7 +4630,7 @@ $('#bgOut').onclick=e=>{if(e.target.closest('#bgChartJ'))chartJpg(BGCHARTX)};
 .bgtc{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0 2px}
 </style>
 <script>
-/* ================= BUDGED · SUB HALAMAN CABANG / TOKO =================
+/* ================= BUDGED · SUB HALAMAN Branches Detail / TOKO =================
    Sub halaman Toko: budged toko = budged cabang (sheet BUDGED) dibagi menurut porsi penjualan tiap toko bulan lalu (SPD bulan lalu x jumlah hari bulan ini).
    Toko tanpa histori bulan lalu (toko baru) memakai SPD bulan ini, budged SPD-nya dibatasi BGTNEW per hari; kelebihannya dibagi ke toko lain di cabang itu,
    sehingga jumlah budged toko tetap sama dengan budged cabang. Proyeksi (hanya untuk kartu ringkasan dan SPD kebutuhan) = realisasi / porsi budged s/d tgl (sama dengan sub halaman Cabang).
@@ -4693,7 +4693,7 @@ function bgtView(R){
 }
 function bgtHtml(R){
   const MN=MONF[+R.key.slice(5)]+' '+R.key.slice(0,4),T=R.T,left=R.left;
-  if(!(T.bud>0))return`<div class="card empty" style="margin-top:8px"><div class="e"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg></div><div><b>Belum ada budged untuk ${MN}</b><br>Isi sheet <b>BUDGED</b> (CABANG, BULAN, TAHUN, BUDGED) untuk bulan ini.${R.nobud.length?'<br><small>Cabang tanpa budged: '+R.nobud.map(esc).join(', ')+'</small>':''}</div></div>`;
+  if(!(T.bud>0))return`<div class="card empty" style="margin-top:8px"><div class="e"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg></div><div><b>Belum ada budged untuk ${MN}</b><br>Isi sheet <b>BUDGED</b> (Branches Detail, BULAN, TAHUN, BUDGED) untuk bulan ini.${R.nobud.length?'<br><small>Cabang tanpa budged: '+R.nobud.map(esc).join(', ')+'</small>':''}</div></div>`;
   if(!(R.L>0))return`<div class="card empty" style="margin-top:8px"><div class="e"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg></div><div>Belum ada penjualan pada ${MN}.</div></div>`;
   const kc=(l,v,s)=>`<div class="kc"><small>${l}</small><b>${v}</b><i>${s||'&nbsp;'}</i></div>`,kur=T.bud-T.act;
   const kp=`<div class="kp">`+kc('Budged '+MN,'Rp '+bgR(T.bud),T.n+' toko · SPD target Rp '+bgR(T.bspd))
@@ -4710,7 +4710,7 @@ function bgtHtml(R){
     +`<td class="cn">${b&&o.need!==null?bgR(o.need):'-'}</td><td class="cn" style="text-align:center">${upc(o)}</td><td style="text-align:center"><span class="bqs ${o.sta==='-'?'':o.sta}">${BGTST[o.sta]}</span></td></tr>`}).join('');
   const nn=T.n||1,tot=`<tr class="tot"><td class="l" colspan="3">TOTAL (${T.n} toko)</td><td>${bgR(T.bud)}</td><td>${bgR(T.bspd)}</td><td>${bgR(T.act)}</td><td>${bgR(T.aspd)}</td><td style="text-align:center">${bgChip(T.achT)}</td>${bgKur(T.bud,T.act)}<td>${left>0?bgR(Math.max(0,kur)/left/nn):'-'}</td><td></td><td></td></tr>`;
   const hh=(t,c,x)=>`<th class="${c}"${x||''}>${t}</th>`;
-  const head=`<thead><tr>${hh('CABANG','bqi',' rowspan="2"')}${hh('KODE','bqi',' rowspan="2"')}${hh('TOKO','bqi',' rowspan="2"')}<th colspan="2" class="bqb">BUDGED ${MN.toUpperCase()}</th><th colspan="4" class="bqr">REALISASI S/D TGL ${R.L}</th><th colspan="2" class="bqn">KEBUTUHAN ${left} HARI</th>${hh('STATUS','bqi',' rowspan="2"')}</tr>`
+  const head=`<thead><tr>${hh('Branches Detail','bqi',' rowspan="2"')}${hh('KODE','bqi',' rowspan="2"')}${hh('TOKO','bqi',' rowspan="2"')}<th colspan="2" class="bqb">BUDGED ${MN.toUpperCase()}</th><th colspan="4" class="bqr">REALISASI S/D TGL ${R.L}</th><th colspan="2" class="bqn">KEBUTUHAN ${left} HARI</th>${hh('STATUS','bqi',' rowspan="2"')}</tr>`
     +`<tr>${hh('RP','bqb2')}${hh('SPD','bqb2')}${hh('RP','bqr2')}${hh('SPD','bqr2')}${hh('% ACH','bqr2',' title="Realisasi dibanding budged s/d tgl"')}${hh('KURANG','bqr2',' title="Budged sebulan dikurangi realisasi"')}${hh('SPD PERLU','bqn2',' title="SPD per hari yang dibutuhkan di sisa hari agar budged tercapai"')}${hh('NAIK','bqn2',' title="Kenaikan SPD yang dibutuhkan dibanding SPD proyeksi sisa hari"')}</tr></thead>`;
   const sel=(id,v,o)=>`<select id="${id}" class="sel">${o.map(x=>`<option value="${x[0]}"${x[0]===v?' selected':''}>${x[1]}</option>`).join('')}</select>`;
   const ctl=`<div class="bgtc">`+sel('bgtSort',BGTSORT,[['ach','Urut: % ACH terendah'],['kur','Urut: kekurangan terbesar'],['up','Urut: butuh kenaikan SPD terbesar'],['bud','Urut: budged terbesar']])
@@ -4735,7 +4735,7 @@ function bgtModel(R){
   const pc=v=>v===null||v===undefined||!isFinite(v)?{t:''}:{t:bgP(v),n:v,nf:PCT};
   const chip=v=>{const o=pc(v);if(v===null||!isFinite(v))return o;o.b=1;o.bg=v>=1?'#d1fae5':v>=0.9?'#fef3c7':'#fee2e2';o.fg=v>=1?'#047857':v>=0.9?'#92400e':'#b91c1c';return o};
   const hd=(t,bg,al)=>({t,al:al||'c',bg});
-  const head=[hd('CABANG','#334155','l'),hd('KODE','#334155','l'),hd('TOKO','#334155','l'),hd('RP','#2563eb'),hd('SPD','#2563eb'),hd('RP','#0d9488'),hd('SPD','#0d9488'),hd('% ACH\nS/D TGL','#0d9488'),hd('KURANG','#0d9488'),hd('SPD PERLU','#ea580c'),hd('NAIK SPD','#ea580c'),hd('STATUS','#334155','l')];
+  const head=[hd('Branches Detail','#334155','l'),hd('KODE','#334155','l'),hd('TOKO','#334155','l'),hd('RP','#2563eb'),hd('SPD','#2563eb'),hd('RP','#0d9488'),hd('SPD','#0d9488'),hd('% ACH\nS/D TGL','#0d9488'),hd('KURANG','#0d9488'),hd('SPD PERLU','#ea580c'),hd('NAIK SPD','#ea580c'),hd('STATUS','#334155','l')];
   const g=[['',3,'#334155'],['BUDGED '+cN,2,'#1e40af'],['REALISASI S/D TGL '+R.L,4,'#115e59'],['KEBUTUHAN '+R.left+' HARI',2,'#9a3412'],['',1,'#334155']];
   const rows=bgtView(R).map(o=>{const b=o.bud>0;return{c:[o.cab,{t:o.kode,b:1},o.toko,b?num(o.bud):{t:''},b?num(o.bspd):{t:''},num(o.act),num(o.aspd),b?chip(o.achT):{t:''},b?num(o.kur):{t:''},b&&o.need!==null?num(o.need):{t:''},b&&o.up!==null&&o.kur>0?pc(o.up):{t:''},BGTST[o.sta]]}});
   const nn=T.n||1;
@@ -4796,7 +4796,7 @@ function dlBgt(f){const R=window.BGT;if(!R){toast('Data budged toko belum siap')
 </style>
 <script>
 /* ================= HALAMAN TREND / HISTORY =================
-   Data: tabel trend (per toko per bulan) lewat fungsi Supabase api_gethistory, sudah dijumlahkan per bulan menurut filter (CAB PNL, CABANG, KODE).
+   Data: tabel trend (per toko per bulan) lewat fungsi Supabase api_gethistory, sudah dijumlahkan per bulan menurut filter (BRANCH PNL, Branches Detail, KODE).
    SPD = sales Rp / jumlah hari toko, QPD = sales qty / jumlah hari toko, BA% = BA Rp / sales Rp, JML TOKO = toko dengan sales > 0, NET MARGIN = margin - BA Rp.
    Bulan berjalan (opsional) dihitung fungsi yang sama dari data harian seluruh toko (histori trend sudah lengkap).
    Daftar cabang/toko mengikuti akses (scopeMeta) seperti halaman lain. */
@@ -4845,8 +4845,8 @@ function tqFilters(){
   const P=nm([...new Set(m.pairs.map(p=>m.pnl[p[0]]).filter(Boolean))]),C=nm([...new Set(m.pairs.filter(p=>pi<0||p[0]===pi).map(p=>m.cab[p[1]]).filter(Boolean))]);
   const op=(a,v)=>a.map(x=>`<option value="${esc(x)}"${x===v?' selected':''}>${esc(x)}</option>`).join('');
   const yrs=TD?TD.years:[],Yb=TD&&yrs.length?tqYb():0,hasCur=!!(TD&&TD.cur);
-  $('#tqF').innerHTML=`<label>CAB PNL<select id="tqPnl"><option value="">Semua</option>${op(P,TRS.pnl)}</select></label>`
-    +`<label>CABANG<select id="tqCab"><option value="">Semua</option>${op(C,TRS.cab)}</select></label>`
+  $('#tqF').innerHTML=`<label>BRANCH PNL<select id="tqPnl"><option value="">Semua</option>${op(P,TRS.pnl)}</select></label>`
+    +`<label>Branches Detail<select id="tqCab"><option value="">Semua</option>${op(C,TRS.cab)}</select></label>`
     +`<label>KODE / TOKO<input id="tqTk" list="tqDl" placeholder="Ketik kode atau nama toko" value="${esc(TRS.q)}" autocomplete="off"><datalist id="tqDl"></datalist></label>`
     +`<label>BANDINGKAN<span class="tqseg" id="tqCmp"><button data-c="1" class="${TRS.cmp===1?'on':''}">1 tahun lalu</button><button data-c="2" class="${TRS.cmp===2?'on':''}">2 tahun lalu</button></span></label>`
     +(yrs.length?`<label>TAHUN<select id="tqYr">${yrs.map(y=>`<option value="${y}"${y===Yb?' selected':''}>${y}</option>`).join('')}</select></label>`:'')
@@ -4875,7 +4875,7 @@ function tqPrep(r){
   let ly=0,lm=0;Object.keys(by).forEach(y=>Object.keys(by[y]).forEach(m=>{if(+y*100+ +m>ly*100+lm){ly=+y;lm=+m}}));
   return{by,years:[...ys].sort((a,b)=>b-a),dim:r.dim||'',ntk:+r.ntk||0,ncab:+r.ncab||0,G,cur,last:{y:ly,m:lm}};
 }
-function tqScope(){const p=[];if(TRS.pnl)p.push(TRS.pnl);if(TRS.cab)p.push(TRS.cab);if(TRS.kode){const s=TRM.stores.find(x=>x[0]===TRS.kode);p.push(TRS.kode+(s?' · '+s[1]:''))}return p.length?p.join(' › '):(PNX?'Semua CAB PNL':'Semua cabang')}
+function tqScope(){const p=[];if(TRS.pnl)p.push(TRS.pnl);if(TRS.cab)p.push(TRS.cab);if(TRS.kode){const s=TRM.stores.find(x=>x[0]===TRS.kode);p.push(TRS.kode+(s?' · '+s[1]:''))}return p.length?p.join(' › '):(PNX?'Semua BRANCH PNL':'Semua cabang')}
 function tqNotes(m,Yb,L){
   const N=[],Ly=tqLy(m,Yb,L),part=tqPart(Yb,L);
   if(m==='rp')N.push('Sales Rp dalam juta rupiah.');if(m==='nm')N.push('Net Margin = margin dikurangi BA Rp, dalam juta rupiah.');if(m==='barp')N.push('BA Rp = nilai barang afkir (BA) dalam juta rupiah; turun berarti membaik.');if(m==='pnl')N.push(PNX?'PNL dalam juta rupiah, sumber tabel pnl_cabang. Growth dihitung terhadap nilai absolut tahun pembanding.':'PNL dalam juta rupiah, dijumlahkan dari kolom pnl tabel trend. Bulan berjalan belum ada PNL. Growth dihitung terhadap nilai absolut tahun pembanding. Toko untung / rugi = jumlah toko dengan total PNL bulan itu di atas / di bawah nol.');
@@ -4972,9 +4972,9 @@ function tqRank(Yb,L){
   R=R.sort(so[TRS.rs]||so.g);const tot=R.length,show=TRS.all?R:R.slice(0,15),ck=TD.dim==='cab',pt=tqPart(Yb,mo),as=pt?'*':'';
   const opt=(a,v)=>a.map(x=>`<option value="${x[0]}"${String(x[0])===String(v)?' selected':''}>${x[1]}</option>`).join('');
   const bar=g=>g==null?'':`<i style="display:inline-block;height:5px;border-radius:3px;margin-left:6px;vertical-align:middle;width:${Math.min(40,Math.abs(g)*50).toFixed(0)}px;background:${g>=0?'#10b981':'#ef4444'}"></i>`;
-  return`<div class="tqc" style="margin-top:12px"><div class="tqrh"><h3 style="margin:0;font-size:15px">PERINGKAT ${ck?'CABANG':'TOKO'}<small style="display:block;font-size:11px;font-weight:500;color:var(--mu)">${TQN[mo-1]}${as} ${Yb} dibanding ${TQN[mo-1]} ${Yp} · ${tot} ${ck?'cabang':'toko'}${pt?' · bulan berjalan s/d tgl '+TD.cur.dt+', growth sales tidak dihitung':''}</small></h3>`
+  return`<div class="tqc" style="margin-top:12px"><div class="tqrh"><h3 style="margin:0;font-size:15px">PERINGKAT ${ck?'Branches Detail':'TOKO'}<small style="display:block;font-size:11px;font-weight:500;color:var(--mu)">${TQN[mo-1]}${as} ${Yb} dibanding ${TQN[mo-1]} ${Yp} · ${tot} ${ck?'cabang':'toko'}${pt?' · bulan berjalan s/d tgl '+TD.cur.dt+', growth sales tidak dihitung':''}</small></h3>`
    +`<span style="display:flex;gap:6px"><select id="tqRm">${opt(Array.from({length:L},(_,k)=>[k+1,TQN[k]+(tqPart(Yb,k+1)?'*':'')]),mo)}</select><select id="tqRsort">${opt([['g','Growth SPD terbesar'],['gl','Growth SPD terkecil'],['s','SPD tertinggi'],['r','Sales Rp terbesar']],TRS.rs)}</select></span></div>`
-   +`<div class="tqw"><table class="tqt"><thead><tr><th>#</th><th>${ck?'CABANG':'TOKO'}</th>${ck?'':'<th>KODE</th>'}<th>SPD ${Yb}${as}</th><th>SPD ${Yp}</th><th>GROWTH SPD</th><th>SALES ${Yb}${as} (jt)</th><th>GROWTH SALES</th><th>BA %</th><th>VARIAN BA</th></tr></thead><tbody>`
+   +`<div class="tqw"><table class="tqt"><thead><tr><th>#</th><th>${ck?'Branches Detail':'TOKO'}</th>${ck?'':'<th>KODE</th>'}<th>SPD ${Yb}${as}</th><th>SPD ${Yp}</th><th>GROWTH SPD</th><th>SALES ${Yb}${as} (jt)</th><th>GROWTH SALES</th><th>BA %</th><th>VARIAN BA</th></tr></thead><tbody>`
    +show.map((r,i)=>`<tr><td>${i+1}</td><td class="nm">${esc(r.nm)}</td>${ck?'':`<td>${esc(r.kd)}</td>`}<td>${nf(r.sc)}</td><td>${r.sp==null?'-':nf(r.sp)}</td><td>${tqGs('spd',r.gs)}${bar(r.gs)}</td><td>${nf(r.rc/1e6)}</td><td>${tqGs('rp',r.gr)}</td><td>${r.bc==null?'-':nf(r.bc*100,1)+'%'}</td><td>${tqGs('ba',r.db)}</td></tr>`).join('')
    +`</tbody></table></div>`+(tot>15?`<button class="tqmore" id="tqAll">${TRS.all?'Tampilkan 15 teratas':'Tampilkan semua ('+tot+')'}</button>`:'')+`</div>`;
 }
@@ -5143,7 +5143,7 @@ function bgBudKpi(M){
 }
 function bgEmptyEdit(M){
   if(!M.cabs.length)return'';
-  return`<div class="bgw" style="margin-top:8px"><table class="bgt"><thead><tr><th class="l">CABANG</th><th>BUDGED</th></tr></thead><tbody>${M.cabs.map(o=>`<tr><td class="l">${esc(o.name)}</td>${bgBudTd('CAB',o.name,o.bud,M.key)}</tr>`).join('')}</tbody></table></div>`;
+  return`<div class="bgw" style="margin-top:8px"><table class="bgt"><thead><tr><th class="l">Branches Detail</th><th>BUDGED</th></tr></thead><tbody>${M.cabs.map(o=>`<tr><td class="l">${esc(o.name)}</td>${bgBudTd('CAB',o.name,o.bud,M.key)}</tr>`).join('')}</tbody></table></div>`;
 }
 function bgOvNote(key){
   const n=BOV?Object.keys(BOV).filter(k=>k.slice(0,4)==='BUD|'&&k.slice(-7)===key).length:0;
@@ -5208,7 +5208,7 @@ document.addEventListener('click',e=>{
    Pengaturan bulan, pembanding, dan isi file dibuat di halaman ini (terpisah dari halaman Rank). Tombol "Master Excel" di header membuka halaman ini.
    Pembanding "Otomatis": bulan sudah penuh -> closing bulan lalu; belum penuh -> tanggal yang sama. Pilihan pembanding dan isi file diingat di browser. */
 const MXK='sb_mx_v3',MXDEF={rank:1,rekap:1,tanggal:1,item:1,toko:1,wil:1,dom:1,bap:1,tglraw:0,budged:0,budtoko:0,trend:0};
-const MXL=[['rank','Rank','Cabang, Cab PNL, BAS, BASTR, AM, AS'],['rekap','Rekap','ringkasan perform cabang'],['tanggal','Per Tanggal','tabel harian cabang per tanggal'],['item','Per Item','per deskripsi produk'],['toko','Per Toko','semua toko'],['wil','Per Wilayah','dikelompokkan menurut wilayah'],['dom','Per Domain','dikelompokkan menurut domain'],['bap','BAP Harian','BA per toko per hari'],['tglraw','Per Toko Per Tanggal','data harian mentah tiap toko'],['budged','Budged Cabang','Per Hari, Per Minggu, Per BAS, Per Cabang'],['budtoko','Budged Toko','budged dan pencapaian tiap toko'],['trend','Trend / History','SPD, QPD, Sales Rp, BA %, Jml Toko, Net Margin (6 sheet, lengkap dengan grafik, ringkasan & peringkat)']];
+const MXL=[['rank','Rank','Cabang, Branch PNL, BAS, BASTR, AM, AS'],['rekap','Rekap','ringkasan perform cabang'],['tanggal','Per Tanggal','tabel harian cabang per tanggal'],['item','Per Item','per deskripsi produk'],['toko','Per Toko','semua toko'],['wil','Per Wilayah','dikelompokkan menurut wilayah'],['dom','Per Domain','dikelompokkan menurut domain'],['bap','BAP Harian','BA per toko per hari'],['tglraw','Per Toko Per Tanggal','data harian mentah tiap toko'],['budged','Budged Cabang','Per Hari, Per Minggu, Per BAS, Per Cabang'],['budtoko','Budged Toko','budged dan pencapaian tiap toko'],['trend','Trend / History','SPD, QPD, Sales Rp, BA %, Jml Toko, Net Margin (6 sheet, lengkap dengan grafik, ringkasan & peringkat)']];
 const MXCMP=[['auto','Otomatis (disarankan)','Bulan sudah penuh: dibanding closing bulan lalu. Bulan belum penuh: dibanding tanggal yang sama bulan lalu.'],['same','Tanggal yang sama bulan lalu','Contoh: 1–28 Oktober dibanding 1–28 September.'],['closing','Closing bulan lalu (penuh)','Dibanding seluruh bulan lalu sampai akhir bulan.'],['off','Tanpa pembanding','Hanya data bulan yang dipilih.']];
 let MXS=(()=>{let s=null;try{s=JSON.parse(localStorage.getItem(MXK)||'null')}catch(e){}return{bln:'',cmp:(s&&s.cmp)||'auto',sheets:Object.assign({},MXDEF,(s&&s.sheets)||{},{tanggal:1})}})(),MXRD=null;
 const mxSave=()=>{try{localStorage.setItem(MXK,JSON.stringify({cmp:MXS.cmp,sheets:MXS.sheets}))}catch(e){}};
@@ -5304,8 +5304,8 @@ function tqSheetModel(m,Yb,L,ys,scope){
     const mo=L,ck=TD.dim==='cab',Yp=Yb-1,pt=tqPart(Yb,mo),as=pt?'*':'';
     const R=tqRows(Yb,mo).sort((a,b)=>(b.gs==null)-(a.gs==null)||b.gs-a.gs);
     if(R.length){
-      rows.push(gap(),sec('PERINGKAT '+(ck?'CABANG':'TOKO')+' · '+TQN[mo-1]+as+' '+Yb+' dibanding '+TQN[mo-1]+' '+Yp+' · '+R.length+' '+(ck?'cabang':'toko')+(pt?' · bulan berjalan s/d tgl '+TD.cur.dt+', growth sales tidak dihitung':'')+' · urut growth SPD terbesar'));
-      const H=['#  '+(ck?'CABANG':'TOKO')].concat(ck?[]:['KODE'],['SPD '+Yb+as,'SPD '+Yp,'GROWTH SPD','SALES '+Yb+as+' (jt)','GROWTH SALES','BA %','VARIAN BA']);
+      rows.push(gap(),sec('PERINGKAT '+(ck?'Branches Detail':'TOKO')+' · '+TQN[mo-1]+as+' '+Yb+' dibanding '+TQN[mo-1]+' '+Yp+' · '+R.length+' '+(ck?'cabang':'toko')+(pt?' · bulan berjalan s/d tgl '+TD.cur.dt+', growth sales tidak dihitung':'')+' · urut growth SPD terbesar'));
+      const H=['#  '+(ck?'Branches Detail':'TOKO')].concat(ck?[]:['KODE'],['SPD '+Yb+as,'SPD '+Yp,'GROWTH SPD','SALES '+Yb+as+' (jt)','GROWTH SALES','BA %','VARIAN BA']);
       rows.push({c:H.map(t=>({t,bg:'#334155',fg:'#FFFFFF',b:1}))});
       R.forEach((r,i)=>{
         const c=[{t:(i+1)+'. '+r.nm,b:1}];if(!ck)c.push({t:String(r.kd)});
@@ -5328,10 +5328,10 @@ function tqMasterModels(r,key,scope){
   }finally{TD=sD;TRS.cur=sT;TRS.cmp=sC;TRS.yr=sY;TRS.hide=sH;TQG=sG}
 }
 
-/* ================= HALAMAN PNL CABANG =================
-   Data: tabel pnl_cabang (PNL per CAB PNL per bulan, Rp) lewat fungsi Supabase api_getpnlcabang.
+/* ================= HALAMAN PNL Branches Detail =================
+   Data: tabel pnl_cabang (PNL per BRANCH PNL per bulan, Rp) lewat fungsi Supabase api_getpnlcabang.
    Tampilan disamakan dengan halaman Trend / History (kartu, grafik 3 tahun, tabel + growth + YTD, ringkasan):
-   memakai ulang fungsi tq* dengan TD / TRS sementara diganti data PNL (pnlWith). Akses BAM hanya melihat CAB PNL di cabangnya. */
+   memakai ulang fungsi tq* dengan TD / TRS sementara diganti data PNL (pnlWith). Akses BAM hanya melihat BRANCH PNL di cabangnya. */
 let PND=null,PQG=null;const PNS={pnl:'',yr:0,cmp:2,hide:{},D:null};
 function pnlWith(fn){
   const sv=[TD,TRS.cur,TRS.cmp,TRS.yr,TRS.hide,TRS.m,TQG];
@@ -5375,7 +5375,7 @@ function pnlRender(){
   D.forEach(x=>{if(!use.includes(x.c))return;const o=(by[x.y]=by[x.y]||{}),c=o[x.b]=o[x.b]||{rp:0,hr:0,ba:0,n:0,mg:0,qy:0,pn:0};c.pn+=x.v});
   PNS.D={by,years,cur:null,dim:'',ntk:0,ncab:0,last:{y:0,m:0},G:new Map()};
   const op=(a,v)=>a.map(x=>`<option value="${esc(x)}"${String(x)===String(v)?' selected':''}>${esc(x)}</option>`).join('');
-  const filt=`<div class="tqf"><label>CAB PNL<select id="pnPnl"><option value="">Semua</option>${op(cabs,sel)}</select></label>`
+  const filt=`<div class="tqf"><label>BRANCH PNL<select id="pnPnl"><option value="">Semua</option>${op(cabs,sel)}</select></label>`
     +`<label>BANDINGKAN<span class="tqseg" id="pnCmp"><button data-c="1" class="${PNS.cmp===1?'on':''}">1 tahun lalu</button><button data-c="2" class="${PNS.cmp===2?'on':''}">2 tahun lalu</button></span></label>`
     +`<label>TAHUN<select id="pnYr">${years.map(y=>`<option value="${y}"${y===PNS.yr?' selected':''}>${y}</option>`).join('')}</select></label>`
     +`<label>&nbsp;<span class="tqdl"><button id="pnRs">Reset</button></span></label></div>`;
@@ -5386,17 +5386,17 @@ function pnlRender(){
     const cards=`<div class="tqk"><div class="tqkc on" style="--kc:${mt[2]}"><small>PNL · ${TQB[L-1]} ${Yb}</small><b>${tqK(m,v)}</b>`+pys.map(y=>`<i>vs ${y}: ${tqGs(m,tqGk(m,Yb,y,L))}</i>`).join('')+`</div>`
       +`<div class="tqkc" style="--kc:#0f766e"><small>PNL YTD · JAN–${TQB[L-1]} ${Yb}</small><b>${tqK(m,ytd)}</b>`+pys.map(y=>`<i>vs ${y}: ${tqGs(m,tqG(m,ytd,tqYtd(y,L,m)))}</i>`).join('')+`</div></div>`;
     const lg=ys.map((y,i)=>`<button class="tqlg${TRS.hide[y]?' off':''}" data-y="${y}"><i style="background:${TQC[i]}"></i>${y}</button>`).join('');
-    const scope=sel||'Semua CAB PNL';
-    const hd=`<div class="tqch"><h3>TREND PNL<small>${esc(scope)} · data s/d ${TQN[L-1]} ${Yb} · ${nAct} CAB PNL</small></h3><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${lg}<span class="tqdl"><button data-d="jpg">Gambar (JPG)</button><button data-d="xls">Excel</button></span></div></div>`;
+    const scope=sel||'Semua BRANCH PNL';
+    const hd=`<div class="tqch"><h3>TREND PNL<small>${esc(scope)} · data s/d ${TQN[L-1]} ${Yb} · ${nAct} BRANCH PNL</small></h3><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${lg}<span class="tqdl"><button data-d="jpg">Gambar (JPG)</button><button data-d="xls">Excel</button></span></div></div>`;
     const cells=y=>Array.from({length:12},(_,k)=>`<td${(tqVal(y,k+1,m)||0)<0?' style="color:#dc2626"':''}>${tqCell(y,k+1,m)}</td>`).join('')+`<td class="ytd">${tqT(m,tqYtd(y,L,m))}</td>`;
     let tb=`<div class="tqw"><table class="tqt"><thead><tr><th>TAHUN</th>${TQB.map(x=>`<th>${x}</th>`).join('')}<th class="ytd">YTD ${TQB[L-1]}</th></tr></thead><tbody>`;
     ys.slice().reverse().forEach(y=>{tb+=`<tr class="${y===Yb?'base':''}"><td class="y"><i style="background:${TQC[ys.indexOf(y)]}"></i>${y}</td>${cells(y)}</tr>`});
     pys.forEach(py=>{tb+=`<tr class="gr"><td class="y">Growth vs ${py}</td>`+Array.from({length:12},(_,k)=>`<td>${tqGs(m,tqGk(m,Yb,py,k+1))}</td>`).join('')+`<td class="ytd">${tqGs(m,tqG(m,tqYtd(Yb,L,m),tqYtd(py,L,m)))}</td></tr>`});
     tb+=`</tbody></table></div>`;
     const chart=tqSvg(ys,m);PQG=TQG;
-    // rincian per CAB PNL untuk tahun terpilih
+    // rincian per BRANCH PNL untuk tahun terpilih
     const rc=c=>{let t=null;const tds=Array.from({length:12},(_,k)=>{const x=D.find(z=>z.c===c&&z.y===Yb&&z.b===k+1),n=x?x.v:null;if(n!=null)t=(t||0)+n;return n==null?'<td></td>':`<td${n<0?' style="color:#dc2626"':''}>${nf(n/1e6)}</td>`}).join('');return`<tr><td class="nm">${esc(c)}</td>${tds}<td class="ytd"${t<0?' style="color:#dc2626"':''}>${t==null?'':nf(t/1e6)}</td></tr>`};
-    const det=sel?'':`<div class="tqc" style="margin-top:12px"><div class="tqrh"><h3 style="margin:0;font-size:15px">PNL PER CAB PNL<small style="display:block;font-size:11px;font-weight:500;color:var(--mu)">${Yb} · dalam juta rupiah · ${cabs.length} CAB PNL</small></h3></div><div class="tqw"><table class="tqt"><thead><tr><th>CAB PNL</th>${TQB.map(x=>`<th>${x}</th>`).join('')}<th class="ytd">TOTAL</th></tr></thead><tbody>${cabs.map(rc).join('')}</tbody></table></div></div>`;
+    const det=sel?'':`<div class="tqc" style="margin-top:12px"><div class="tqrh"><h3 style="margin:0;font-size:15px">PNL PER BRANCH PNL<small style="display:block;font-size:11px;font-weight:500;color:var(--mu)">${Yb} · dalam juta rupiah · ${cabs.length} BRANCH PNL</small></h3></div><div class="tqw"><table class="tqt"><thead><tr><th>BRANCH PNL</th>${TQB.map(x=>`<th>${x}</th>`).join('')}<th class="ytd">TOTAL</th></tr></thead><tbody>${cabs.map(rc).join('')}</tbody></table></div></div>`;
     return cards+`<div class="tqc">${hd}<div class="tqcw" id="tqChart">${chart}<div class="tqtip" id="tqTip"></div></div>${tb}</div>`+tqInsight(ys,Yb,L,m)+det;
   });
   root.innerHTML=`<div class="tq">${filt}<div id="pnBody">${body}</div></div>`;
