@@ -5448,7 +5448,9 @@ function pn(v,int,fm){let s=String(v).trim().replace(/^rp\.?\s*/i,'').replace(/\
   const th=fm==='id'?c==='.'&&m3:fm==='en'?c===','&&m3:k>1||(last.length===3&&s.split(c)[0]!=='0'&&(int||c==='.'));
   s=th?s.split(c).join(''):s.replace(c,'.')}
  let n=Number(s);if(!isFinite(n))return NaN;if(neg)n=-n;return int?Math.round(n):n}
+const UPN=new Set(['toko','cabang','cab_pnl','bam','k_bam','bas','bastr','am','as','wilayah','kriteria','domain','kdcb']);   // kolom nama: selalu disimpan HURUF BESAR + spasi dirapikan (agar TiDB = web)
 function cv(c,v,fm,rq){v=v==null?'':String(v).trim();
+ if(c.t==='t'&&(tb==='toko'||tb==='trend'||tb==='budged')&&UPN.has(c.n))v=v.replace(/\s+/g,' ').toUpperCase();
  if(c.t==='t')return v===''&&!rq?null:(tb==='toko'&&v==='0'&&!rq?null:v);
  if(c.t==='d')return pd(v)||BAD;
  if(c.t==='k'){const k=nz(v);return k==='closing'?'closing':k==='tglyangsama'||k==='sama'?'tgl_yang_sama':BAD}
