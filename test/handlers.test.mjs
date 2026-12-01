@@ -36,7 +36,7 @@ test('getpnlcabang: angka dikonversi, difilter lewat area', async () => {
   const r = await handlers.getpnlcabang.run({ db, user: bam });
   assert.deepEqual(r, { rows: [[2026, 3, 'P1', 12.5]] });
   assert.deepEqual(db.calls[0].a, ['BAM A']);
-  assert.match(db.calls[0].sql, /cab_pnl IN \(SELECT DISTINCT cab_pnl FROM toko WHERE UPPER\(TRIM\(bam\)\) IN \(\?\)\)/);
+  assert.match(db.calls[0].sql, /branch_pnl IN \(SELECT DISTINCT branch_pnl FROM toko WHERE UPPER\(TRIM\(bam\)\) IN \(\?\)\)/);
 });
 
 test('getplu: PLU pertama per deskripsi, abaikan yang kosong dan berawalan #', async () => {

@@ -24,8 +24,8 @@ CREATE TABLE toko (
   kode      VARCHAR(50)  NOT NULL,
   toko      VARCHAR(255),
   kdcb      VARCHAR(50),
-  cab_pnl   VARCHAR(100),
-  cabang    VARCHAR(100),
+  branch_pnl   VARCHAR(100),
+  branches_detail    VARCHAR(100),
   bam       VARCHAR(100),
   k_bam     VARCHAR(100),
   bas       VARCHAR(100),
@@ -36,7 +36,7 @@ CREATE TABLE toko (
   kriteria  VARCHAR(100),
   domain    VARCHAR(100),
   PRIMARY KEY (kode),
-  KEY idx_toko_cabang (cabang)
+  KEY idx_toko_cabang (branches_detail)
 );
 
 CREATE TABLE item (
@@ -110,8 +110,8 @@ CREATE TABLE sales_item (
 
 CREATE TABLE sales_kode_ref (
   kode     VARCHAR(50) NOT NULL,
-  cabang   VARCHAR(100),
-  cab_pnl  VARCHAR(100),
+  branches_detail   VARCHAR(100),
+  branch_pnl  VARCHAR(100),
   PRIMARY KEY (kode)
 );
 
@@ -119,8 +119,8 @@ CREATE TABLE trend (
   id         BIGINT NOT NULL AUTO_INCREMENT,
   bulan      SMALLINT NOT NULL,
   tahun      SMALLINT NOT NULL,
-  cab_pnl    VARCHAR(100),
-  cabang     VARCHAR(100),
+  branch_pnl    VARCHAR(100),
+  branches_detail     VARCHAR(100),
   kode       VARCHAR(50) NOT NULL,
   toko       VARCHAR(255),
   jml_hari   SMALLINT,
@@ -137,7 +137,7 @@ CREATE TABLE trend (
   UNIQUE KEY uq_trend_tahun_bulan_kode (tahun, bulan, kode),
   KEY idx_trend_periode (tahun, bulan),
   KEY idx_trend_kode (kode),
-  KEY idx_trend_cabang (cabang)
+  KEY idx_trend_cabang (branches_detail)
 );
 
 CREATE TABLE modis (
@@ -169,8 +169,8 @@ CREATE TABLE gempar (
 
 CREATE TABLE budged (
   id         BIGINT NOT NULL AUTO_INCREMENT,
-  cab_pnl    VARCHAR(100),
-  cabang     VARCHAR(100),
+  branch_pnl    VARCHAR(100),
+  branches_detail     VARCHAR(100),
   bam        VARCHAR(100),
   bulan      SMALLINT,
   tahun      SMALLINT,
@@ -178,18 +178,18 @@ CREATE TABLE budged (
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_budged_periode (tahun, bulan),
-  KEY idx_budged_cab_pnl (cab_pnl),
-  KEY idx_budged_cabang (cabang)
+  KEY idx_budged_cab_pnl (branch_pnl),
+  KEY idx_budged_cabang (branches_detail)
 );
 
 CREATE TABLE pnl_cabang (
   id       BIGINT NOT NULL AUTO_INCREMENT,
   bln      SMALLINT NOT NULL,
   tahun    SMALLINT NOT NULL,
-  cab_pnl  VARCHAR(100) NOT NULL,
+  branch_pnl  VARCHAR(100) NOT NULL,
   pnl      DOUBLE,
   PRIMARY KEY (id),
-  UNIQUE KEY pnl_cabang_tahun_bln_cab_pnl_key (tahun, bln, cab_pnl)
+  UNIQUE KEY pnl_cabang_tahun_bln_cab_pnl_key (tahun, bln, branch_pnl)
 );
 
 CREATE TABLE rank_override (

@@ -65,10 +65,10 @@ test('scope: pembatas cabang masuk ke SQL sebagai parameter; tanpa cabang SQL ti
   const u0 = { jabatan: 'BAM', bam_scope: ['BAM A'], cabang_scope: [] };
   assert.deepEqual(bamWhere(u0, 'x.bam'), { sql: 'UPPER(TRIM(x.bam)) IN (?)', params: ['BAM A'] });
   const u1 = { jabatan: 'BAS', bam_scope: ['BAM A'], cabang_scope: ['A1', 'A2'] };
-  assert.deepEqual(bamWhere(u1, 'x.bam'), { sql: '(UPPER(TRIM(x.bam)) IN (?) AND UPPER(TRIM(x.cabang)) IN (?,?))', params: ['BAM A', 'A1', 'A2'] });
-  assert.deepEqual(bamWhere(u1, 'bam').sql, '(UPPER(TRIM(bam)) IN (?) AND UPPER(TRIM(cabang)) IN (?,?))');
+  assert.deepEqual(bamWhere(u1, 'x.bam'), { sql: '(UPPER(TRIM(x.bam)) IN (?) AND UPPER(TRIM(x.branches_detail)) IN (?,?))', params: ['BAM A', 'A1', 'A2'] });
+  assert.deepEqual(bamWhere(u1, 'bam').sql, '(UPPER(TRIM(bam)) IN (?) AND UPPER(TRIM(branches_detail)) IN (?,?))');
   const k = kodeWhere(u1, 'kode');
-  assert.match(k.sql, /FROM toko x WHERE UPPER\(TRIM\(x\.bam\)\) IN \(\?\) AND UPPER\(TRIM\(x\.cabang\)\) IN \(\?,\?\)\)$/);
+  assert.match(k.sql, /FROM toko x WHERE UPPER\(TRIM\(x\.bam\)\) IN \(\?\) AND UPPER\(TRIM\(x\.branches_detail\)\) IN \(\?,\?\)\)$/);
   assert.deepEqual(k.params, ['BAM A', 'A1', 'A2']);
   assert.equal(bamWhere({ jabatan: 'ADMINISTRATOR' }, 'bam').sql, '1=1');
 });

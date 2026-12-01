@@ -33,7 +33,7 @@ const baseHandlers = {
     need: 'view',
     async run({ db, user }) {
       const w = bamWhere(user, 'bam');
-      const rows = await queryAll(db, `SELECT bam, cabang FROM toko WHERE ${w.sql}`, w.params, 'bam, cabang');
+      const rows = await queryAll(db, `SELECT bam, branches_detail AS cabang FROM toko WHERE ${w.sql}`, w.params, 'bam, branches_detail');
       const pairs = rows.map((r) => [nz(r.bam), nz(r.cabang)]).filter(([b, c]) => b && c);
       const bams = [...new Set(pairs.map((p) => p[0]))].sort(byText);
       const cabs = [...new Set(pairs.map((p) => p[1]))].sort(byText);
@@ -59,8 +59,8 @@ const baseHandlers = {
       const w = bamWhere(user, 'bam');
       try {
         const rows = await queryAll(db,
-          `SELECT TRIM(k_bam) AS kb, TRIM(bam) AS bam, TRIM(cabang) AS cab FROM toko
-            WHERE ${w.sql} AND TRIM(COALESCE(k_bam, '')) NOT IN ('', '0') GROUP BY TRIM(k_bam), TRIM(bam), TRIM(cabang)`,
+          `SELECT TRIM(k_bam) AS kb, TRIM(bam) AS bam, TRIM(branches_detail) AS cab FROM toko
+            WHERE ${w.sql} AND TRIM(COALESCE(k_bam, '')) NOT IN ('', '0') GROUP BY TRIM(k_bam), TRIM(bam), TRIM(branches_detail)`,
           w.params, 'kb, bam, cab');
         return { list: rows.map((r) => [String(r.kb), String(r.bam == null ? '' : r.bam), String(r.cab == null ? '' : r.cab)]) };
       } catch (e) {
@@ -75,9 +75,9 @@ const baseHandlers = {
     async run({ db, user }) {
       const w = bamWhere(user, 'bam');
       const rows = await db.query(
-        `SELECT tahun, bln, cab_pnl, pnl FROM pnl_cabang
-          WHERE cab_pnl IN (SELECT DISTINCT cab_pnl FROM toko WHERE ${w.sql})
-          ORDER BY tahun, bln, cab_pnl`, w.params);
+        `SELECT tahun, bln, branch_pnl AS cab_pnl, pnl FROM pnl_cabang
+          WHERE branch_pnl IN (SELECT DISTINCT branch_pnl FROM toko WHERE ${w.sql})
+          ORDER BY tahun, bln, branch_pnl`, w.params);
       return { rows: rows.map((r) => [num(r.tahun), num(r.bln), r.cab_pnl, num(r.pnl)]) };
     },
   },

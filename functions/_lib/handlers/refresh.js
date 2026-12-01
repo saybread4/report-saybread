@@ -35,8 +35,8 @@ export const SQL = {
   ks: `INSERT INTO mv_ks (ki, kode, toko, cabang, cabpnl)
     SELECT ROW_NUMBER() OVER (ORDER BY k.kode) - 1, k.kode,
            ${NZ('t.toko')},
-           COALESCE(NULLIF(${NZ('t.cabang')}, ''), r.cabang, ''),
-           COALESCE(NULLIF(${NZ('t.cab_pnl')}, ''), r.cab_pnl, '')
+           COALESCE(NULLIF(${NZ('t.branches_detail')}, ''), r.branches_detail, ''),
+           COALESCE(NULLIF(${NZ('t.branch_pnl')}, ''), r.branch_pnl, '')
       FROM (SELECT kode FROM sales_toko GROUP BY kode) k
       LEFT JOIN toko t ON ${NORMSQL('t.kode')} = ${NORMSQL('k.kode')}
       LEFT JOIN sales_kode_ref r ON r.kode = k.kode`,
@@ -77,7 +77,7 @@ export const SQL = {
            MOD(CRC32(COALESCE(b.md, '')), 2000000000)
       FROM (
         SELECT st.kode, TRIM(st.deskripsi) AS deskripsi,
-               ${NZ('t.cabang')} AS cab, ${NZ('t.bas')} AS bas, ${NZ('t.`as`')} AS as_,
+               ${NZ('t.branches_detail')} AS cab, ${NZ('t.bas')} AS bas, ${NZ('t.`as`')} AS as_,
                JSON_ARRAY(st.kode, ${NZ('t.toko')}, ${NZ('t.am')}, ${NZ('t.bastr')}) AS tk,
                CONCAT_WS('|', st.kode, ${NZ('t.toko')}, ${NZ('t.am')}, ${NZ('t.bastr')}) AS tk_key,
                COALESCE(st.jenis, '') AS jn, COALESCE(st.stock_qty, 0) AS qty,
@@ -131,7 +131,7 @@ const monDst = (table) => `SELECT COALESCE(SUM(prod), 0) AS prod, COALESCE(SUM(q
 const STOCK_FP = `SELECT
   (SELECT CONCAT_WS('|', MAX(tanggal), COUNT(*), COALESCE(SUM(stock_qty), 0), COALESCE(SUM(CRC32(CONCAT_WS('|', kode, plu, jenis, stock_qty))), 0))
      FROM stock WHERE tanggal = (SELECT MAX(tanggal) FROM stock)) AS a,
-  (SELECT CONCAT_WS('|', COUNT(*), COALESCE(SUM(CRC32(CONCAT_WS('|', kode, toko, cabang, bas, bastr, am, \`as\`))), 0)) FROM toko) AS b,
+  (SELECT CONCAT_WS('|', COUNT(*), COALESCE(SUM(CRC32(CONCAT_WS('|', kode, toko, branches_detail, bas, bastr, am, \`as\`))), 0)) FROM toko) AS b,
   (SELECT CONCAT_WS('|', COUNT(*), COALESCE(SUM(CRC32(CONCAT_WS('|', kode, plu, modis))), 0)) FROM modis) AS c,
   (SELECT MAX(tanggal) FROM sales_toko) AS d,
   (SELECT CONCAT_WS('|', COUNT(*), COALESCE(SUM(sales_qty), 0)) FROM sales_item

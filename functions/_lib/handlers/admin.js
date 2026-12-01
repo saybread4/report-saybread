@@ -19,7 +19,7 @@ const bad = (msg, code) => new HttpError(400, msg, code);
 
 // ---- Konfigurasi tabel (setara admin_tcfg) ------------------------------------------------------
 const T = {
-  toko: { cols: ['kode', 'toko', 'kdcb', 'cabang', 'cab_pnl', 'bam', 'k_bam', 'bas', 'bastr', 'am', 'as', 'wilayah', 'kriteria', 'domain'],
+  toko: { cols: ['kode', 'toko', 'kdcb', 'branches_detail', 'branch_pnl', 'bam', 'k_bam', 'bas', 'bastr', 'am', 'as', 'wilayah', 'kriteria', 'domain'],
     nk: ['kode'], uq: true, pk: ['kode'], kcol: 'kode' },
   stock: { cols: ['tanggal', 'kode', 'toko', 'plu', 'deskripsi', 'jenis', 'stock_qty'],
     nk: ['tanggal', 'kode', 'plu'], uq: true, pk: ['id'], dcol: 'tanggal', kcol: 'kode', zero: ['stock_qty'],
@@ -38,10 +38,10 @@ const T = {
   modis: { cols: ['kode', 'toko', 'modis', 'kirim', 'plu', 'plu_jual', 'deskripsi'],
     nk: ['kode', 'modis', 'plu'], uq: true, pk: ['id'], kcol: 'kode' },
   item: { cols: ['plu', 'plu_jual', 'deskripsi', 'kirim'], nk: ['plu'], uq: true, pk: ['plu'] },
-  budged: { cols: ['cab_pnl', 'cabang', 'bam', 'bulan', 'tahun', 'budged'],
-    nk: ['cab_pnl', 'cabang', 'bulan', 'tahun'], uq: false, pk: ['id'], ym: true, zero: ['budged'],
+  budged: { cols: ['branch_pnl', 'branches_detail', 'bam', 'bulan', 'tahun', 'budged'],
+    nk: ['branch_pnl', 'branches_detail', 'bulan', 'tahun'], uq: false, pk: ['id'], ym: true, zero: ['budged'],
     num: ['bulan', 'tahun', 'budged'] },
-  trend: { cols: ['tahun', 'bulan', 'cab_pnl', 'cabang', 'kode', 'toko', 'jml_hari', 'produksi', 'sales_qty', 'sales_rp', 'qpd', 'spd', 'margin', 'ba_qty', 'ba_rp'],
+  trend: { cols: ['tahun', 'bulan', 'branch_pnl', 'branches_detail', 'kode', 'toko', 'jml_hari', 'produksi', 'sales_qty', 'sales_rp', 'qpd', 'spd', 'margin', 'ba_qty', 'ba_rp'],
     nk: ['tahun', 'bulan', 'kode'], uq: false, pk: ['id'], ym: true, kcol: 'kode',
     zero: ['jml_hari', 'produksi', 'sales_qty', 'sales_rp', 'qpd', 'spd', 'margin', 'ba_qty', 'ba_rp'],
     num: ['tahun', 'bulan', 'jml_hari', 'produksi', 'sales_qty', 'sales_rp', 'qpd', 'spd', 'margin', 'ba_qty', 'ba_rp'] },
@@ -241,7 +241,7 @@ async function adminUpdate(db, user, a) {
     if (SCOPE_BAM.has(t) && 'bam' in ch && !sc.includes(String(ch.bam == null ? '' : ch.bam).trim().toUpperCase()))
       throw bad(`BAM harus ${sc.join('/')} untuk akun Anda.`);
     const cs = user.cabang_scope || [];
-    if (SCOPE_BAM.has(t) && cs.length && 'cabang' in ch && !cs.includes(String(ch.cabang == null ? '' : ch.cabang).trim().toUpperCase()))
+    if (SCOPE_BAM.has(t) && cs.length && 'branches_detail' in ch && !cs.includes(String(ch.branches_detail == null ? '' : ch.branches_detail).trim().toUpperCase()))
       throw bad(`Cabang harus ${cs.join('/')} untuk akun Anda.`);
     if (!SCOPE_BAM.has(t) && 'kode' in ch) {
       const w = bamWhere(user, 'bam');
@@ -298,12 +298,12 @@ async function checkImportScope(db, user, t, rows) {
     if (salah.length) throw bad(`Kolom BAM harus ${sc.join('/')} untuk akun Anda (ditemukan: ${salah.slice(0, 5).join(', ')}).`);
     const cs = user.cabang_scope || [];
     if (cs.length) {
-      const bc = [...new Set(rows.filter((r) => !cs.includes(up(r.cabang))).map((r) => up(r.cabang) || '(kosong)'))];
+      const bc = [...new Set(rows.filter((r) => !cs.includes(up(r.branches_detail))).map((r) => up(r.branches_detail) || '(kosong)'))];
       if (bc.length) throw bad(`Kolom CABANG harus ${cs.join('/')} untuk akun Anda (ditemukan: ${bc.slice(0, 5).join(', ')}).`);
     }
     if (t === 'toko') {
       for (const part of chunks([...new Set(rows.map((r) => up(r.kode)))], 1000)) {
-        const ex = await db.query(`SELECT UPPER(TRIM(bam)) AS b, UPPER(TRIM(cabang)) AS c FROM toko WHERE UPPER(TRIM(kode)) IN (${ph(part.length)})`, part);
+        const ex = await db.query(`SELECT UPPER(TRIM(bam)) AS b, UPPER(TRIM(branches_detail)) AS c FROM toko WHERE UPPER(TRIM(kode)) IN (${ph(part.length)})`, part);
         if (ex.some((x) => !sc.includes(String(x.b == null ? '' : x.b)) || (cs.length && !cs.includes(String(x.c == null ? '' : x.c))))) throw bad('Ada kode toko yang sudah dipakai BAM lain' + (cs.length ? ' / di luar cabang Anda' : '') + '.');
       }
     }
@@ -478,7 +478,7 @@ async function saveBudOvr(db, user, a) {      // [tok, key, nilai] — key 'BUD|
     const N = String(nama).trim().toUpperCase();
     const w = bamWhere(user, 'bam');
     const cond = kind === 'CAB'
-      ? '(UPPER(TRIM(cabang)) = ? OR UPPER(TRIM(cab_pnl)) = ?)'
+      ? '(UPPER(TRIM(branches_detail)) = ? OR UPPER(TRIM(branch_pnl)) = ?)'
       : '(UPPER(TRIM(kode)) = ? OR UPPER(REGEXP_REPLACE(COALESCE(kode, \'\'), \'[^A-Za-z0-9]\', \'\')) = ?)';
     const prm = kind === 'CAB' ? [N, N] : [N, norm(nama)];
     const r = await db.query(`SELECT 1 AS x FROM toko WHERE ${cond} AND ${w.sql} LIMIT 1`, [...prm, ...w.params]);

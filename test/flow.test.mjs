@@ -15,7 +15,7 @@ const env = { PBKDF2_ITER: '10000' };
 const run = async (fn, ...a) => { try { return await fn(...a); } catch (e) { return errorResponse(e); } };
 const doLogin = (db, nik, password) => run(login.handle, { request: req('/api/auth/login', { body: { nik, password } }), env }, db);
 const J = (r) => r.json();
-const tokoKosong = (s) => (s.startsWith('SELECT bam, cabang FROM toko') ? [] : null);
+const tokoKosong = (s) => (s.startsWith('SELECT bam, branches_detail AS cabang FROM toko') ? [] : null);
 
 async function masuk(db, nik, password) {
   const r = await doLogin(db, nik, password);
@@ -129,7 +129,7 @@ test('rpc: data dibatasi area di server — Pusat melihat semua, BAM/Koorbam han
   ];
   // Meniru perilaku SQL asli: 1=1 -> semua baris, 1=0 -> tidak ada, IN (?) -> sesuai parameter
   const rows = (s, a) => {
-    if (!s.startsWith('SELECT bam, cabang FROM toko WHERE')) return null;
+    if (!s.startsWith('SELECT bam, branches_detail AS cabang FROM toko WHERE')) return null;
     if (s.includes('1=0')) return [];
     if (s.includes('1=1')) return toko;
     return toko.filter((t) => a.includes(t.bam.toUpperCase()));

@@ -200,8 +200,8 @@ test('adminimport (tanpa kunci unik): hapus kunci lama lalu isi; mode Ganti mele
 
 test('adminimport budged: Koorbam hanya menghapus baris BAM-nya; kunci NULL aman', async () => {
   const db = mk(N(0));
-  await run('adminimport', koor, ['t', 'budged', [{ cab_pnl: 'P1', cabang: null, bam: 'BAM A', bulan: 1, tahun: 2026, budged: 100 }], ['cab_pnl', 'cabang', 'bam', 'bulan', 'tahun', 'budged'], false], db);
-  assert.match(db.execs()[0].sql, /^DELETE FROM `budged` WHERE \(\(`cab_pnl` = \? AND `cabang` IS NULL AND `bulan` = \? AND `tahun` = \?\)\) AND UPPER\(TRIM\(bam\)\) IN \(\?\)$/);
+  await run('adminimport', koor, ['t', 'budged', [{ branch_pnl: 'P1', branches_detail: null, bam: 'BAM A', bulan: 1, tahun: 2026, budged: 100 }], ['branch_pnl', 'branches_detail', 'bam', 'bulan', 'tahun', 'budged'], false], db);
+  assert.match(db.execs()[0].sql, /^DELETE FROM `budged` WHERE \(\(`branch_pnl` = \? AND `branches_detail` IS NULL AND `bulan` = \? AND `tahun` = \?\)\) AND UPPER\(TRIM\(bam\)\) IN \(\?\)$/);
   assert.deepEqual(db.execs()[0].a, ['P1', 1, 2026, 'BAM A']);
 });
 

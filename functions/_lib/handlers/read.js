@@ -174,7 +174,7 @@ async function stockNumericRows(db, user) {
 // Toko dalam area pengguna, langsung dari tabel toko.
 async function tokoScoped(db, user) {
   const w = bamWhere(user, 'bam');
-  return queryAll(db, `SELECT kode, toko, bas, bastr, am, \`as\` AS as_, cabang FROM toko WHERE ${w.sql}`, w.params, 'kode, toko');
+  return queryAll(db, `SELECT kode, toko, bas, bastr, am, \`as\` AS as_, branches_detail AS cabang FROM toko WHERE ${w.sql}`, w.params, 'kode, toko');
 }
 
 // Tambahkan toko dari tabel toko ke kamus d (cab/bas/as/tk) dan kembalikan satu baris per toko: [cab, bas, as, tk].
@@ -352,7 +352,7 @@ export const readHandlers = {
       const bamN = norm(a[0]);
       const empty = { tgl: null, awal: null, akhir: null, items: [], stores: [], cells: [] };
       if (!isPusat(user) && !(user.bam_scope || []).map(norm).includes(bamN)) return empty;
-      const toko = await queryAll(db, 'SELECT kode, toko, cabang, cab_pnl, bam FROM toko', [], 'kode, toko');
+      const toko = await queryAll(db, 'SELECT kode, toko, branches_detail AS cabang, branch_pnl AS cab_pnl, bam FROM toko', [], 'kode, toko');
       const cs = (user.cabang_scope || []).map(norm);   // pengguna dibatasi ke cabang tertentu
       const t = toko.filter((r) => norm(r.bam) === bamN && (isPusat(user) || !cs.length || cs.includes(norm(r.cabang))))
         .map((r) => ({ kode: r.kode, toko: nz(r.toko), cabang: nz(r.cabang), pnl: nz(r.cab_pnl) }));
@@ -708,7 +708,7 @@ export const readHandlers = {
   gethistory: {
     need: 'view',
     async run({ db, user }, a) {
-      const f = await trendRows(db, user, a, 'tahun, bulan, cab_pnl, cabang, kode, toko, jml_hari, sales_qty, sales_rp, ba_rp, margin, pnl');
+      const f = await trendRows(db, user, a, 'tahun, bulan, branch_pnl AS cab_pnl, branches_detail AS cabang, kode, toko, jml_hari, sales_qty, sales_rp, ba_rp, margin, pnl');
       const nc = new Set(f.map((r) => norm(r.cabang))).size, nk = new Set(f.map((r) => norm(r.kode))).size;
       const dim = nc > 1 ? 'cab' : nk > 1 ? 'tk' : '';
       // agregat per bulan
@@ -792,7 +792,7 @@ export const readHandlers = {
         const key = `${s.bi}|${s.ci}|${di}`, x = rr.get(key) || [s.bi, s.ci, di, 0, 0];
         x[3] += num(v.rp); x[4] += num(v.barp); rr.set(key, x);
       }
-      const budRows = await db.query('SELECT cabang, bulan, tahun, budged FROM budged');
+      const budRows = await db.query('SELECT branches_detail AS cabang, bulan, tahun, budged FROM budged');
       const cnorm = new Map();
       cn.forEach((c, i) => { const n = norm(c); if (!cnorm.has(n)) cnorm.set(n, []); cnorm.get(n).push(i); });
       const bud = [];
@@ -828,14 +828,14 @@ async function monthList(db) {
   return rows.map((r) => ({ key: ymd(r.mk).slice(0, 7), b: num(r.b), y: num(r.y), hari: num(r.hari) }));
 }
 
-// Baris trend dengan filter [cab_pnl[], cabang[], kode[]] (cocok lewat norm) + batas area pengguna.
+// Baris trend dengan filter [branch_pnl[], branches_detail[], kode[]] (cocok lewat norm) + batas area pengguna.
 async function trendRows(db, user, a, cols) {
   const conds = [], params = [];
   const add = (col, vals) => {
     const v = [...new Set(arr(vals).map(norm))];
     if (v.length) { const w = inList(NORM(col), v); conds.push(w.sql); params.push(...w.params); }
   };
-  add('cab_pnl', a[0]); add('cabang', a[1]); add('kode', a[2]);
+  add('branch_pnl', a[0]); add('branches_detail', a[1]); add('kode', a[2]);
   const ok = await allowedNorm(db, user);
   if (ok !== null) {
     if (!ok.size) return [];

@@ -14,11 +14,11 @@ function ident(col) {
 }
 
 // Pembatas CABANG (opsional): bila pengguna dibatasi ke cabang tertentu pada BAM-nya, tambahkan syaratnya.
-// Kolom cabang = kolom bam dengan akhiran diganti `cabang` (x.bam -> x.cabang); toko dan budged sama-sama punya kolom itu.
+// Kolom cabang = kolom bam dengan akhiran diganti `branches_detail` (x.bam -> x.branches_detail); toko dan budged sama-sama punya kolom itu.
 function cabSql(user, bamCol) {
   const c = (user.cabang_scope || []);
   if (!c.length) return { sql: '', params: [] };
-  return { sql: ` AND UPPER(TRIM(${ident(bamCol.replace(/bam$/, 'cabang'))})) IN (${ph(c.length)})`, params: [...c] };
+  return { sql: ` AND UPPER(TRIM(${ident(bamCol.replace(/bam$/, 'branches_detail'))})) IN (${ph(c.length)})`, params: [...c] };
 }
 
 // Tabel yang punya kolom `bam` sendiri (toko, budged).

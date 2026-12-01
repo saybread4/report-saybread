@@ -15,7 +15,7 @@ async function setup(version) {
   const state = { heavy: 0, version };
   const rows = (s, a) => {
     if (s.startsWith('SELECT MAX(updated_at) AS u, COUNT(*) AS n FROM data_updates')) return state.version == null ? [{ u: null, n: 0 }] : [{ u: state.version, n: 1 }];
-    if (!s.startsWith('SELECT bam, cabang FROM toko WHERE')) return null;
+    if (!s.startsWith('SELECT bam, branches_detail AS cabang FROM toko WHERE')) return null;
     state.heavy++;
     if (s.includes('1=1')) return toko;
     return toko.filter((t) => a.includes(t.bam.toUpperCase()));
