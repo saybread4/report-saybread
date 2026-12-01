@@ -19,7 +19,7 @@ const bad = (msg, code) => new HttpError(400, msg, code);
 
 // ---- Konfigurasi tabel (setara admin_tcfg) ------------------------------------------------------
 const T = {
-  toko: { cols: ['kode', 'toko', 'cab_pnl', 'cabang', 'bam', 'bas', 'bastr', 'am', 'as', 'wilayah', 'kriteria', 'domain'],
+  toko: { cols: ['kode', 'toko', 'kdcb', 'cabang', 'cab_pnl', 'bam', 'k_bam', 'bas', 'bastr', 'am', 'as', 'wilayah', 'kriteria', 'domain'],
     nk: ['kode'], uq: true, pk: ['kode'], kcol: 'kode' },
   stock: { cols: ['tanggal', 'kode', 'toko', 'plu', 'deskripsi', 'jenis', 'stock_qty'],
     nk: ['tanggal', 'kode', 'plu'], uq: true, pk: ['id'], dcol: 'tanggal', kcol: 'kode', zero: ['stock_qty'],

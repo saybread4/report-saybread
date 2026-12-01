@@ -23,9 +23,11 @@ USE dashboard;
 CREATE TABLE toko (
   kode      VARCHAR(50)  NOT NULL,
   toko      VARCHAR(255),
+  kdcb      VARCHAR(50),
   cab_pnl   VARCHAR(100),
   cabang    VARCHAR(100),
   bam       VARCHAR(100),
+  k_bam     VARCHAR(100),
   bas       VARCHAR(100),
   bastr     VARCHAR(100),
   am        VARCHAR(100),

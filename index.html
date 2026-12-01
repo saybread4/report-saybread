@@ -5416,7 +5416,7 @@ function dlg(msg,typed){return new Promise(ok=>{const w=document.createElement('
 const sp=x=>x.split(','),sl=ms=>new Promise(r=>setTimeout(r,ms)),nz=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,''),BAD={};
 /* nama:[kolom nama:tipe (t teks, d tanggal, i bulat, n desimal, k ket), kunci, wajib, pk, opsi (d rentang tanggal, m rentang bulan, k filter kode, t filter ket)] */
 const DEF={
-toko:['kode:t,toko:t,cab_pnl:t,cabang:t,bam:t,bas:t,bastr:t,am:t,as:t,wilayah:t,kriteria:t,domain:t','kode','kode','kode','k'],
+toko:['kode:t,toko:t,kdcb:t,cabang:t,cab_pnl:t,bam:t,k_bam:t,bas:t,bastr:t,am:t,as:t,wilayah:t,kriteria:t,domain:t','kode','kode','kode','k'],
 stock:['tanggal:d,kode:t,toko:t,plu:t,deskripsi:t,jenis:t,stock_qty:i','tanggal,kode,plu','tanggal,kode,toko,plu,deskripsi,jenis','id','dk'],
 stock_toko:['tanggal:d,kode:t,jenis:t,stock_total:i','tanggal,kode,jenis','tanggal,kode,jenis','id','dk'],
 sales_toko:['tanggal:d,kode:t,produksi:n,sales_qty:i,sales_rp:i,margin:i,ba_qty:i,ba_rp:i','tanggal,kode','tanggal,kode','tanggal,kode','dk'],
@@ -5426,7 +5426,7 @@ item:['plu:t,plu_jual:t,deskripsi:t,kirim:t','plu','plu','plu',''],
 budged:['cab_pnl:t,cabang:t,bam:t,bulan:i,tahun:i,budged:n','cab_pnl,cabang,bulan,tahun','cab_pnl,bulan,tahun','id','m'],
 trend:['tahun:i,bulan:i,cab_pnl:t,cabang:t,kode:t,toko:t,jml_hari:i,produksi:n,sales_qty:n,sales_rp:n,qpd:n,spd:n,margin:n,ba_qty:n,ba_rp:n','tahun,bulan,kode','tahun,bulan,kode','id','mk']};
 const T={};for(const n in DEF){const[c,nk,rq,pk,o]=DEF[n];T[n]={n,cols:sp(c).map(x=>{const[a,t]=x.split(':');return{n:a,t}}),nk:sp(nk),rq:sp(rq),pk:sp(pk),d:o.includes('d'),m:o.includes('m'),k:o.includes('k'),t:o.includes('t')}}
-const AL={tgl:'tanggal',date:'tanggal',kodetoko:'kode',namatoko:'toko',desc:'deskripsi',namaitem:'deskripsi',stockqty:'stock_qty',qty:'stock_qty',stock:'stock_qty|stock_total',total:'stock_total',budget:'budged',target:'budged'};
+const AL={store:'toko',branchesdetail:'cabang',branchpnl:'cab_pnl',koorbam:'k_bam',kotakab:'wilayah',classstore:'kriteria',tgl:'tanggal',date:'tanggal',kodetoko:'kode',namatoko:'toko',desc:'deskripsi',namaitem:'deskripsi',stockqty:'stock_qty',qty:'stock_qty',stock:'stock_qty|stock_total',total:'stock_total',budget:'budged',target:'budged'};
 let tb='stock',INFO={},RAW=null,DATA=null,busyF=false,stopF=false,edR=false,ED={rows:[],total:0,off:0,lim:50,ei:-1};
 const $$=s=>document.querySelector(s),mode=()=>document.querySelector('input[name=dmMode]:checked').value;
 /* ---- konversi nilai ---- */
@@ -5449,7 +5449,7 @@ function pn(v,int,fm){let s=String(v).trim().replace(/^rp\.?\s*/i,'').replace(/\
   s=th?s.split(c).join(''):s.replace(c,'.')}
  let n=Number(s);if(!isFinite(n))return NaN;if(neg)n=-n;return int?Math.round(n):n}
 function cv(c,v,fm,rq){v=v==null?'':String(v).trim();
- if(c.t==='t')return v===''&&!rq?null:v;
+ if(c.t==='t')return v===''&&!rq?null:(tb==='toko'&&v==='0'&&!rq?null:v);
  if(c.t==='d')return pd(v)||BAD;
  if(c.t==='k'){const k=nz(v);return k==='closing'?'closing':k==='tglyangsama'||k==='sama'?'tgl_yang_sama':BAD}
  const n=pn(v,c.t==='i',fm);if(isNaN(n))return BAD;
