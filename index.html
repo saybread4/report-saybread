@@ -1347,7 +1347,7 @@ $('#usL').onclick=async e=>{
   const u=US.users.find(x=>x.nik===b.dataset.n);if(!u)return;
   try{
     if(b.dataset.a==='aktif')await usPost({action:'update',nik:u.nik,aktif:!u.aktif});
-    else if(b.dataset.a==='reset'){if(confirm('Reset password '+u.nik+'?'))await usPost({action:'reset',nik:u.nik})}
+    else if(b.dataset.a==='reset'){if(await dlgConfirm('Reset password '+u.nik+'?'))await usPost({action:'reset',nik:u.nik})}
     else if(b.dataset.a==='area'){
       if(u.bam_scope===null){toast('Jabatan ini selalu melihat semua BAM');return}
       arOpen(u);
@@ -1432,7 +1432,7 @@ $('#rgL').onclick=async e=>{
       toast('Disetujui — '+j.nik+' sekarang bisa masuk',3500);
       if(j.unknownBam&&j.unknownBam.length)toast('Peringatan: BAM tidak ada di data toko: '+j.unknownBam.join(', '),5500);
     }else{
-      const t=prompt('Alasan penolakan (boleh kosong; akan terlihat oleh pendaftar saat mencoba masuk):','');if(t===null)return;
+      const t=await dlgPrompt('Alasan penolakan (boleh kosong; akan terlihat oleh pendaftar saat mencoba masuk):','');if(t===null)return;
       await api('/api/admin/requests',{action:'reject',id,catatan:t});toast('Pendaftaran ditolak');
     }
     await rqLoad();usLoad();
@@ -1443,7 +1443,7 @@ $('#rsL').onclick=async e=>{
   const c=b.closest('.rqc'),id=+c.dataset.id,r=RQ.resets.find(x=>x.id===id);
   try{
     if(b.dataset.a==='reset'){
-      if(!confirm('Buat password sementara untuk '+(r?r.nik:'')+'? Password lama langsung tidak berlaku.'))return;
+      if(!await dlgConfirm('Buat password sementara untuk '+(r?r.nik:'')+'? Password lama langsung tidak berlaku.'))return;
       b.disabled=true;
       const j=await api('/api/admin/requests',{action:'reset',id});
       usTmp('Password sementara untuk <b>'+esc(j.nik)+'</b>: <b style="font-family:monospace;font-size:14px">'+esc(j.tempPassword)+'</b><br>'+(r&&r.kontak?'Sampaikan lewat WA '+esc(r.kontak)+'. ':'')+'Catat sekarang, tidak akan ditampilkan lagi.');
@@ -1474,6 +1474,41 @@ const fq=n=>n>0?nf(n,1):'-';                 // QPD
 const dsiOf=(q,p)=>p>0?q/p:null;
 const fd=v=>v===null?'-':nf(Math.round(v));  // DSI
 const dc=(s,r)=>String(s).replace('.',',');  // desimal koma untuk file
+
+/* Dialog di dalam halaman: pengganti confirm()/prompt() yang diblokir saat halaman ditanam di iframe (Google Sites). */
+(function(){
+  const st=document.createElement('style');
+  st.textContent='#dlgO{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.55);padding:16px}'+
+  '#dlgO .dlg{background:#fff;color:#1f2937;border-radius:16px;max-width:380px;width:100%;padding:18px 18px 14px;box-shadow:0 20px 50px rgba(0,0,0,.35);font:13px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}'+
+  '#dlgO .dm{white-space:pre-wrap;font-weight:600;margin-bottom:10px}'+
+  '#dlgO input{width:100%;box-sizing:border-box;border:1px solid #cbd5d3;border-radius:10px;padding:9px 11px;font:inherit;margin-bottom:12px}'+
+  '#dlgO .dr{display:flex;gap:8px;justify-content:flex-end}'+
+  '#dlgO button{border:0;border-radius:99px;padding:8px 18px;font:inherit;font-weight:700;cursor:pointer;background:#e5e7eb;color:#1f2937}'+
+  '#dlgO button.ok{background:#0f766e;color:#fff}';
+  document.head.appendChild(st);
+  function open(msg,withInput,def){
+    return new Promise(res=>{
+      const o=document.createElement('div');o.id='dlgO';
+      const d=document.createElement('div');d.className='dlg';d.setAttribute('role','dialog');
+      const m=document.createElement('div');m.className='dm';m.textContent=msg;d.appendChild(m);
+      let inp=null;
+      if(withInput){inp=document.createElement('input');inp.type='text';inp.value=def||'';d.appendChild(inp)}
+      const r=document.createElement('div');r.className='dr';
+      const bc=document.createElement('button');bc.type='button';bc.textContent='Batal';
+      const bo=document.createElement('button');bo.type='button';bo.className='ok';bo.textContent='OK';
+      r.appendChild(bc);r.appendChild(bo);d.appendChild(r);o.appendChild(d);document.body.appendChild(o);
+      const done=v=>{document.removeEventListener('keydown',kd,true);o.remove();res(v)};
+      const kd=e=>{if(e.key==='Escape'){e.preventDefault();done(withInput?null:false)}else if(e.key==='Enter'){e.preventDefault();done(withInput?inp.value:true)}};
+      document.addEventListener('keydown',kd,true);
+      bc.onclick=()=>done(withInput?null:false);
+      bo.onclick=()=>done(withInput?inp.value:true);
+      o.onclick=e=>{if(e.target===o)done(withInput?null:false)};
+      (inp||bo).focus();
+    });
+  }
+  window.dlgConfirm=msg=>open(msg,false);
+  window.dlgPrompt=(msg,def)=>open(msg,true,def);
+})();
 let tt;function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms||2600)}
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return''+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())};
 /* progres muat data (perkiraan; waktu muat sebelumnya disimpan agar persentase makin akurat) */
@@ -1835,11 +1870,11 @@ $('#amB').onclick=async e=>{
   const a=ABL.find(x=>String(x.id)===b.dataset.id);if(!a)return;
   try{
     if(b.dataset.b==='eye'){ABSHOW.has(a.id)?ABSHOW.delete(a.id):ABSHOW.add(a.id);abLoad();return}
-    if(b.dataset.b==='pw'){const pw=prompt('Password baru untuk '+a.nama+' (min. 8 karakter):');if(pw==null)return;if(pw.length<8){toast('Password minimal 8 karakter');return}await gsr('bamSet',MPW,a.id,null,null,pw);toast('Password diganti, sesi lama diakhiri',2200)}
+    if(b.dataset.b==='pw'){const pw=await dlgPrompt('Password baru untuk '+a.nama+' (min. 8 karakter):');if(pw==null)return;if(pw.length<8){toast('Password minimal 8 karakter');return}await gsr('bamSet',MPW,a.id,null,null,pw);toast('Password diganti, sesi lama diakhiri',2200)}
     else if(b.dataset.b==='bam'){ABOPEN=ABOPEN===a.id?null:a.id;abLoad();return}
     if(b.dataset.b==='save'){const v=[...$('#amB').querySelectorAll('.abk:checked')].map(x=>x.value);if(!v.length){toast('Pilih minimal satu BAM');return}await gsr('bamSet',MPW,a.id,null,v,null);ABOPEN=null;toast('BAM disimpan',1800)}
     else if(b.dataset.b==='tog'){await gsr('bamSet',MPW,a.id,!a.aktif,null,null);toast(a.aktif?'Dinonaktifkan':'Diaktifkan',1800)}
-    else if(b.dataset.b==='del'){if(!confirm('Hapus admin '+a.nama+'? Akun ini tidak bisa masuk lagi.'))return;await gsr('bamDelete',MPW,a.id);toast('Dihapus',1800)}
+    else if(b.dataset.b==='del'){if(!await dlgConfirm('Hapus admin '+a.nama+'? Akun ini tidak bisa masuk lagi.'))return;await gsr('bamDelete',MPW,a.id);toast('Dihapus',1800)}
     abLoad();
   }catch(er){toast((er&&er.message)||'Gagal',4500)}
 };
@@ -1879,8 +1914,8 @@ $('#amL').onclick=async e=>{
   try{
     if(b.dataset.a==='eye'){AMSHOW.has(a.id)?AMSHOW.delete(a.id):AMSHOW.add(a.id);amLoad();return}
     if(b.dataset.a==='tog'){await gsr('viewerSet',MPW,a.id,!a.aktif,null);toast(a.aktif?'Dinonaktifkan':'Diaktifkan',1800)}
-    else if(b.dataset.a==='pw'){const pw=prompt('Password baru untuk '+a.nama+' (min. 8 karakter):');if(pw==null)return;if(pw.length<8){toast('Password minimal 8 karakter');return}await gsr('viewerSet',MPW,a.id,null,pw);toast('Password diganti',1800)}
-    else if(b.dataset.a==='del'){if(!confirm('Hapus akun '+a.nama+'? Akun ini tidak bisa masuk lagi.'))return;await gsr('viewerDelete',MPW,a.id);toast('Dihapus',1800)}
+    else if(b.dataset.a==='pw'){const pw=await dlgPrompt('Password baru untuk '+a.nama+' (min. 8 karakter):');if(pw==null)return;if(pw.length<8){toast('Password minimal 8 karakter');return}await gsr('viewerSet',MPW,a.id,null,pw);toast('Password diganti',1800)}
+    else if(b.dataset.a==='del'){if(!await dlgConfirm('Hapus akun '+a.nama+'? Akun ini tidak bisa masuk lagi.'))return;await gsr('viewerDelete',MPW,a.id);toast('Dihapus',1800)}
     amLoad();
   }catch(er){toast((er&&er.message)||'Gagal',4500)}
 };
@@ -1894,7 +1929,7 @@ $('#gmL').onclick=async e=>{
   else if(a==='x'){GMED=null;gmDraw()}
   else if(a==='ok')await gmSave(id,$('#gmeD').value,(GML.find(x=>x.id===id)||{}).ket||'');
   else if(a==='del'){const r=GML.find(x=>x.id===id);
-    if(r&&confirm('Hapus tanggal Gempar '+gmFmt(r.tanggal)+'?')){
+    if(r&&await dlgConfirm('Hapus tanggal Gempar '+gmFmt(r.tanggal)+'?')){
       try{await gsr('gemparDelete',TOKEN,id);GEM=null;toast('Dihapus',1800);await gmLoad()}catch(er){toast((er&&er.message)||'Gagal menghapus',4000)}}}
 };
 
