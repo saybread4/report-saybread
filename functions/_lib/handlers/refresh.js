@@ -34,7 +34,7 @@ export const SQL = {
 
   ks: `INSERT INTO mv_ks (ki, kode, toko, cabang, cabpnl)
     SELECT ROW_NUMBER() OVER (ORDER BY k.kode) - 1, k.kode,
-           ${NZ('t.toko')},
+           ${NZ('t.store')},
            COALESCE(NULLIF(${NZ('t.branches_detail')}, ''), r.branches_detail, ''),
            COALESCE(NULLIF(${NZ('t.branch_pnl')}, ''), r.branch_pnl, '')
       FROM (SELECT kode FROM sales_toko GROUP BY kode) k
@@ -78,8 +78,8 @@ export const SQL = {
       FROM (
         SELECT st.kode, TRIM(st.deskripsi) AS deskripsi,
                ${NZ('t.branches_detail')} AS cab, ${NZ('t.bas')} AS bas, ${NZ('t.`as`')} AS as_,
-               JSON_ARRAY(st.kode, ${NZ('t.toko')}, ${NZ('t.am')}, ${NZ('t.bastr')}) AS tk,
-               CONCAT_WS('|', st.kode, ${NZ('t.toko')}, ${NZ('t.am')}, ${NZ('t.bastr')}) AS tk_key,
+               JSON_ARRAY(st.kode, ${NZ('t.store')}, ${NZ('t.am')}, ${NZ('t.bastr')}) AS tk,
+               CONCAT_WS('|', st.kode, ${NZ('t.store')}, ${NZ('t.am')}, ${NZ('t.bastr')}) AS tk_key,
                COALESCE(st.jenis, '') AS jn, COALESCE(st.stock_qty, 0) AS qty,
                COALESCE(q.qpd, 0) AS qpd, COALESCE(md.modis, 'Tidak Aktif') AS md
           FROM stock st
@@ -131,7 +131,7 @@ const monDst = (table) => `SELECT COALESCE(SUM(prod), 0) AS prod, COALESCE(SUM(q
 const STOCK_FP = `SELECT
   (SELECT CONCAT_WS('|', MAX(tanggal), COUNT(*), COALESCE(SUM(stock_qty), 0), COALESCE(SUM(CRC32(CONCAT_WS('|', kode, plu, jenis, stock_qty))), 0))
      FROM stock WHERE tanggal = (SELECT MAX(tanggal) FROM stock)) AS a,
-  (SELECT CONCAT_WS('|', COUNT(*), COALESCE(SUM(CRC32(CONCAT_WS('|', kode, toko, branches_detail, bas, bastr, am, \`as\`))), 0)) FROM toko) AS b,
+  (SELECT CONCAT_WS('|', COUNT(*), COALESCE(SUM(CRC32(CONCAT_WS('|', kode, store, branches_detail, bas, bastr, am, \`as\`))), 0)) FROM toko) AS b,
   (SELECT CONCAT_WS('|', COUNT(*), COALESCE(SUM(CRC32(CONCAT_WS('|', kode, plu, modis))), 0)) FROM modis) AS c,
   (SELECT MAX(tanggal) FROM sales_toko) AS d,
   (SELECT CONCAT_WS('|', COUNT(*), COALESCE(SUM(sales_qty), 0)) FROM sales_item

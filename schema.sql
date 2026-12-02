@@ -22,18 +22,18 @@ USE dashboard;
 
 CREATE TABLE toko (
   kode      VARCHAR(50)  NOT NULL,
-  toko      VARCHAR(255),
+  store      VARCHAR(255),
   kdcb      VARCHAR(50),
   branch_pnl   VARCHAR(100),
   branches_detail    VARCHAR(100),
   bam       VARCHAR(100),
-  k_bam     VARCHAR(100),
+  koorbam     VARCHAR(100),
   bas       VARCHAR(100),
   bastr     VARCHAR(100),
   am        VARCHAR(100),
   `as`      VARCHAR(100),
-  wilayah   VARCHAR(100),
-  kriteria  VARCHAR(100),
+  kota_kab   VARCHAR(100),
+  class_store  VARCHAR(100),
   domain    VARCHAR(100),
   PRIMARY KEY (kode),
   KEY idx_toko_cabang (branches_detail)

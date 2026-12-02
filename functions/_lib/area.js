@@ -14,11 +14,11 @@ const uniq = (a) => [...new Set(a)];
 const list = (x) => (Array.isArray(x) ? x : []).map((v) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 500);
 
 // Hierarki dari tabel toko: [{ k, b, c }] (nama asli, tanpa duplikat). k kosong = toko belum punya KOORBAM.
-// Bila kolom k_bam belum ada, semua k kosong (KOORBAM tidak bisa dipilih, BAM & CABANG tetap jalan).
+// Bila kolom koorbam belum ada, semua k kosong (KOORBAM tidak bisa dipilih, BAM & CABANG tetap jalan).
 export async function loadHierarchy(db) {
-  const base = (k) => `SELECT ${k} AS k, TRIM(bam) AS b, TRIM(cabang) AS c FROM toko WHERE bam IS NOT NULL AND TRIM(bam) <> '' AND cabang IS NOT NULL AND TRIM(cabang) <> '' GROUP BY ${k}, TRIM(bam), TRIM(cabang)`;
+  const base = (k) => `SELECT ${k} AS k, TRIM(bam) AS b, TRIM(branches_detail) AS c FROM toko WHERE bam IS NOT NULL AND TRIM(bam) <> '' AND branches_detail IS NOT NULL AND TRIM(branches_detail) <> '' GROUP BY ${k}, TRIM(bam), TRIM(branches_detail)`;
   let rows;
-  try { rows = await db.query(base("CASE WHEN TRIM(COALESCE(k_bam, '')) IN ('', '0') THEN '' ELSE TRIM(k_bam) END")); }
+  try { rows = await db.query(base("CASE WHEN TRIM(COALESCE(koorbam, '')) IN ('', '0') THEN '' ELSE TRIM(koorbam) END")); }
   catch (e) { rows = await db.query(base("''")); }
   const seen = new Set(), out = [];
   for (const r of rows) {

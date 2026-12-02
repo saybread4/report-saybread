@@ -174,7 +174,7 @@ async function stockNumericRows(db, user) {
 // Toko dalam area pengguna, langsung dari tabel toko.
 async function tokoScoped(db, user) {
   const w = bamWhere(user, 'bam');
-  return queryAll(db, `SELECT kode, toko, bas, bastr, am, \`as\` AS as_, branches_detail AS cabang FROM toko WHERE ${w.sql}`, w.params, 'kode, toko');
+  return queryAll(db, `SELECT kode, store AS toko, bas, bastr, am, \`as\` AS as_, branches_detail AS cabang FROM toko WHERE ${w.sql}`, w.params, 'kode, store');
 }
 
 // Tambahkan toko dari tabel toko ke kamus d (cab/bas/as/tk) dan kembalikan satu baris per toko: [cab, bas, as, tk].
@@ -352,7 +352,7 @@ export const readHandlers = {
       const bamN = norm(a[0]);
       const empty = { tgl: null, awal: null, akhir: null, items: [], stores: [], cells: [] };
       if (!isPusat(user) && !(user.bam_scope || []).map(norm).includes(bamN)) return empty;
-      const toko = await queryAll(db, 'SELECT kode, toko, branches_detail AS cabang, branch_pnl AS cab_pnl, bam FROM toko', [], 'kode, toko');
+      const toko = await queryAll(db, 'SELECT kode, store AS toko, branches_detail AS cabang, branch_pnl AS cab_pnl, bam FROM toko', [], 'kode, store');
       const cs = (user.cabang_scope || []).map(norm);   // pengguna dibatasi ke cabang tertentu
       const t = toko.filter((r) => norm(r.bam) === bamN && (isPusat(user) || !cs.length || cs.includes(norm(r.cabang))))
         .map((r) => ({ kode: r.kode, toko: nz(r.toko), cabang: nz(r.cabang), pnl: nz(r.cab_pnl) }));

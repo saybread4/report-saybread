@@ -18,7 +18,7 @@ const baseHandlers = {
     async run({ db, user }) {
       const w = bamWhere(user, 'bam');
       const rows = await queryAll(db,
-        `SELECT kode, bas, bastr, am, \`as\` AS as_, wilayah, domain, kriteria FROM toko WHERE ${w.sql}`, w.params, 'kode');
+        `SELECT kode, bas, bastr, am, \`as\` AS as_, kota_kab AS wilayah, domain, class_store AS kriteria FROM toko WHERE ${w.sql}`, w.params, 'kode');
       const m = {};
       for (const r of rows) {
         const k = norm(r.kode);
@@ -49,9 +49,9 @@ const baseHandlers = {
     },
   },
 
-  // Filter KOORBAM di halaman Rank: kombinasi (k_bam, bam, cabang) dari kolom toko.k_bam. Hanya untuk jabatan yang boleh melihat Rank BAM
-  // (jabatan lain mendapat daftar kosong) dan dibatasi area pengguna. Toko tanpa k_bam diabaikan (di layar: "(Belum ada KOORBAM)").
-  // Bila kolom k_bam belum ada di tabel toko, hasilnya kosong + warn (filter KOORBAM kosong, filter lain tetap jalan).
+  // Filter KOORBAM di halaman Rank: kombinasi (koorbam, bam, cabang) dari kolom toko.koorbam. Hanya untuk jabatan yang boleh melihat Rank BAM
+  // (jabatan lain mendapat daftar kosong) dan dibatasi area pengguna. Toko tanpa koorbam diabaikan (di layar: "(Belum ada KOORBAM)").
+  // Bila kolom koorbam belum ada di tabel toko, hasilnya kosong + warn (filter KOORBAM kosong, filter lain tetap jalan).
   getkoorbam: {
     need: 'view',
     async run({ db, user }) {
@@ -59,12 +59,12 @@ const baseHandlers = {
       const w = bamWhere(user, 'bam');
       try {
         const rows = await queryAll(db,
-          `SELECT TRIM(k_bam) AS kb, TRIM(bam) AS bam, TRIM(branches_detail) AS cab FROM toko
-            WHERE ${w.sql} AND TRIM(COALESCE(k_bam, '')) NOT IN ('', '0') GROUP BY TRIM(k_bam), TRIM(bam), TRIM(branches_detail)`,
+          `SELECT TRIM(koorbam) AS kb, TRIM(bam) AS bam, TRIM(branches_detail) AS cab FROM toko
+            WHERE ${w.sql} AND TRIM(COALESCE(koorbam, '')) NOT IN ('', '0') GROUP BY TRIM(koorbam), TRIM(bam), TRIM(branches_detail)`,
           w.params, 'kb, bam, cab');
         return { list: rows.map((r) => [String(r.kb), String(r.bam == null ? '' : r.bam), String(r.cab == null ? '' : r.cab)]) };
       } catch (e) {
-        return { list: [], warn: 'Kolom k_bam belum ada di tabel toko.' };
+        return { list: [], warn: 'Kolom koorbam belum ada di tabel toko.' };
       }
     },
   },

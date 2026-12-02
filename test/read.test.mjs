@@ -76,7 +76,7 @@ test('getmeta + getrows: indeks disusun ulang dan konsisten setelah disaring are
   // supaya cara lama (cadangan) yang diuji. Jalur cepat diuji dengan SQLite sungguhan di sqlite.test.mjs.
   const routes = [
     [/GROUP BY|FROM toko x WHERE/, () => { throw new Error('tidak didukung mock'); }],
-    [/FROM mv_stock_idx/, IDX], [/^SELECT kode FROM toko WHERE/, TOKO], [/^SELECT kode, toko, bas, bastr/, []],
+    [/FROM mv_stock_idx/, IDX], [/^SELECT kode FROM toko WHERE/, TOKO], [/^SELECT kode, store AS toko, bas, bastr/, []],
     [/MAX\(created_at\)/, [{ u: '2026-11-21 02:30:00', t: '2026-11-21' }]],
     [/MAX\(tanggal\) AS m FROM sales_toko/, [{ m: '2026-11-20' }]],
   ];
@@ -126,7 +126,7 @@ test('gethistory: tabel trend > 10.000 baris tetap lengkap (driver memotong di 1
 
 test('getrankcab: nama dan baris per dimensi, nama BAS dari tabel toko', async () => {
   const routes = [...common,
-    [/^SELECT kode, toko, bam, bas, bastr, am, `as` AS as_ FROM toko/, [
+    [/^SELECT kode, store AS toko, bam, bas, bastr, am, `as` AS as_ FROM toko/, [
       { kode: 'T-1', toko: 'Toko 1', bam: 'BAM A', bas: 'Ani', bastr: '', am: 'Budi', as_: '' }, { kode: 'T-2', toko: 'Toko 2', bam: 'BAM A', bas: 'Ani', bastr: '', am: 'Budi', as_: '' }]],
     [/^SELECT `key` AS k, val FROM rank_override/, [{ k: 'BAS|Ani', val: '3' }]],
   ];
@@ -267,7 +267,7 @@ test('fungsi baru terdaftar dengan hak akses yang sah', () => {
 
 test('Rank BAM (grup bam): dimuat terpisah (a[3]=bam); hanya Koorbam, Admin Koorbam, Administrator, Admin Utama', async () => {
   const mk = () => mock([...common,
-    [/^SELECT kode, toko, bam, bas, bastr, am, `as` AS as_ FROM toko/, [{ kode: 'T-1', toko: 'Toko 1', bam: 'BAM A', bas: 'Ani', bastr: '', am: 'Budi', as_: '' }]],
+    [/^SELECT kode, store AS toko, bam, bas, bastr, am, `as` AS as_ FROM toko/, [{ kode: 'T-1', toko: 'Toko 1', bam: 'BAM A', bas: 'Ani', bastr: '', am: 'Budi', as_: '' }]],
     [/^SELECT `key` AS k, val FROM rank_override/, []]]);
   const u = (jabatan) => ({ jabatan, bam_scope: jabatan === 'ADMINISTRATOR' || jabatan === 'ADMIN_PUSAT' ? null : ['BAM A'] });
   for (const jabatan of ['KOORBAM', 'ADMIN_KOORBAM', 'ADMINISTRATOR', 'ADMIN_PUSAT', 'BAM', 'BAS', 'BASTR']) {
@@ -286,16 +286,16 @@ test('Rank BAM (grup bam): dimuat terpisah (a[3]=bam); hanya Koorbam, Admin Koor
   }
 });
 
-test('getkoorbam: (k_bam, bam, cabang) dari kolom toko.k_bam; jabatan tanpa hak Rank BAM kosong; kolom belum ada -> kosong + warn', async () => {
+test('getkoorbam: (koorbam, bam, cabang) dari kolom toko.koorbam; jabatan tanpa hak Rank BAM kosong; kolom belum ada -> kosong + warn', async () => {
   const sqls = [];
   const db = mock([[/FROM toko/, (q, a) => { sqls.push({ q, a }); return [{ kb: 'RUT', bam: 'NEH', cab: 'YOGYAKARTA (G020)' }, { kb: 'AJI', bam: 'FHN', cab: 'PARUNG (G107)' }]; }]]);
   const all = await handlers.getkoorbam.run({ db, user: { jabatan: 'ADMINISTRATOR', bam_scope: null } }, []);
   assert.deepEqual(all.list, [['RUT', 'NEH', 'YOGYAKARTA (G020)'], ['AJI', 'FHN', 'PARUNG (G107)']]);
-  assert.match(sqls[0].q, /k_bam/);
+  assert.match(sqls[0].q, /koorbam/);
   await handlers.getkoorbam.run({ db, user: { jabatan: 'KOORBAM', bam_scope: ['NEH'] } }, []);
   assert.deepEqual(sqls[1].a, ['NEH']);                                   // dibatasi area pengguna
   assert.deepEqual((await handlers.getkoorbam.run({ db, user: { jabatan: 'BAS', bam_scope: ['NEH'] } }, [])).list, []);
-  const nocol = mock([[/FROM toko/, () => { throw new Error("Unknown column 'k_bam'"); }]]);
+  const nocol = mock([[/FROM toko/, () => { throw new Error("Unknown column 'koorbam'"); }]]);
   const r = await handlers.getkoorbam.run({ db: nocol, user: { jabatan: 'ADMINISTRATOR', bam_scope: null } }, []);
   assert.deepEqual(r.list, []); assert.ok(r.warn);
 });

@@ -11,7 +11,7 @@ function sqliteDb(setup) {
   raw.function('REGEXP_REPLACE', (s, p, r) => String(s == null ? '' : s).replace(new RegExp(p, 'g'), r));
   raw.function('UTC_TIMESTAMP', () => '2026-11-22 04:30:00');
   raw.exec(`
-    CREATE TABLE toko (kode TEXT COLLATE RTRIM, toko TEXT, branch_pnl TEXT, branches_detail TEXT, bam TEXT, bas TEXT, bastr TEXT, am TEXT, "as" TEXT, wilayah TEXT, kriteria TEXT, domain TEXT);
+    CREATE TABLE toko (kode TEXT COLLATE RTRIM, store TEXT, branch_pnl TEXT, branches_detail TEXT, bam TEXT, bas TEXT, bastr TEXT, am TEXT, "as" TEXT, kota_kab TEXT, class_store TEXT, domain TEXT);
     CREATE TABLE mv_ks (ki INT, kode TEXT COLLATE RTRIM, toko TEXT, cabang TEXT, cabpnl TEXT);
     CREATE TABLE mv_dates (tanggal TEXT, di INT);
     CREATE TABLE mv_tgl (kode TEXT COLLATE RTRIM, tanggal TEXT, stock_qty INT, prod REAL, qty REAL, rp REAL, mg REAL, baq REAL, barp REAL);
@@ -49,7 +49,7 @@ function rankData(raw) {
   let seed = 7; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
   for (let i = 0; i < 24; i++) {
     const kode = 'G' + String(100 + i), c = cab[i % 4], bam = i % 3 === 0 ? 'BAM B' : 'BAM A';
-    toko.push({ kode, toko: 'TOKO ' + i, branch_pnl: 'PNL' + (i % 2), branches_detail: c, bam, bas: i % 5 === 0 ? '0' : 'BAS' + (i % 3), bastr: i % 7 === 0 ? null : 'BSTR' + (i % 2), am: 'AM' + (i % 4), as: 'AS' + (i % 2) });
+    toko.push({ kode, store: 'TOKO ' + i, branch_pnl: 'PNL' + (i % 2), branches_detail: c, bam, bas: i % 5 === 0 ? '0' : 'BAS' + (i % 3), bastr: i % 7 === 0 ? null : 'BSTR' + (i % 2), am: 'AM' + (i % 4), as: 'AS' + (i % 2) });
     ks.push({ ki: i, kode, toko: 'TOKO ' + i, cabang: c, cabpnl: 'PNL' + (i % 2) });
     DATES.forEach((d, di) => {
       const nov = d.startsWith('2026-11');
@@ -139,8 +139,8 @@ test('Rank: tanpa data harian sama sekali -> tidak error', async () => {
 test('getmeta: filter terisi dari tabel toko walau data stock KOSONG; Diperbarui tidak null', async () => {
   const db = sqliteDb((raw) => {
     ins(raw, 'toko', [
-      { kode: 'G020', toko: 'YOGYAKARTA', branches_detail: 'YOGYA', bam: 'BAM A', bas: 'ANI', bastr: 'BUDI', am: 'CICI', as: 'DEDE' },
-      { kode: 'G107', toko: 'PARUNG', branches_detail: 'BOGOR', bam: 'BAM B', bas: 'ANI', bastr: '0', am: 'EKA', as: '' },
+      { kode: 'G020', store: 'YOGYAKARTA', branches_detail: 'YOGYA', bam: 'BAM A', bas: 'ANI', bastr: 'BUDI', am: 'CICI', as: 'DEDE' },
+      { kode: 'G107', store: 'PARUNG', branches_detail: 'BOGOR', bam: 'BAM B', bas: 'ANI', bastr: '0', am: 'EKA', as: '' },
     ]);
     ins(raw, 'sales_toko', [{ tanggal: '2026-11-19', kode: 'G020' }]);
     ins(raw, 'data_updates', [{ nama: 'toko', updated_at: '2026-11-22 03:00:00' }, { nama: 'sales_toko', updated_at: '2026-11-22 04:10:00' }]);
@@ -163,8 +163,8 @@ test('getmeta: kamus stock tetap di posisi semula, toko yang sama (beda tulisan 
     ins(raw, 'mv_stock_idx', [stockRow]);
     ins(raw, 'stock', [{ tanggal: '2026-11-19', created_at: '2026-11-21 02:00:00' }]);
     ins(raw, 'toko', [
-      { kode: 'G020', toko: 'YOGYAKARTA', branches_detail: 'YOGYA', bam: 'BAM A', bas: 'ANI', bastr: 'BUDI', am: 'CICI', as: 'DEDE' },
-      { kode: 'G107', toko: 'PARUNG', branches_detail: 'BOGOR', bam: 'BAM B', bas: 'ZAKI', bastr: '', am: 'EKA', as: '' },
+      { kode: 'G020', store: 'YOGYAKARTA', branches_detail: 'YOGYA', bam: 'BAM A', bas: 'ANI', bastr: 'BUDI', am: 'CICI', as: 'DEDE' },
+      { kode: 'G107', store: 'PARUNG', branches_detail: 'BOGOR', bam: 'BAM B', bas: 'ZAKI', bastr: '', am: 'EKA', as: '' },
     ]);
   });
   const m = await handlers.getmeta.run({ db, user: users.pusat });
@@ -345,7 +345,7 @@ test('gettanggalcab: 40 toko x 62 hari (2.480 baris) aman; 300 toko x 62 hari (1
     for (let d = 0; d < 62; d++) dates.push(d < 31 ? `2026-10-${String(d + 1).padStart(2, '0')}` : `2026-11-${String(d - 30).padStart(2, '0')}`);
     for (let i = 0; i < 300; i++) {
       const kode = 'G' + String(1000 + i);
-      toko.push({ kode, toko: 'T' + i, branch_pnl: 'P1', branches_detail: 'SBY', bam: 'BAM A' });
+      toko.push({ kode, store: 'T' + i, branch_pnl: 'P1', branches_detail: 'SBY', bam: 'BAM A' });
       ks.push({ ki: i, kode, toko: 'T' + i, cabang: 'SBY', cabpnl: 'P1' });
       for (const d of dates) tgl.push({ kode, tanggal: d, stock_qty: 0, prod: 1, qty: 2, rp: 100, mg: 0, baq: 0, barp: 0 });
     }
@@ -366,7 +366,7 @@ test('Rank: 60 hari -> dipecah jadi rentang tanggal, berurutan, paling banyak 28
   const dates = [];
   for (let d = 0; d < 60; d++) dates.push(d < 31 ? `2026-10-${String(d + 1).padStart(2, '0')}` : `2026-11-${String(d - 30).padStart(2, '0')}`);
   const db = sqliteDb((raw) => {
-    ins(raw, 'toko', [{ kode: 'G1', toko: 'T', branch_pnl: 'P', branches_detail: 'SBY', bam: 'BAM A', bas: 'B', bastr: 'S', am: 'A', as: 'X' }]);
+    ins(raw, 'toko', [{ kode: 'G1', store: 'T', branch_pnl: 'P', branches_detail: 'SBY', bam: 'BAM A', bas: 'B', bastr: 'S', am: 'A', as: 'X' }]);
     ins(raw, 'mv_ks', [{ ki: 0, kode: 'G1', toko: 'T', cabang: 'SBY', cabpnl: 'P' }]);
     ins(raw, 'mv_dates', dates.map((tanggal, di) => ({ tanggal, di })));
     ins(raw, 'mv_tgl', dates.map((tanggal) => ({ kode: 'G1', tanggal, stock_qty: 0, prod: 1, qty: 3, rp: 300, mg: 0, baq: 0, barp: 0 })));
