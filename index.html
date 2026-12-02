@@ -1509,6 +1509,17 @@ const dc=(s,r)=>String(s).replace('.',',');  // desimal koma untuk file
   window.dlgConfirm=msg=>open(msg,false);
   window.dlgPrompt=(msg,def)=>open(msg,true,def);
 })();
+
+/* Saat ditanam di iframe (Google Sites): sediakan jalan keluar bila unduhan diblokir, dan tautan "Buka di tab baru". */
+const FRAMED=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+function dlHint(){if(FRAMED)toast('Jika file tidak terunduh, buka lewat tombol "Buka di tab baru" (kiri bawah) lalu unduh lagi',6000)}
+if(FRAMED){
+  const st=document.createElement('style');
+  st.textContent='#newTab{position:fixed;left:12px;bottom:12px;z-index:90;background:#1f2937;color:#fff;font:700 11px/1 "Plus Jakarta Sans",system-ui,sans-serif;padding:8px 12px;border-radius:99px;text-decoration:none;opacity:.88;box-shadow:0 4px 14px rgba(0,0,0,.3)}#newTab:hover{opacity:1}';
+  document.head.appendChild(st);
+  const a=document.createElement('a');a.id='newTab';a.href=location.href;a.target='_blank';a.rel='noopener';a.textContent='Buka di tab baru \u2197';
+  document.body.appendChild(a);
+}
 let tt;function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms||2600)}
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return''+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())};
 /* progres muat data (perkiraan; waktu muat sebelumnya disimpan agar persentase makin akurat) */
@@ -1534,7 +1545,7 @@ function pgEnd(kind,t0){
   if(!PG.n){clearInterval(PG.tm);PG.p=100;pgPaint()}
 }
 function spin(){return '<div class="card empty" style="margin-top:8px"><span class="spin"></span>'+pgHtml()+'</div>'}
-function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
+function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);dlHint()}
 
 /* ================= filter (dipakai 3 halaman) =================
    src (opsional) = sumber data sendiri {rows,COL,DL,RK}; tanpa src memakai data Stock (D, COL, DL, RK) */
@@ -1984,7 +1995,7 @@ function jfaBuild(r){
   const cw=[5,16,26,7,34].map(w=>`<Column ss:Width="${w*5.6}"/>`).join('')+B.map(b=>`<Column ss:Index="${b.c0}" ss:Span="${b.it.length*2+1}" ss:Width="52"/><Column ss:Index="${b.c0+b.it.length*2+2}" ss:Width="6"/>`).join('');
   const xml='<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Styles>'+st+'</Styles><Worksheet ss:Name="FD"><Table>'+cw+rows.join('')+'</Table></Worksheet></Workbook>';
   const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([xml],{type:'application/vnd.ms-excel'}));
-  el.download='DATA_STOCK_BAM_JFA_'+r.tgl.replace(/-/g,'')+'.xls';document.body.appendChild(el);el.click();setTimeout(()=>{URL.revokeObjectURL(el.href);el.remove()},1500);
+  el.download='DATA_STOCK_BAM_JFA_'+r.tgl.replace(/-/g,'')+'.xls';document.body.appendChild(el);el.click();setTimeout(()=>{URL.revokeObjectURL(el.href);el.remove()},1500);dlHint();
   toast('Excel Stock JFA diunduh',2500);
 }
 
