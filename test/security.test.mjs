@@ -47,3 +47,11 @@ test('timingSafeEqual & iterFrom & sha256', async () => {
   assert.equal(iterFrom({ PBKDF2_ITER: '5' }), 100000);
   assert.equal(await sha256Hex('abc'), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
 });
+
+import { checkOrigin as _co } from '../functions/_lib/http.js';
+test('checkOrigin: tolak Sec-Fetch-Site cross-site dan Origin beda host, terima same-origin', () => {
+  const mk = (h) => new Request('https://x.pages.dev/api/auth/login', { method: 'POST', headers: h });
+  assert.throws(() => _co(mk({ 'sec-fetch-site': 'cross-site' })));
+  assert.throws(() => _co(mk({ origin: 'https://evil.example' })));
+  assert.doesNotThrow(() => _co(mk({ origin: 'https://x.pages.dev', 'sec-fetch-site': 'same-origin' })));
+});

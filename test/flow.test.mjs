@@ -41,12 +41,12 @@ test('login: terkunci setelah 5x salah, benar pun ditolak (429), lalu kunci terb
   assert.ok(db.st.audit.some((x) => x.aksi === 'akun_terkunci'));
 });
 
-test('login: sukses memberi cookie HttpOnly+Secure+SameSite=Strict dan menyetel ulang hitungan salah', async () => {
+test('login: sukses memberi cookie HttpOnly+Secure+SameSite=None+Partitioned dan menyetel ulang hitungan salah', async () => {
   const db = fakeDb([await makeUser('111', 'Benar1234', { failed_count: 3 })]);
   const r = await doLogin(db, '111', 'Benar1234');
   assert.equal(r.status, 200);
   const sc = r.headers.get('set-cookie');
-  assert.match(sc, /HttpOnly/); assert.match(sc, /Secure/); assert.match(sc, /SameSite=Strict/);
+  assert.match(sc, /HttpOnly/); assert.match(sc, /Secure/); assert.match(sc, /SameSite=None/); assert.match(sc, /Partitioned/);
   assert.equal(db.st.users.get('111').failed_count, 0);
   const body = await J(r);
   assert.equal(body.user.jabatan, 'BAM');

@@ -38,8 +38,12 @@ export async function readJson(request, maxChars = 8_000_000) {
   }
 }
 
-// Lapis tambahan di atas SameSite=Strict: tolak permintaan lintas-situs.
+// Pelindung CSRF. Cookie sesi memakai SameSite=None (agar jalan saat di-embed di Google Sites),
+// jadi lapisan ini yang menolak permintaan lintas-situs: Sec-Fetch-Site + Origin harus satu host.
+// Halaman yang di-embed tetap memanggil API di host-nya sendiri, jadi keduanya lolos.
 export function checkOrigin(request) {
+  if ((request.headers.get('sec-fetch-site') || '').toLowerCase() === 'cross-site')
+    throw new HttpError(403, 'Asal permintaan ditolak.');
   const origin = request.headers.get('origin');
   if (!origin) return;
   let host;
@@ -59,8 +63,12 @@ export function getCookie(request, name) {
 }
 
 // maxAgeSec null = cookie sesi (hilang saat browser ditutup); angka = cookie menetap ("Ingat saya").
+// SameSite=None + Partitioned (CHIPS): cookie tetap tersimpan saat halaman ditanam di iframe situs lain
+// (mis. Google Sites), terpisah per situs induk. Browser lama mengabaikan "Partitioned" dan memakai SameSite=None.
+const COOKIE_ATTRS = 'Path=/; HttpOnly; Secure; SameSite=None; Partitioned';
+
 export const setSessionCookie = (token, maxAgeSec) =>
-  `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict${maxAgeSec ? `; Max-Age=${maxAgeSec}` : ''}`;
+  `${SESSION_COOKIE}=${token}; ${COOKIE_ATTRS}${maxAgeSec ? `; Max-Age=${maxAgeSec}` : ''}`;
 
 export const clearSessionCookie = () =>
-  `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`;
+  `${SESSION_COOKIE}=; ${COOKIE_ATTRS}; Max-Age=0`;
