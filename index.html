@@ -514,6 +514,22 @@ td.qc{background:var(--hl)!important;font-weight:700;color:#5b3a00}
 #bGempar:hover{background:rgba(255,255,255,.16)}body.adm #bGempar{display:inline-flex}body.adm2 #bGempar{display:none!important}
 #bAdm{display:none;align-items:center;gap:5px;margin-left:8px;padding:6px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-weight:700;font-size:11.5px;line-height:1.2;font-family:inherit;cursor:pointer;white-space:nowrap}
 #bAdm:hover{background:rgba(255,255,255,.16)}body.adm #bAdm{display:inline-flex}body.adm2 #bAdm{display:none!important}
+#bCek{display:none;align-items:center;gap:5px;margin-left:8px;padding:6px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-weight:700;font-size:11.5px;line-height:1.2;font-family:inherit;cursor:pointer;white-space:nowrap}
+#bCek:hover{background:rgba(255,255,255,.16)}body.adm #bCek{display:inline-flex}body.adm2 #bCek{display:none!important}
+/* halaman Cek Data (Admin Utama / Administrator) */
+.ckp .ckbar{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.ckp .ckf{display:flex;flex-direction:column;gap:2px;font-size:11px;color:var(--mu);font-weight:600}
+.ckp .ckf input{font:inherit;font-size:12.5px;padding:5px 8px;border:1px solid var(--bd);border-radius:9px;background:#fff;color:var(--tx)}
+.ckp .ckbar .dl{margin-left:auto}
+.ckp .ckinfo{margin-top:8px;font-size:12px;line-height:1.55;color:var(--mu)}
+.ckp .ckinfo .w{color:#92400e;background:#fff7e6;border:1px solid #f5c97a;border-radius:8px;padding:5px 9px;margin-top:5px}
+.ckp .ckinfo .ok{color:#047857;font-weight:600;margin-top:4px}
+.ckp .scr{overflow:auto;max-height:calc(100vh - 290px)}
+.ckp td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ckp td.d{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ckp tr.gap td{background:#fff7e6;color:#92400e}
+.ckp tr.low td.d{background:#fff7e6}
+.ckp tfoot td{position:sticky;bottom:0;background:var(--soft);font-weight:800;border-top:2px solid var(--deep)}
 #gAdm,#gAdmToggle,#gAdmBox{display:none!important}
 #gUser a{color:#0f766e;font-weight:700;text-decoration:none}
 #usW table{width:100%;border-collapse:collapse;font-size:12px}
@@ -758,6 +774,7 @@ td.qc{background:var(--hl)!important;font-weight:700;color:#5b3a00}
     <div class="chip" id="scp" style="display:none;cursor:pointer" title="Klik untuk memilih BAM / cabang lagi"></div>
     <button id="bGempar" type="button" title="Kelola tanggal Gempar (administrator)"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>Gempar</button>
     <button id="bAdm" type="button" title="Kelola pengguna (Admin Utama / Administrator)"><svg class="ic" aria-hidden="true"><use href="#i-unlock"/></svg>User<span class="bdg" id="admBdg" style="display:none"></span></button>
+    <button id="bCek" type="button" title="Cek data: rekap per tanggal dari data mentah, bisa diunduh CSV / Excel (Admin Utama / Administrator)"><svg class="ic" aria-hidden="true"><use href="#i-sheet"/></svg>Cek Data</button>
     <button id="bRfHp" type="button" title="Hitung ulang data ringkasan agar Rank, Perform, dan Monitor memakai data terbaru (administrator)"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Perbarui Dashboard</button>
     <button id="bData" type="button" title="Upload / edit / hapus data (administrator)"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Data</button>
     <div class="chip" id="upd" title="Waktu terakhir isi sheet STOCK atau SALES berubah">Memuat…</div>
@@ -898,6 +915,23 @@ td.qc{background:var(--hl)!important;font-weight:700;color:#5b3a00}
   <!-- ===== Halaman Trend / History (Coming Soon) ===== -->
   <section class="page" id="pgTrend">
     <div id="tdOut"></div>
+  </section>
+
+  <!-- ===== Halaman Cek Data (Admin Utama & Administrator) ===== -->
+  <section class="page" id="pgCek">
+   <div class="ckp">
+    <div class="card">
+      <div class="ckbar">
+        <label class="ckf">Dari tanggal<input type="date" id="ckA"></label>
+        <label class="ckf">Sampai tanggal<input type="date" id="ckB"></label>
+        <button class="b p" id="ckGo" type="button"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Tampilkan</button>
+        <div class="dl" id="dlCek"><button class="b g" type="button" disabled><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Download<svg class="ic ch" aria-hidden="true"><use href="#i-chev"/></svg></button>
+          <div class="dl-menu"><a data-f="csv">CSV</a><a data-f="xlsx">Excel</a></div></div>
+      </div>
+      <div id="ckInfo" class="ckinfo"></div>
+    </div>
+    <div id="ckOut"></div>
+   </div>
   </section>
 
 </div></main>
@@ -1933,6 +1967,87 @@ $('#amL').onclick=async e=>{
 $('#bGempar').onclick=()=>{if(!isFull()){toast('Masuk sebagai administrator dulu');return}$('#gmW').style.display='flex';gmLoad()};
 $('#gmX').onclick=()=>{$('#gmW').style.display='none'};
 $('#gmW').onclick=e=>{if(e.target===$('#gmW'))$('#gmW').style.display='none'};
+
+/* ================= Cek Data: rekap per tanggal dari data mentah (sales_toko) =================
+   Hanya Admin Utama & Administrator (server menolak jabatan lain). Isi: tanggal, produksi, sales qty, sales rp, ba qty, ba rp.
+   Tanggal tanpa data ditandai di tabel; tanggal dengan jumlah toko jauh di bawah biasanya diberi tanda ⚠ (petunjuk, bukan kepastian). */
+const CK={d:null,seq:0};
+const ckN=(v,dec)=>Number(v||0).toLocaleString('id-ID',{minimumFractionDigits:0,maximumFractionDigits:dec||0});
+function ckMed(a){const b=a.slice().sort((x,y)=>x-y),n=b.length;return n?(n%2?b[(n-1)/2]:(b[n/2-1]+b[n/2])/2):0}
+function ckDl(on){const b=$('#dlCek button');if(b)b.disabled=!on}
+function openCek(){
+  if(!ME||!ME.can||!ME.can.users){toast('Hanya Admin Utama / Administrator');return}
+  TAB='Cek';
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='pgCek'));
+  closeAll();window.scrollTo(0,0);
+  ckLoad();   // selalu muat ulang: tujuannya memeriksa data terbaru setelah unggahan
+}
+async function ckLoad(){
+  const a=$('#ckA').value,b=$('#ckB').value,seq=++CK.seq;
+  if(a&&b&&a>b){toast('Tanggal awal tidak boleh setelah tanggal akhir');return}
+  ckDl(false);$('#ckInfo').textContent='';
+  $('#ckOut').innerHTML='<div class="card empty" style="margin-top:10px"><span class="spin"></span><div>Memuat data…</div></div>';
+  try{
+    const r=await rpc('admincekdata',[a,b]);
+    if(seq!==CK.seq)return;   // jawaban dari permintaan lama diabaikan
+    CK.d=r;
+    $('#ckA').value=r.dari;$('#ckB').value=r.sampai;
+    $('#ckA').min=$('#ckB').min=r.min;$('#ckA').max=$('#ckB').max=r.max;
+    ckDraw();
+  }catch(e){
+    if(seq!==CK.seq)return;
+    CK.d=null;
+    $('#ckOut').innerHTML='<div class="card empty err" style="margin-top:10px">Gagal memuat data:\n'+esc((e&&e.message)||e)+'</div>';
+  }
+}
+function ckDraw(){
+  const r=CK.d,rows=r.rows,info=$('#ckInfo'),out=$('#ckOut');
+  if(!r.max){info.textContent='';out.innerHTML='<div class="card empty" style="margin-top:10px">Tabel sales_toko masih kosong.</div>';return}
+  let h='Data tersedia: <b>'+esc(r.min)+'</b> s/d <b>'+esc(r.max)+'</b> · ditampilkan <b>'+ckN(rows.length)+'</b> hari yang ada datanya';
+  if(!rows.length){info.innerHTML=h;out.innerHTML='<div class="card empty" style="margin-top:10px">Tidak ada data pada rentang tanggal ini.</div>';return}
+  const med=ckMed(rows.map(x=>x[1])),low=new Set(rows.filter(x=>x[1]<med*0.9).map(x=>x[0]));
+  if(r.kosong.length){const t=r.kosong.slice(0,15).map(esc).join(', ')+(r.kosong.length>15?' … (+'+(r.kosong.length-15)+' lagi)':'');
+    h+='<div class="w">⚠ <b>'+ckN(r.kosong.length)+' tanggal tidak ada datanya</b> (di antara tanggal pertama dan terakhir): '+t+'</div>'}
+  if(low.size){const t=[...low].slice(0,15).map(esc).join(', ')+(low.size>15?' … (+'+(low.size-15)+' lagi)':'');
+    h+='<div class="w">⚠ <b>'+ckN(low.size)+' tanggal jumlah tokonya jauh di bawah biasanya</b> (sekitar '+ckN(med)+' toko/hari): '+t+'. Arahkan kursor ke tanda ⚠ untuk melihat jumlah tokonya.</div>'}
+  if(!r.kosong.length&&!low.size)h+='<div class="ok">✓ Tanggal berurutan dan jumlah toko per tanggal wajar.</div>';
+  info.innerHTML=h;
+  const dec=rows.some(x=>x[2]%1!==0)||r.total[0]%1!==0;
+  const L=[];
+  rows.forEach(x=>L.push([x[0],'<tr'+(low.has(x[0])?' class="low"':'')+'><td class="d">'+esc(x[0])+(low.has(x[0])?' <span title="'+ckN(x[1])+' toko (biasanya sekitar '+ckN(med)+')" style="cursor:help">⚠</span>':'')+'</td><td class="r">'+ckN(x[2],dec?2:0)+'</td><td class="r">'+ckN(x[3])+'</td><td class="r">'+ckN(x[4])+'</td><td class="r">'+ckN(x[5])+'</td><td class="r">'+ckN(x[6])+'</td></tr>']));
+  r.kosong.forEach(d=>L.push([d,'<tr class="gap"><td class="d">'+esc(d)+'</td><td colspan="5">Tidak ada data</td></tr>']));
+  L.sort((x,y)=>x[0]<y[0]?-1:x[0]>y[0]?1:0);
+  const t=r.total;
+  out.innerHTML='<div class="card" style="margin-top:10px"><div class="scr"><table><thead><tr><th>Tanggal</th><th>Produksi</th><th>Sales Qty</th><th>Sales Rp</th><th>BA Qty</th><th>BA Rp</th></tr></thead><tbody>'
+    +L.map(x=>x[1]).join('')+'</tbody><tfoot><tr><td class="d">TOTAL</td><td class="r">'+ckN(t[0],dec?2:0)+'</td><td class="r">'+ckN(t[1])+'</td><td class="r">'+ckN(t[2])+'</td><td class="r">'+ckN(t[3])+'</td><td class="r">'+ckN(t[4])+'</td></tr></tfoot></table></div></div>';
+  ckDl(true);
+}
+/* Satu tombol Download: CSV (data harian saja) atau Excel .xlsx (data harian + baris TOTAL). Tanggal kosong / tanda ⚠ hanya di layar. */
+function dlCek(f){
+  const r=CK.d;if(!r||!r.rows.length){toast('Belum ada data untuk diunduh');return}
+  const base='Cek_Data_'+r.dari+'_sd_'+r.sampai,H=['Tanggal','Produksi','Sales Qty','Sales Rp','BA Qty','BA Rp'];
+  if(f==='csv'){
+    const t=[H].concat(r.rows.map(x=>[x[0],x[2],x[3],x[4],x[5],x[6]])).map(a=>a.join(',')).join('\r\n');
+    saveBlob(new Blob(['\ufeff'+t],{type:'text/csv;charset=utf-8'}),base+'.csv');toast('CSV Cek Data selesai');return;
+  }
+  const dec=r.rows.some(x=>x[2]%1!==0)||r.total[0]%1!==0,nfP=dec?'#,##0.00':'#,##0',nfI='#,##0';
+  const cn=(v,nf)=>({t:String(v),n:v,nf}),ser=d=>{const p=d.split('-').map(Number);return Math.round(Date.UTC(p[0],p[1]-1,p[2])/86400000)+25569};
+  const m={title:'Cek Data — Rekap per Tanggal',
+    sub:'Periode '+r.dari+' s/d '+r.sampai+' · sumber: tabel sales_toko (semua toko) · diunduh '+new Date().toLocaleString('id-ID'),
+    head:[{t:'Tanggal',al:'c'},{t:'Produksi',al:'r'},{t:'Sales Qty',al:'r'},{t:'Sales Rp',al:'r'},{t:'BA Qty',al:'r'},{t:'BA Rp',al:'r'}],
+    rows:r.rows.map(x=>({c:[{t:x[0],n:ser(x[0]),nf:'yyyy-mm-dd'},cn(x[2],nfP),cn(x[3],nfI),cn(x[4],nfI),cn(x[5],nfI),cn(x[6],nfI)]}))
+      .concat([{b:1,bg:'#FDF3D7',c:[{t:'TOTAL'},cn(r.total[0],nfP),cn(r.total[1],nfI),cn(r.total[2],nfI),cn(r.total[3],nfI),cn(r.total[4],nfI)]}])};
+  try{
+    const X=XBookX();X.add('Cek Data',m,{txt:[0]});
+    saveBlob(X.blob(),base+'.xlsx');toast('Excel Cek Data selesai');
+  }catch(e){   // pembuat .xlsx gagal dimuat: pakai Excel lama (.xls) yang selalu tersedia
+    const X=XBook();X.add('Cek Data',m,{txt:[0]});
+    saveBlob(new Blob(['\ufeff'+X.xml()],{type:'application/vnd.ms-excel'}),base+'.xls');toast('Excel Cek Data selesai (.xls)');
+  }
+}
+$('#bCek').onclick=openCek;
+$('#ckGo').onclick=ckLoad;
 $('#gmAdd').onclick=async()=>{if(await gmSave(null,$('#gmD').value,''))$('#gmD').value=''};
 $('#gmL').onclick=async e=>{
   const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,id=+b.dataset.i;
@@ -3057,7 +3172,7 @@ document.querySelectorAll('.dl').forEach(d=>{
   const b=d.querySelector('button'),mn=d.querySelector('.dl-menu');
   b.onclick=e=>{e.stopPropagation();if(b.disabled)return;{const j=$('#dlJfa');if(j)j.style.display=isJfa()?'':'none'}const o=mn.classList.contains('on');closeAll();if(!o)mn.classList.add('on')};
   mn.onclick=e=>{const f=e.target.closest('a');if(!f)return;e.stopPropagation();closeAll();
-    d.id==='dlS'?dlStock(f.dataset.f):d.id==='dlB'?dlBas(f.dataset.f):d.id==='dlR'?dlRank(f.dataset.f):SUB==='Budged'&&d.id==='dlM'?(window.BGV==='Toko'?dlBgt(f.dataset.f):dlBgd(f.dataset.f)):isT()?dlTgl(f.dataset.f):SUB==='Item'?dlMon(f.dataset.f):dlCtk(f.dataset.f)};
+    d.id==='dlCek'?dlCek(f.dataset.f):d.id==='dlS'?dlStock(f.dataset.f):d.id==='dlB'?dlBas(f.dataset.f):d.id==='dlR'?dlRank(f.dataset.f):SUB==='Budged'&&d.id==='dlM'?(window.BGV==='Toko'?dlBgt(f.dataset.f):dlBgd(f.dataset.f)):isT()?dlTgl(f.dataset.f):SUB==='Item'?dlMon(f.dataset.f):dlCtk(f.dataset.f)};
 });
 
 function runDl(m,f){

@@ -1,5 +1,16 @@
 # Dashboard — pindah ke TiDB Cloud + login NIK (Cloudflare Pages)
 
+## Tahap 1l — halaman Cek Data (Admin Utama & Administrator)
+**Tidak ada migrasi SQL.** Cukup deploy.
+
+- Tombol **Cek Data** di header (di sebelah **User**), hanya terlihat untuk Admin Utama dan Administrator. Server juga menolak jabatan lain (HTTP 403), jadi aman walau fungsinya dipanggil langsung.
+- Isi: rekap per tanggal dari tabel **mentah** `sales_toko` (bukan tabel ringkasan `mv_*`): **Tanggal, Produksi, Sales Qty, Sales Rp, BA Qty, BA Rp**, plus baris TOTAL. Dengan begitu angkanya bisa dicocokkan langsung dengan file asli, tanpa menunggu Perbarui Dashboard.
+- Filter **Dari / Sampai tanggal**. Tanpa pilihan: awal bulan dari tanggal data terakhir sampai tanggal data terakhir. Rentang maksimal 400 hari.
+- **Satu tombol Download** (menu CSV / Excel). CSV = data harian saja. Excel = file `.xlsx` asli (tanggal berupa tanggal, angka berupa angka) + baris TOTAL.
+- Petunjuk data kurang (hanya di layar): tanggal **tanpa data sama sekali** di antara tanggal pertama dan terakhir (baris kuning "Tidak ada data"), dan tanggal dengan **jumlah toko jauh di bawah biasanya** (< 90% median, tanda ⚠). Keduanya hanya petunjuk: toko tutup/baru buka juga bisa membuat jumlah toko turun.
+- Hemat RU: satu query `GROUP BY tanggal` pada rentang yang dipilih (memakai kunci utama `tanggal, kode`) + satu query MIN/MAX; tidak di-cache supaya selalu data terbaru.
+- Kode: `functions/_lib/handlers/cekdata.js` (fungsi `admincekdata`, argumen `[dari, sampai]`), tampilan di `index.html` (`openCek`, `ckLoad`, `ckDraw`, `dlCek`). Tes: `test/cekdata.test.mjs`.
+
 ## Tahap 1k — HTTP 503 setelah "Perbarui Dashboard"
 Gejala: setelah unggah data + Perbarui Dashboard, halaman Stock dan Rank menampilkan "Gagal memuat data: HTTP 503". Pesan ini BUKAN dari
 kode aplikasi (kode ini tidak pernah menjawab 503); ia datang dari Cloudflare saat Worker melebihi batas CPU / memori / subrequest.
