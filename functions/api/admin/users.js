@@ -3,6 +3,8 @@
 //   POST /api/admin/users {action:'create', nik, nama, jabatan, area?:{koorbam[],bam[],cabang[]} | bam_scope?, password?}
 //   POST /api/admin/users {action:'update', nik, nama?, jabatan?, area? | bam_scope?, aktif?}
 //   POST /api/admin/users {action:'reset',  nik}            password sementara (tampil satu kali)
+//   POST /api/admin/users {action:'delete', nik, confirm}   hapus akun permanen (confirm harus sama dengan nik)
+//                                                           Admin Utama & Administrator; Administrator tidak boleh menghapus Admin Utama.
 import { getDb } from '../../_lib/db.js';
 import { json, errorResponse, readJson, checkOrigin, HttpError } from '../../_lib/http.js';
 import { requireUser, audit, JABATAN, LABEL, normNik, normScope, parseScope, isUtama, isFullRole } from '../../_lib/auth.js';
@@ -142,6 +144,19 @@ export async function handlePost({ request, env }, db) {
     await db.exec('DELETE FROM sessions WHERE nik = ?', [nik]);
     await audit(db, { nik: me.nik, aksi: 'reset_pw', target: nik });
     return json({ ok: true, nik, tempPassword: pw });
+  }
+
+  if (b.action === 'delete') {
+    if (nik === me.nik) throw new HttpError(400, 'Anda tidak bisa menghapus akun sendiri.', 'SELF');
+    if (normNik(b.confirm) !== nik) throw new HttpError(400, 'Konfirmasi penghapusan tidak cocok.', 'CONFIRM');
+    if (target.jabatan === 'ADMIN_PUSAT') {          // jangan sampai tidak ada Admin Utama sama sekali
+      const n = Number((await db.query("SELECT COUNT(*) AS n FROM users WHERE jabatan = 'ADMIN_PUSAT'"))[0].n) || 0;
+      if (n <= 1) throw new HttpError(400, 'Admin Utama terakhir tidak bisa dihapus.', 'LAST');
+    }
+    await db.exec('DELETE FROM sessions WHERE nik = ?', [nik]);       // sesi dulu, agar langsung keluar
+    await db.exec('DELETE FROM users WHERE nik = ?', [nik]);
+    await audit(db, { nik: me.nik, aksi: 'hapus_user', target: nik, detail: target.jabatan });
+    return json({ ok: true, nik });
   }
 
   throw new HttpError(400, 'Aksi tidak dikenal.');

@@ -368,6 +368,7 @@ CREATE TABLE sessions (
   nik         VARCHAR(30) NOT NULL,
   expires_at  DATETIME    NOT NULL,
   created_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
+  last_seen   DATETIME NULL,                  -- terakhir terlihat membuka web (daftar "Sedang online"); diperbarui ~tiap 60 dtk
   PRIMARY KEY (token_hash),
   KEY idx_sessions_nik (nik),
   KEY idx_sessions_exp (expires_at)

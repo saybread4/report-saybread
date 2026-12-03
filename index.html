@@ -612,6 +612,13 @@ td.qc{background:var(--hl)!important;font-weight:700;color:#5b3a00}
 .rqa .rqb{min-width:220px;flex:1}
 .rqx{display:flex;gap:6px;margin-left:auto}
 .rqe{padding:18px 8px;text-align:center;color:#64748b;font-size:12.5px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:#cbd5e1;vertical-align:baseline}
+.dot.on{background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.18)}
+.onl-sum{padding:8px 12px 0;font-size:12.5px;font-weight:700;color:#0f766e}
+#usPaneO table,#usPaneU table{width:100%;border-collapse:collapse;font-size:12px}
+#usPaneO th{background:#0f766e;color:#fff;padding:5px 8px;text-align:left;position:sticky;top:0}
+#usPaneO td{padding:5px 8px;border-bottom:1px solid #e3e6ea;white-space:nowrap}
+.b.dg{color:#b4361f;border-color:#e9b6ac}
 #usW .rqx .b{padding:6px 14px;font-size:12px}
 
 #amW table{width:100%;border-collapse:collapse;font-size:12px}
@@ -1023,6 +1030,7 @@ td.qc{background:var(--hl)!important;font-weight:700;color:#5b3a00}
     <button type="button" id="usTabU" class="on" role="tab">Pengguna</button>
     <button type="button" id="usTabR" role="tab">Pendaftaran<span id="tabRegN"></span></button>
     <button type="button" id="usTabX" role="tab">Reset password<span id="tabRstN"></span></button>
+    <button type="button" id="usTabO" role="tab"><span class="dot" id="usOnDot" style="background:#cbd5e1;box-shadow:none"></span>Online<span id="tabOnN" style="color:#0f766e"></span></button>
   </div>
   <div id="usPaneU" style="display:flex;flex-direction:column;min-height:0">
    <div class="amn">Setiap pengguna masuk dengan <b>NIK</b>. Area = KOORBAM / BAM / Branches Detail yang boleh dilihat. <b>Admin Utama</b> dan <b>Administrator</b> melihat semua BAM. Password sementara hanya tampil <b>sekali</b>; pengguna wajib menggantinya saat masuk pertama.</div>
@@ -1039,6 +1047,11 @@ td.qc{background:var(--hl)!important;font-weight:700;color:#5b3a00}
   <div id="usPaneR" style="display:none;flex-direction:column;min-height:0">
    <div class="amn">Orang yang mendaftar sendiri. <b>Jabatan dan area yang mereka isi hanya permintaan</b> — periksa, perbaiki bila perlu, lalu setujui. Setelah disetujui mereka masuk dengan password yang mereka buat sendiri.</div>
    <div id="rgL" class="rqlist"></div>
+  </div>
+  <div id="usPaneO" style="display:none;flex-direction:column;min-height:0">
+   <div class="amn"><b>Online</b> = membuka web dalam beberapa menit terakhir. <b>Masuk (tidak aktif)</b> = masih punya sesi login yang berlaku, tetapi tab ditutup atau tidak terlihat. Daftar diperbarui otomatis tiap 20 detik.</div>
+   <div class="onl-sum" id="onSum"></div>
+   <div style="overflow:auto;padding:6px 12px 12px"><table><thead><tr><th>Nama</th><th>NIK</th><th>Jabatan</th><th>Status</th><th>Terakhir terlihat</th><th>Sesi</th></tr></thead><tbody id="onL"><tr><td colspan="6">Memuat…</td></tr></tbody></table></div>
   </div>
   <div id="usPaneX" style="display:none;flex-direction:column;min-height:0">
    <div class="amn">Pengguna yang lupa password. Tekan <b>Buat password sementara</b>, lalu sampaikan password itu langsung kepada pemiliknya (mis. lewat WhatsApp). Ia wajib menggantinya saat masuk.</div>
@@ -1147,12 +1160,21 @@ function autoEnter(u){
   enter('*',all?'SEMUA BAM':(sc.join(' + ')||'Belum ada area'),null,'Semua Cabang');
   if(!all&&!sc.length)toast('Akun Anda belum punya area BAM. Hubungi admin.',6000);
 }
+/* Denyut: memberi tahu server bahwa tab ini masih terbuka (dipakai daftar "Online" milik admin). Hanya saat tab terlihat. */
+let PINGT=null;
+function startPing(){
+  if(PINGT)return;
+  const ping=()=>{if(document.visibilityState==='visible')fetch('/api/auth/ping',{credentials:'same-origin',cache:'no-store'}).catch(()=>{})};
+  PINGT=setInterval(ping,60000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ping()});
+}
 function startApp(u){
   if(EXPIRED){location.reload();return}
   ME=u;
   TOKEN=(u.can&&u.can.edit)?'sesi':'';MPW=(u.can&&u.can.users)?'sesi':'';VIEWER='';
   ADMBAM=u.jabatan==='ADMIN_KOORBAM'?(u.bam_scope||[]).map(x=>String(x).toUpperCase()):null;
   GSEL.clear();
+  startPing();
   gAdmUI();umRender(u);
   if(u.can&&u.can.users)refreshPending();else setPending(null);
   // Daftar BAM (GB) dimuat dulu: dipakai filter BAM di Rank & dialog cabang. Gagal memuat tidak menghalangi masuk.
@@ -1349,7 +1371,7 @@ let APH=null;   // daftar [koorbam, bam, cabang] untuk form Daftar (tanpa login)
 async function apLoad(){if(APH)return APH;const j=await api('/api/auth/area-options');APH=(j&&j.h)||[];return APH}
 
 /* ================= KELOLA PENGGUNA (Admin Utama / Administrator) ================= */
-let US=null,USP=null,ARP=null,ARU=null,RQP=new Map();
+let US=null,USP=null,ARP=null,ARU=null,RQP=new Map(),ONL=new Map(),ONT=null;
 const FULLJ=['ADMIN_PUSAT','ADMINISTRATOR'];   // jabatan dengan akses semua BAM (tanpa area)
 const usBam=t=>[...new Set(String(t||'').split(',').map(x=>x.trim().toUpperCase()).filter(Boolean))];
 function usTmp(msg){const e=$('#usTmp');e.style.display=msg?'':'none';e.innerHTML=msg||''}
@@ -1359,16 +1381,17 @@ async function usLoad(){
     $('#usJab').innerHTML=US.jabatan.map(j=>`<option value="${esc(j.key)}">${esc(j.label)}</option>`).join('');
     if(!USP){USP=areaPicker($('#usAp'));$('#usAp').classList.add('row');$('#usJab').onchange=usJabUI}
     USP.setHier(US.hier||[]);usJabUI();
+    try{const o=await api('/api/admin/online');onlSet(o)}catch(e){ONL=new Map()}
     if(!(US.hier||[]).length)$('#usHint').textContent='Data toko belum ada (impor tabel toko dulu), jadi pilihan KOORBAM / BAM / Branches Detail masih kosong.';
     usDraw();
   }catch(e){$('#usL').innerHTML='<tr><td colspan="6" style="color:#b4361f">'+esc(e.message||e)+'</td></tr>'}
 }
 const usJabUI=()=>{const j=$('#usJab').value;$('#usApW').style.display=FULLJ.includes(j)?'none':'';if(USP)USP.setMode(apMode(j))};
 function usDraw(){
-  $('#usL').innerHTML=US.users.map(u=>`<tr><td>${esc(u.nik)}</td><td>${esc(u.nama)}</td><td>${esc(u.label)}</td>
+  $('#usL').innerHTML=US.users.map(u=>`<tr><td><span class="dot${ONL.has(u.nik)&&ONL.get(u.nik).online?' on':''}" title="${ONL.has(u.nik)?(ONL.get(u.nik).online?'Sedang online':'Masuk, tidak aktif'):'Tidak sedang masuk'}"></span>${esc(u.nik)}</td><td>${esc(u.nama)}</td><td>${esc(u.label)}</td>
     <td style="white-space:normal;max-width:300px">${u.bam_scope===null?'<i>semua</i>':esc(u.area_text||(u.bam_scope||[]).join(', ')||'-')}</td>
     <td class="${u.aktif?'on':'off'}">${u.aktif?'Aktif':'Nonaktif'}${u.must_change?' · belum ganti pw':''}</td>
-    <td>${u.jabatan==='ADMIN_PUSAT'&&!(ME&&ME.can&&ME.can.rank)?'':`<button class="b s" data-a="area" data-n="${esc(u.nik)}">Area</button><button class="b s" data-a="aktif" data-n="${esc(u.nik)}">${u.aktif?'Nonaktifkan':'Aktifkan'}</button><button class="b s" data-a="reset" data-n="${esc(u.nik)}">Reset PW</button>`}</td></tr>`).join('')||'<tr><td colspan="6">Belum ada pengguna.</td></tr>';
+    <td>${u.jabatan==='ADMIN_PUSAT'&&!(ME&&ME.can&&ME.can.rank)?'':`<button class="b s" data-a="area" data-n="${esc(u.nik)}">Area</button><button class="b s" data-a="aktif" data-n="${esc(u.nik)}">${u.aktif?'Nonaktifkan':'Aktifkan'}</button><button class="b s" data-a="reset" data-n="${esc(u.nik)}">Reset PW</button>${ME&&u.nik===ME.nik?'':`<button class="b s dg" data-a="hapus" data-n="${esc(u.nik)}">Hapus</button>`}`}</td></tr>`).join('')||'<tr><td colspan="6">Belum ada pengguna.</td></tr>';
 }
 async function usPost(body){
   const j=await api('/api/admin/users',body);
@@ -1382,6 +1405,10 @@ $('#usL').onclick=async e=>{
   try{
     if(b.dataset.a==='aktif')await usPost({action:'update',nik:u.nik,aktif:!u.aktif});
     else if(b.dataset.a==='reset'){if(await dlgConfirm('Reset password '+u.nik+'?'))await usPost({action:'reset',nik:u.nik})}
+    else if(b.dataset.a==='hapus'){
+      if(await dlgConfirm('Hapus akun '+u.nama+' ('+u.nik+') secara permanen? Pengguna langsung keluar dan tidak bisa masuk lagi. Tindakan ini tidak bisa dibatalkan.')){
+        await usPost({action:'delete',nik:u.nik,confirm:u.nik});toast('Akun '+u.nik+' dihapus',3000)}
+    }
     else if(b.dataset.a==='area'){
       if(u.bam_scope===null){toast('Jabatan ini selalu melihat semua BAM');return}
       arOpen(u);
@@ -1397,7 +1424,7 @@ $('#usAdd').onclick=async()=>{
     $('#usNik').value='';$('#usNama').value='';USP.clear();
   }catch(err){toast(err.message||'Gagal',4000)}
 };
-$('#usX').onclick=()=>{$('#usW').style.display='none';usTmp('')};
+$('#usX').onclick=()=>{$('#usW').style.display='none';usTmp('');onlStop()};
 /* dialog ubah area satu pengguna */
 function arOpen(u){
   ARU=u;$('#arT').textContent='Area · '+u.nama+' ('+u.nik+')';
@@ -1418,10 +1445,32 @@ $('#arOk').onclick=async()=>{
 /* --- tab: Pengguna | Pendaftaran | Reset password --- */
 let RQ=null;
 function usTab(t){
-  ['U','R','X'].forEach(k=>{const on=k.toLowerCase()===t;$('#usPane'+k).style.display=on?'flex':'none';$('#usTab'+k).classList.toggle('on',on)});
-  if(t!=='u')rqLoad();
+  ['U','R','X','O'].forEach(k=>{const on=k.toLowerCase()===t;$('#usPane'+k).style.display=on?'flex':'none';$('#usTab'+k).classList.toggle('on',on)});
+  if(t==='r'||t==='x')rqLoad();
+  if(t==='o')onlStart();else onlStop();
 }
-$('#usTabU').onclick=()=>usTab('u');$('#usTabR').onclick=()=>usTab('r');$('#usTabX').onclick=()=>usTab('x');
+$('#usTabU').onclick=()=>usTab('u');$('#usTabR').onclick=()=>usTab('r');$('#usTabX').onclick=()=>usTab('x');$('#usTabO').onclick=()=>usTab('o');
+/* --- daftar yang sedang online (Admin Utama / Administrator) --- */
+const onlAgo=v=>{if(!v)return 'belum terpantau';const d=new Date(String(v).replace(' ','T')+'Z');if(isNaN(d))return '';const m=Math.floor((Date.now()-d)/60000);
+  return m<1?'baru saja':m<60?m+' menit lalu':m<1440?Math.floor(m/60)+' jam lalu':Math.floor(m/1440)+' hari lalu'};
+function onlSet(o){
+  ONL=new Map((o.users||[]).map(x=>[x.nik,x]));
+  const n=(o.users||[]).filter(x=>x.online).length;
+  $('#tabOnN').textContent=n?' '+n:'';$('#usOnDot').style.background=n?'#16a34a':'#cbd5e1';
+  return o;
+}
+async function onlLoad(){
+  try{
+    const o=onlSet(await api('/api/admin/online'));
+    const on=o.users.filter(x=>x.online).length;
+    $('#onSum').textContent=on+' pengguna online · '+(o.users.length-on)+' masuk (tidak aktif)';
+    $('#onL').innerHTML=o.users.map(x=>`<tr><td>${esc(x.nama)}</td><td>${esc(x.nik)}</td><td>${esc(x.label)}</td>
+      <td><span class="dot${x.online?' on':''}"></span>${x.online?'<b style="color:#16a34a">Online</b>':'Masuk (tidak aktif)'}</td>
+      <td>${esc(onlAgo(x.last_seen||x.login_at))}</td><td>${x.sessions}${x.sessions>1?' perangkat':''}</td></tr>`).join('')||'<tr><td colspan="6">Tidak ada pengguna yang sedang masuk.</td></tr>';
+  }catch(e){$('#onL').innerHTML='<tr><td colspan="6" style="color:#b4361f">'+esc(e.message||e)+'</td></tr>'}
+}
+function onlStart(){onlStop();onlLoad();ONT=setInterval(()=>{if(document.visibilityState==='visible')onlLoad()},20000)}
+function onlStop(){if(ONT){clearInterval(ONT);ONT=null}}
 const rqDate=v=>{if(!v)return '';const d=new Date(/[TZ]/.test(String(v))?v:String(v).replace(' ','T')+'Z');return isNaN(d)?'':d.toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})};
 const guessBam=(area,list)=>{const a=norm(area);return a?list.filter(b=>{const n=norm(b);return n&&(a.includes(n)||n.includes(a))}):[]};
 async function rqLoad(){

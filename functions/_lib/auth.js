@@ -7,6 +7,7 @@ export const SESSION_HOURS = 12;          // sesi biasa (cookie berakhir saat br
 export const REMEMBER_HOURS = 24 * 30;    // "Ingat saya": 30 hari
 export const MAX_FAILED = 5;       // salah password berturut-turut sebelum akun dikunci
 export const LOCK_MINUTES = 15;
+export const ONLINE_MINUTES = 3;   // terakhir terlihat <= 3 menit = "sedang online" (browser mengirim ping tiap ~60 dtk)
 
 // ---- Jabatan --------------------------------------------------------------
 export const JABATAN = ['ADMIN_PUSAT', 'ADMINISTRATOR', 'ADMIN_KOORBAM', 'KOORBAM', 'BAM', 'BAS', 'BASTR'];
@@ -71,6 +72,34 @@ export function publicUser(u) {
   };
 }
 
+// ---- Jejak aktivitas (siapa yang sedang membuka web) ------------------------
+// sessions.last_seen diperbarui paling sering sekali per TOUCH_SEC per sesi (cache di memori isolate, supaya tidak
+// menambah beban database di tiap permintaan). Kolom dibuat otomatis bila belum ada; kegagalan tidak pernah
+// menggagalkan permintaan pengguna.
+const TOUCH_SEC = 60;
+const TOUCHED = new Map();
+let SEEN_COL = false;
+export async function ensureSeenColumn(db) {
+  if (SEEN_COL) return true;
+  try { await db.exec('ALTER TABLE sessions ADD COLUMN last_seen DATETIME NULL'); SEEN_COL = true; return true; }
+  catch (e) {
+    if (/duplicate column|1060/i.test(String(e && e.message))) { SEEN_COL = true; return true; }   // sudah ada
+    console.error('last_seen belum bisa dibuat', e); return false;
+  }
+}
+export async function touchSession(db, th) {
+  const now = Date.now();
+  const last = TOUCHED.get(th);
+  if (last && now - last < TOUCH_SEC * 1000) return;
+  if (TOUCHED.size > 5000) TOUCHED.clear();
+  TOUCHED.set(th, now);
+  const sql = 'UPDATE sessions SET last_seen = UTC_TIMESTAMP() WHERE token_hash = ?';
+  try { await db.exec(sql, [th]); }
+  catch (e) {
+    try { if (await ensureSeenColumn(db)) await db.exec(sql, [th]); } catch (e2) { console.error('touch sesi gagal', e2); }
+  }
+}
+
 // ---- Sesi -----------------------------------------------------------------
 export async function startSession(db, nik, hours = SESSION_HOURS) {
   const token = randomHex(32);
@@ -91,6 +120,7 @@ export async function getSessionUser(db, request) {
       LIMIT 1`, [th]);
   if (!rows.length) return null;
   const r = rows[0];
+  await touchSession(db, th);
   return {
     nik: r.nik, nama: r.nama, jabatan: r.jabatan,
     bam_scope: parseScope(r.bam_scope),
