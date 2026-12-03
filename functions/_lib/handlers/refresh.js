@@ -14,6 +14,14 @@ const MONTH_START = (c) => `DATE_SUB(${c}, INTERVAL (DAYOFMONTH(${c}) - 1) DAY)`
 export const STEPS = 7;
 export const STEP_NAMA = ['tanggal', 'daftar toko', 'daftar bulan', 'penjualan harian', 'penjualan item bulanan', 'penjualan item tanggal sama', 'stock'];
 const BUCKETS = 4;   // langkah 4 & 5: tiap bulan dibagi 4 bagian menurut kode toko
+// Stock yang dipakai dashboard: SETIAP TOKO memakai baris stock dengan tanggal terbaru MILIKNYA sendiri, asal tidak lebih tua dari
+// STOCK_WINDOW_DAYS hari (tanggal stock terbaru di tabel dihitung 1 hari). Contoh: unggahan 2 Des hanya untuk sebagian cabang ->
+// toko yang sudah punya 2 Des memakai 2 Des, toko lain tetap memakai 1 Des; toko yang terakhir mengirim lebih tua dari jendela tidak tampil.
+export const STOCK_WINDOW_DAYS = 3;
+const STOCK_FROM = `DATE_SUB((SELECT MAX(tanggal) FROM stock), INTERVAL ${STOCK_WINDOW_DAYS - 1} DAY)`;
+export const STOCK_LAST_DDL = 'CREATE TABLE IF NOT EXISTS mv_stock_last (kode VARCHAR(50) NOT NULL, tgl DATE NOT NULL, PRIMARY KEY (kode))';
+// Satu baris per toko: tanggal stock terbaru toko itu di dalam jendela. Dibangun sekali per refresh, dipakai kedelapan bagian + halaman baca.
+export const STOCK_LAST_SQL = `INSERT INTO mv_stock_last (kode, tgl) SELECT kode, MAX(tanggal) FROM stock WHERE tanggal >= ${STOCK_FROM} GROUP BY kode`;
 const STOCK_BUCKETS = 8; // langkah stock dibagi 8 agar query tidak memakan memori TiDB terlalu besar
 
 // Langkah 4 dan 5 dikerjakan per bulan (mi) DAN per bagian kode, supaya satu transaksi tidak terlalu besar.
@@ -82,14 +90,15 @@ export const SQL = {
                CONCAT_WS('|', st.kode, ${NZ('t.store')}, ${NZ('t.am')}, ${NZ('t.bastr')}) AS tk_key,
                COALESCE(st.jenis, '') AS jn, COALESCE(st.stock_qty, 0) AS qty,
                COALESCE(q.qpd, 0) AS qpd, COALESCE(md.modis, 'Tidak Aktif') AS md
-          FROM stock st
+          FROM mv_stock_last lt
+          JOIN stock st ON st.kode = lt.kode AND st.tanggal = lt.tgl
           LEFT JOIN toko t ON ${NORMSQL('t.kode')} = ${NORMSQL('st.kode')}
           LEFT JOIN (
             SELECT s.kode, TRIM(s.deskripsi) AS deskripsi, SUM(s.sales_qty) / NULLIF(bl.hari, 0) AS qpd
               FROM sales_item s
-              JOIN (SELECT DISTINCT kode, TRIM(deskripsi) AS deskripsi FROM stock
-                     WHERE tanggal = (SELECT MAX(tanggal) FROM stock)
-                       AND MOD(CRC32(kode), ${STOCK_BUCKETS}) = ${bucket}) sk
+              JOIN (SELECT DISTINCT sx.kode, TRIM(sx.deskripsi) AS deskripsi
+                      FROM mv_stock_last l2 JOIN stock sx ON sx.kode = l2.kode AND sx.tanggal = l2.tgl
+                     WHERE MOD(CRC32(l2.kode), ${STOCK_BUCKETS}) = ${bucket}) sk
                 ON sk.kode = s.kode AND sk.deskripsi = TRIM(s.deskripsi)
               CROSS JOIN (SELECT DAY(MAX(tanggal)) AS hari, YEAR(MAX(tanggal)) AS y, MONTH(MAX(tanggal)) AS m FROM sales_toko) bl
              WHERE s.ket = 'closing' AND s.tahun = bl.y AND s.bulan = bl.m
@@ -103,8 +112,7 @@ export const SQL = {
                                 AND MOD(CRC32(kode), ${STOCK_BUCKETS}) = ${bucket}) y) z
              WHERE z.rn = 1
           ) md ON md.nk = ${NORMSQL('st.kode')} AND md.nd = ${NORMSQL('st.deskripsi')}
-         WHERE st.tanggal = (SELECT MAX(tanggal) FROM stock)
-           AND MOD(CRC32(st.kode), ${STOCK_BUCKETS}) = ${bucket}
+         WHERE MOD(CRC32(lt.kode), ${STOCK_BUCKETS}) = ${bucket}
       ) b`
 };
 
@@ -129,8 +137,8 @@ const monDst = (table) => `SELECT COALESCE(SUM(prod), 0) AS prod, COALESCE(SUM(q
 
 // Sidik jari data sumber langkah stock. Bila sama dengan yang tersimpan di mv_meta, seluruh langkah (8 INSERT berat) dilewati.
 const STOCK_FP = `SELECT
-  (SELECT CONCAT_WS('|', MAX(tanggal), COUNT(*), COALESCE(SUM(stock_qty), 0), COALESCE(SUM(CRC32(CONCAT_WS('|', kode, plu, jenis, stock_qty))), 0))
-     FROM stock WHERE tanggal = (SELECT MAX(tanggal) FROM stock)) AS a,
+  (SELECT CONCAT_WS('|', MAX(tanggal), COUNT(*), COALESCE(SUM(stock_qty), 0), COALESCE(SUM(CRC32(CONCAT_WS('|', tanggal, kode, plu, jenis, stock_qty))), 0))
+     FROM stock WHERE tanggal >= ${STOCK_FROM}) AS a,
   (SELECT CONCAT_WS('|', COUNT(*), COALESCE(SUM(CRC32(CONCAT_WS('|', kode, store, branches_detail, bas, bastr, am, \`as\`))), 0)) FROM toko) AS b,
   (SELECT CONCAT_WS('|', COUNT(*), COALESCE(SUM(CRC32(CONCAT_WS('|', kode, plu, modis))), 0)) FROM modis) AS c,
   (SELECT MAX(tanggal) FROM sales_toko) AS d,
@@ -236,6 +244,9 @@ export async function refreshStep(db, step, sub = 0, force = false) {
       try { await db.exec(META_DDL); fp = await stockFingerprint(db); } catch (e) { fp = null; }
       if (!force && fp && (await metaGet(db, 'stock_fp')) === fp) return { next: null, total: 1 };   // data sumber sama dengan refresh terakhir: lewati
       await metaSet(db, 'stock_fp', fp ? 'building:' + fp : '');
+      await db.exec(STOCK_LAST_DDL);                         // tanggal stock per toko dihitung SEBELUM bagian-bagian diisi
+      await db.exec('TRUNCATE TABLE mv_stock_last');
+      await db.exec(STOCK_LAST_SQL);
       await db.exec(`TRUNCATE TABLE ${TABLES[step]}`);
     }
     if (sub >= STOCK_BUCKETS) return { next: null, total: STOCK_BUCKETS };

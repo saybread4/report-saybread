@@ -1,5 +1,18 @@
 # Dashboard — pindah ke TiDB Cloud + login NIK (Cloudflare Pages)
 
+## Tahap 1m — stock per toko (unggahan stock sebagian cabang)
+**Tidak ada migrasi SQL wajib.** Cukup deploy, lalu tekan **Perbarui Dashboard** sekali (sidik jari stock berubah, jadi langkah stock otomatis dihitung ulang).
+
+- Sebelumnya semua toko memakai satu tanggal stock: `MAX(tanggal)` di tabel `stock`. Mengunggah stock 2 Des untuk sebagian cabang membuat toko lain **hilang** dari halaman Stock.
+- Sekarang **tiap toko memakai tanggal stock terbaru miliknya sendiri**, asal tidak lebih tua dari **3 hari** (tanggal stock terbaru dihitung hari ke-1; ubah `STOCK_WINDOW_DAYS` di `refresh.js`). Contoh: 2 Des diunggah untuk Bandung saja → Bandung memakai 2 Des, cabang lain tetap 1 Des; toko yang terakhir mengirim stock lebih dari 3 hari lalu tidak tampil (seperti perilaku lama).
+- Tabel bantu baru `mv_stock_last` (satu baris per toko: kode, tanggal stock yang dipakai). Dibuat otomatis (`CREATE TABLE IF NOT EXISTS`) dan diisi di awal langkah stock saat Perbarui Dashboard. Sebelum refresh pertama versi ini, tabelnya belum ada dan semua halaman memakai perilaku lama.
+- Label **Stock Update Tgl** menjadi mis. `02/12/2026 (sebagian toko memakai 01/12/2026)` bila tanggalnya campuran. Total Stock / DSI kini campuran tanggal tersebut.
+- Ekspor **JFA** (Data Stock BAM) ikut memakai stock per toko; nama file dan `tgl` memakai tanggal terbaru.
+- Sidik jari stock kini mencakup seluruh data stock di jendela 3 hari (termasuk tanggal), sehingga unggahan susulan di tanggal mana pun dalam jendela terdeteksi.
+- Jangan unggah stock dengan mode **Ganti** untuk unggahan sebagian: mode itu menghapus data lama dulu.
+- Biaya RU: satu pemindaian indeks stock 3 hari per refresh yang berubah (untuk `mv_stock_last` dan sidik jari). Query pengisi tetap dibagi 8 bagian dan hanya membaca baris terpilih.
+- Kode: `functions/_lib/handlers/refresh.js` (`STOCK_LAST_SQL`, query `stockIdx`, `STOCK_FP`), `read.js` (`getmeta`, `getexcelfd`, `stockTglLabel`, `kelompokTanggal`). Tes: `test/stocklast.test.mjs`.
+
 ## Tahap 1l — halaman Cek Data (Admin Utama & Administrator)
 **Tidak ada migrasi SQL.** Cukup deploy.
 

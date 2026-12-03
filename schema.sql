@@ -296,6 +296,14 @@ CREATE TABLE mv_stock_idx (
   KEY mv_stock_idx_kode_idx (kode)
 );
 
+-- Tanggal stock terbaru PER TOKO (jendela 3 hari dari tanggal stock terbaru). Dibangun otomatis oleh "Perbarui Dashboard" (langkah stock);
+-- dibuat sendiri bila belum ada (CREATE TABLE IF NOT EXISTS), jadi menjalankan perintah ini manual TIDAK wajib.
+CREATE TABLE IF NOT EXISTS mv_stock_last (
+  kode VARCHAR(50) NOT NULL,
+  tgl  DATE NOT NULL,
+  PRIMARY KEY (kode)
+);
+
 -- ----------------------------------------------------------------------------
 --  3. TELEGRAM
 --     (rahasia bot token / chat id pindah ke Secret Cloudflare, bukan ke tabel)

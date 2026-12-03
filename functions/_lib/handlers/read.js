@@ -12,6 +12,39 @@ import {
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const pad = (n) => String(n).padStart(2, '0');
 const dmy = (d) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : null);
+
+// ---- Tanggal stock per toko -----------------------------------------------------------------------------------------------
+// mv_stock_last (diisi saat Perbarui Dashboard): satu baris per toko = tanggal stock terbaru toko itu (jendela 3 hari, lihat refresh.js).
+// Bila tabel belum ada / kosong (belum pernah refresh dengan versi ini) -> null, dan semua orang memakai MAX(tanggal) seperti sebelumnya.
+async function stockLastMap(db) {
+  try {
+    const rs = await db.query('SELECT kode, tgl FROM mv_stock_last');
+    if (!rs.length) return null;
+    const m = new Map();
+    for (const r of rs) {
+      const k = norm(r.kode), d = ymd(r.tgl);
+      if (d && (!m.has(k) || d > m.get(k))) m.set(k, d);
+    }
+    return m.size ? m : null;
+  } catch (e) { return null; }
+}
+// Label "Stock Update Tgl": satu tanggal bila semua toko sama; bila campur: tanggal terbaru + tanggal lain yang dipakai sebagian toko.
+export function stockTglLabel(tanggal, fallback) {
+  const ds = [...new Set((tanggal || []).filter(Boolean))].sort().reverse();
+  if (!ds.length) return fallback || null;
+  return ds.length === 1 ? dmy(ds[0]) : `${dmy(ds[0])} (sebagian toko memakai ${ds.slice(1).map(dmy).join(', ')})`;
+}
+// Kelompokkan kode (sudah dinormalisasi) menurut tanggal stock tiap toko: Map(tanggal -> [kode]). Toko tanpa stock di jendela tidak masuk.
+export function kelompokTanggal(norms, last, fallbackTgl) {
+  const g = new Map();
+  for (const k of norms) {
+    const d = last ? last.get(k) : fallbackTgl;
+    if (!d) continue;
+    if (!g.has(d)) g.set(d, []);
+    g.get(d).push(k);
+  }
+  return g;
+}
 const parts = (d) => ({ y: +d.slice(0, 4), m: +d.slice(5, 7), d: +d.slice(8, 10) });
 
 // Waktu UTC dari DATETIME TiDB -> 'DD/MM/YYYY HH:MM' Asia/Jakarta (UTC+7)
@@ -304,10 +337,11 @@ export const readHandlers = {
       const [d, toko] = await Promise.all([stockDictionaries(db, user), tokoScoped(db, user)]);
       const srows = storeRows(d, toko);
       const st = (await db.query('SELECT MAX(created_at) AS u, MAX(tanggal) AS t FROM stock'))[0] || {};
+      const last = await stockLastMap(db);
       const sb = await salesBulan(db);
       return {
         updated: jakarta((await lastUpdated(db)) || st.u),
-        tgl: dmy(ymd(st.t)),
+        tgl: stockTglLabel(last ? [...last.values()] : [], dmy(ymd(st.t))),
         d,
         srows,
         defaults: { jenis: 'DOUGH' },
@@ -357,20 +391,23 @@ export const readHandlers = {
       const t = toko.filter((r) => norm(r.bam) === bamN && (isPusat(user) || !cs.length || cs.includes(norm(r.cabang))))
         .map((r) => ({ kode: r.kode, toko: nz(r.toko), cabang: nz(r.cabang), pnl: nz(r.cab_pnl) }));
       const mx = (await db.query('SELECT MAX(tanggal) AS d FROM stock'))[0];
-      const tgl = mx && mx.d ? ymd(mx.d) : '';
+      const last = await stockLastMap(db);                  // stock per toko: tanggal terbaru MILIK toko itu (null -> semua pakai tanggal terbaru)
+      const tgl = last ? [...last.values()].sort().pop() : (mx && mx.d ? ymd(mx.d) : '');
       const sb = await salesBulan(db);
       const items = await db.query('SELECT kirim, plu, plu_jual, deskripsi FROM item');
       const itemBy = new Map(items.map((i) => [i.plu, i]));
       const norms = [...new Set(t.map((x) => norm(x.kode)))];
       const stock = new Map();      // norm(kode) -> Map(plu -> qty)
       if (tgl && norms.length) {
-        for (const part of chunks(norms)) {
-          const w = inList(NORM('kode'), part);
-          const rows = await db.query(`SELECT kode, plu, SUM(stock_qty) AS q FROM stock WHERE tanggal = ? AND ${w.sql} GROUP BY kode, plu`, [tgl, ...w.params]);
-          for (const r of rows) {
-            const k = norm(r.kode);
-            if (!stock.has(k)) stock.set(k, new Map());
-            const m = stock.get(k); m.set(r.plu, (m.get(r.plu) || 0) + num(r.q));
+        for (const [tg, ks] of kelompokTanggal(norms, last, tgl)) {     // paling banyak 3 kelompok tanggal (jendela stock)
+          for (const part of chunks(ks)) {
+            const w = inList(NORM('kode'), part);
+            const rows = await db.query(`SELECT kode, plu, SUM(stock_qty) AS q FROM stock WHERE tanggal = ? AND ${w.sql} GROUP BY kode, plu`, [tg, ...w.params]);
+            for (const r of rows) {
+              const k = norm(r.kode);
+              if (!stock.has(k)) stock.set(k, new Map());
+              const m = stock.get(k); m.set(r.plu, (m.get(r.plu) || 0) + num(r.q));
+            }
           }
         }
       }

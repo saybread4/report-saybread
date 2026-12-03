@@ -199,7 +199,7 @@ test('refresh: TRUNCATE lalu isi ulang; langkah berat dipecah per bulan (dan per
   assert.equal(ds.calls.filter((c) => /^TRUNCATE TABLE mv_stock_idx$/.test(c.s)).length, 1);
   const stockIns = ds.calls.filter((c) => /^INSERT INTO mv_stock_idx/.test(c.s));
   assert.equal(stockIns.length, 8);
-  assert.match(stockIns[0].s, /MOD\(CRC32\(st\.kode\), 8\) = 0/);
+  assert.match(stockIns[0].s, /MOD\(CRC32\(lt\.kode\), 8\) = 0/);
 
   for (let st = 0; st < STEPS; st++) await refreshStep(mock([[/FROM mv_mon_list/, []], [/FROM sales_toko GROUP BY ym/, []]]), st);
   await assert.rejects(refreshStep(mock([]), 9));
@@ -239,7 +239,7 @@ test('refresh inkremental: bulan/jendela yang sama dilewati, yang beda diganti; 
 
   // langkah 7 (stock): sidik jari sama -> dilewati; beda -> hitung ulang dan sidik jari baru disimpan setelah bagian terakhir
   const meta = {};
-  const st = (fp) => mock([[/^CREATE TABLE IF NOT EXISTS mv_meta/, []], [/FROM stock WHERE tanggal = \(SELECT MAX\(tanggal\) FROM stock\)\) AS a/, [{ a: fp, b: '1', c: '1', d: '2026-11-02', e: '1' }]],
+  const st = (fp) => mock([[/^CREATE TABLE IF NOT EXISTS mv_meta/, []], [/FROM stock WHERE tanggal >= DATE_SUB\(\(SELECT MAX\(tanggal\) FROM stock\), INTERVAL 2 DAY\)\) AS a/, [{ a: fp, b: '1', c: '1', d: '2026-11-02', e: '1' }]],
     [/^SELECT v FROM mv_meta/, () => (meta.stock_fp == null ? [] : [{ v: meta.stock_fp }])]]);
   const run6 = async (db) => { let s = 0, c = 0; do { const r = await refreshStep(db, 6, s); s = r.next; c++; } while (s != null); return c; };
   const withMeta = (db) => { const e = db.exec; db.exec = async (sql, a = []) => { await e(sql, a); const x = sql.replace(/\s+/g, ' ').trim(); if (/^REPLACE INTO mv_meta/.test(x)) meta[a[0]] = a[1]; }; return db; };
