@@ -76,7 +76,7 @@ export async function handlePost({ request, env }, db) {
   if (!nik) throw new HttpError(400, 'NIK tidak valid (3–30 karakter huruf/angka).');
 
   if (b.action === 'create') {
-    const nama = String(b.nama || '').trim();
+    const nama = String(b.nama || '').trim().toUpperCase();   // nama selalu huruf besar
     if (!nama || nama.length > 150) throw new HttpError(400, 'Nama wajib diisi (maksimal 150 karakter).');
     if (!JABATAN.includes(b.jabatan)) throw new HttpError(400, 'Jabatan tidak dikenal.');
     if (b.jabatan === 'ADMIN_PUSAT' && !isUtama(me)) throw FORBID();
@@ -108,7 +108,7 @@ export async function handlePost({ request, env }, db) {
     const sets = [], args = [];
     let newScope = null;
     if (b.nama !== undefined) {
-      const nama = String(b.nama).trim();
+      const nama = String(b.nama).trim().toUpperCase();
       if (!nama || nama.length > 150) throw new HttpError(400, 'Nama tidak valid.');
       sets.push('nama = ?'); args.push(nama);
     }

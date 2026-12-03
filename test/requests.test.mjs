@@ -49,7 +49,7 @@ test('daftar: sukses -> antrean PENDING, password tersimpan sebagai hash, kontak
   const r = await daftar(db, { nama: '  Sari   Dewi ', area: 'BAM\nSurabaya' });
   assert.equal(r.status, 200);
   const g = db.st.regs[0];
-  assert.deepEqual([g.nik, g.nama, g.jabatan_diminta, g.area_diminta, g.status], ['5001', 'Sari Dewi', 'BAS', 'BAM Surabaya', 'PENDING']);
+  assert.deepEqual([g.nik, g.nama, g.jabatan_diminta, g.area_diminta, g.status], ['5001', 'SARI DEWI', 'BAS', 'BAM Surabaya', 'PENDING']);
   assert.notEqual(g.pw_hash, 'Rahasia2026');
   assert.equal(await verifyPassword('Rahasia2026', g), true);
   assert.equal(db.st.users.size, 0);                                   // BELUM menjadi pengguna

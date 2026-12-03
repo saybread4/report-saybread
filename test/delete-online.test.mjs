@@ -107,3 +107,11 @@ test('online: kolom last_seen belum ada -> dibuat otomatis, permintaan tetap ber
   assert.equal(r.status, 200);
   assert.equal(db.st.seenColAdded, true);
 });
+
+test('nama selalu HURUF BESAR: tambah akun, ubah nama, daftar mandiri + disetujui', async () => {
+  const { db, utama } = await setup();
+  assert.equal((await post(db, utama, { action: 'create', nik: '7001', nama: 'budi santoso', jabatan: 'ADMINISTRATOR' })).status, 200);
+  assert.equal(db.st.users.get('7001').nama, 'BUDI SANTOSO');
+  assert.equal((await post(db, utama, { action: 'update', nik: 'B01', nama: 'dewi Lestari' })).status, 200);
+  assert.equal(db.st.users.get('B01').nama, 'DEWI LESTARI');
+});

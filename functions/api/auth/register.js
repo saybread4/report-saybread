@@ -31,7 +31,7 @@ export async function handle({ request, env }, db) {
   const b = await readJson(request, 20_000);
   const nik = normNik(b.nik);
   if (!nik) throw new HttpError(400, 'NIK tidak valid (3–30 karakter huruf/angka).');
-  const nama = clean(b.nama, 150);
+  const nama = clean(b.nama, 150).toUpperCase();   // nama selalu huruf besar
   if (nama.length < 2) throw new HttpError(400, 'Isi nama lengkap Anda.');
   if (!REG_JABATAN.includes(b.jabatan)) throw new HttpError(400, 'Pilih jabatan Anda.');
   let area;

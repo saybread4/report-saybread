@@ -5,6 +5,8 @@
 
 - **Hapus akun**: tombol **Hapus** di Kelola Pengguna (`POST /api/admin/users {action:'delete', nik, confirm}`). Boleh oleh Admin Utama dan Administrator. Aturan: tidak bisa menghapus akun sendiri; Administrator tidak bisa menghapus Admin Utama; Admin Utama terakhir tidak bisa dihapus; `confirm` harus sama dengan NIK. Sesi target langsung diakhiri, tercatat di `audit_log` (`hapus_user`).
 - **Sedang online**: tab **Online** di Kelola Pengguna (`GET /api/admin/online`), titik hijau juga muncul di daftar Pengguna. Browser mengirim denyut `GET /api/auth/ping` tiap 60 detik saat tab terlihat; setiap permintaan API juga memperbarui `last_seen` (maksimal sekali per 60 detik per sesi, ditahan di memori agar tidak membebani database). **Online** = terlihat <= 3 menit (`ONLINE_MINUTES` di `auth.js`); **Masuk (tidak aktif)** = sesi masih berlaku tapi tab ditutup/tidak terlihat. Administrator tidak melihat akun Admin Utama (sama seperti daftar pengguna).
+- **Nama HURUF BESAR**: nama akun otomatis huruf besar saat tambah/ubah akun, daftar mandiri, dan persetujuan. Tampilan daftar pengguna juga selalu huruf besar. Opsional `migrasi-nama-besar.sql` mengubah nama lama di database sekali jalan.
+- Tabel Kelola Pengguna dilebarkan dan semua kolom satu baris (area panjang dipotong `…`, arahkan kursor untuk melihat lengkap).
 
 ## Tahap 1m — stock per toko (unggahan stock sebagian cabang)
 **Tidak ada migrasi SQL wajib.** Cukup deploy, lalu tekan **Perbarui Dashboard** sekali (sidik jari stock berubah, jadi langkah stock otomatis dihitung ulang).

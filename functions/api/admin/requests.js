@@ -82,7 +82,7 @@ export async function handlePost({ request, env }, db) {
       throw new HttpError(409, 'NIK itu sudah ada di daftar pengguna.', 'EXISTS');
     await db.exec(
       'INSERT INTO users (nik, nama, jabatan, bam_scope, aktif, pw_hash, pw_salt, pw_iter, must_change, pw_changed_at) VALUES (?, ?, ?, ?, 1, ?, ?, ?, 0, UTC_TIMESTAMP())',
-      [reg.nik, reg.nama, b.jabatan, scope ? JSON.stringify(scope) : null, reg.pw_hash, reg.pw_salt, reg.pw_iter]);
+      [reg.nik, String(reg.nama || '').toUpperCase(), b.jabatan, scope ? JSON.stringify(scope) : null, reg.pw_hash, reg.pw_salt, reg.pw_iter]);
     await db.exec("UPDATE registrations SET status = 'APPROVED', diproses_oleh = ?, diproses_at = UTC_TIMESTAMP() WHERE id = ?", [me.nik, id]);
     await audit(db, { nik: me.nik, aksi: 'setuju_daftar', target: reg.nik, detail: b.jabatan });
     const known = new Set(await bamList(db));

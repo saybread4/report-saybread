@@ -10,7 +10,7 @@ const arg = (name) => {
   return i > 0 ? process.argv[i + 1] : '';
 };
 const nik = normNik(arg('nik'));
-const nama = String(arg('nama') || '').trim();
+const nama = String(arg('nama') || '').trim().toUpperCase();
 if (!nik || !nama) {
   console.error('Pemakaian: node scripts/seed-admin.mjs --nik <NIK> --nama "<Nama>"');
   process.exit(1);
