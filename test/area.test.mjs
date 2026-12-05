@@ -144,10 +144,13 @@ test('jabatan KOORBAM / BAM: hanya pilihan KOORBAM / BAM yang dipakai, sisanya o
   await post({ action: 'create', nik: 'KB1', nama: 'Koor', jabatan: 'KOORBAM', area: { koorbam: ['K1'], bam: ['BAM A'], cabang: ['A1'] }, password: 'Rahasia2026' });
   let s = JSON.parse(db.st.users.get('KB1').bam_scope);
   assert.deepEqual([s.bam, s.cabang], [['BAM A', 'BAM B'], []]);
-  // BAM: KOORBAM & CABANG diabaikan -> semua cabang pada BAM itu
+  // BAM: KOORBAM diabaikan; BAM (boleh lebih dari satu) dan CABANG dipakai
   await post({ action: 'create', nik: 'BM1', nama: 'Bam', jabatan: 'BAM', area: { koorbam: ['K2'], bam: ['BAM A'], cabang: ['A1'] }, password: 'Rahasia2026' });
   s = JSON.parse(db.st.users.get('BM1').bam_scope);
-  assert.deepEqual([s.bam, s.cabang], [['BAM A'], []]);
+  assert.deepEqual([s.bam, s.cabang], [['BAM A'], ['A1']]);
+  await post({ action: 'create', nik: 'BM2', nama: 'Bam2', jabatan: 'BAM', area: { bam: ['BAM A', 'BAM C'] }, password: 'Rahasia2026' });
+  s = JSON.parse(db.st.users.get('BM2').bam_scope);
+  assert.deepEqual([s.bam, s.cabang], [['BAM A', 'BAM C'], []]);
   // KOORBAM tanpa memilih KOORBAM -> ditolak
   assert.equal((await post({ action: 'create', nik: 'KB2', nama: 'Koor', jabatan: 'KOORBAM', area: { bam: ['BAM A'] } })).status, 400);
   // BAS tetap memakai ketiganya
@@ -158,4 +161,9 @@ test('jabatan KOORBAM / BAM: hanya pilihan KOORBAM / BAM yang dipakai, sisanya o
 test('label jabatan memakai KOORBAM huruf kapital', async () => {
   const { LABEL } = await import('../functions/_lib/auth.js');
   assert.deepEqual([LABEL.KOORBAM, LABEL.ADMIN_KOORBAM], ['KOORBAM', 'Admin KOORBAM']);
+});
+
+test('resolveArea: dua BAM dari KOORBAM berbeda (tanpa pilih KOORBAM) -> keduanya tersimpan', async () => {
+  const r = await resolveArea(hdb, { bam: ['BAM A', 'BAM C'] });
+  assert.deepEqual([r.bam, r.cabang, r.sel.b], [['BAM A', 'BAM C'], [], ['BAM A', 'BAM C']]);
 });
