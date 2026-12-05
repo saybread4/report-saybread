@@ -2612,6 +2612,20 @@ function bkGrid(R,SC){
   const rows=R.list.map((x,k)=>({x,cells:bat.map(b=>{const it=b.idx.get(k);return it?{qty:it.qty,t:it.t,dots:b.sl.map(t=>bkState(t,it))}:null})}));
   return{bat,rows};
 }
+/* tata letak baris kepala yang punya colspan (cs) dan rowspan (rs): mengembalikan posisi baris/kolom tiap sel + jumlah kolom */
+function bkLay(head){
+  const occ=[],cells=[];let nc=0;
+  head.forEach((row,r)=>{
+    occ[r]=occ[r]||[];let c=0;
+    row.forEach(h=>{
+      while(occ[r][c])c++;
+      const cs=h.cs||1,rs=h.rs||1;
+      for(let i=0;i<rs;i++){occ[r+i]=occ[r+i]||[];for(let j=0;j<cs;j++)occ[r+i][c+j]=1}
+      cells.push(Object.assign({},h,{r,c,cs,rs}));c+=cs;nc=Math.max(nc,c);
+    });
+  });
+  return{cells,nc,nr:head.length};
+}
 /*BAKEPLAN-END*/
 
 let BK=Object.assign({},BKDEF),BKS=null,BKKEY='',BKH=null;
@@ -2636,7 +2650,7 @@ function buildB(tg){
   BKS={tg,items:[...items.values()],hari:mc.hari,label:MONF[mc.b]+' '+mc.y};
   const L=(t,inp)=>`<label>${t}${inp}</label>`,num=(k,mn,mx,st)=>`<input data-k="${k}" type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${st}" value="${esc(BK[k])}">`;
   $('#bkOut').innerHTML=
-    `<div class="card bknp" style="margin-top:8px"><details class="bkd"${innerWidth>700?' open':''}><summary>Pengaturan Bake Plan <small style="font-weight:500;color:var(--mu)">· versi 6 (alokasi bake gabungan)</small></summary><div class="bkg">`
+    `<div class="card bknp" style="margin-top:8px"><details class="bkd"${innerWidth>700?' open':''}><summary>Pengaturan Bake Plan <small style="font-weight:500;color:var(--mu)">· versi 7 (download sama dengan tampilan web)</small></summary><div class="bkg">`
     +L('Target QPD toko (pcs/hari)',`<input data-k="tq" type="number" inputmode="decimal" min="0" step="1" value="${esc(BK.tq)}" placeholder="Aktual" id="bkTq">`)
     +L('Buffer produksi (%)',num('buf',0,100,1))
     +L('Item Pareto (% dari jumlah item)',num('par',1,100,1))
@@ -2753,51 +2767,208 @@ function bkPrint(){
 }
 $('#bPrint').onclick=bkPrint;
 
-function bakeModel(){
-  const{R,o,SC,S}=BKCUR,tg=S.tg,G=bkGrid(R,SC),nb=G.bat.length,PCT='0.0%;-0.0%;\\-',AMB='#a16207',SL='#475569',TEAL=BKCOL[0];
-  const DOT={t:'#d9a441',p:'#e89a9a',b:'#d9422f',r:'#3f9d77'},CODE={t:'T',p:'P',b:'B',r:'R'};
-  const head=[{t:'NO',al:'c'},{t:'DESKRIPSI',al:'l'},{t:'STATUS',al:'c',bg:TEAL},{t:'QPD',al:'r',bg:SL},{t:'% KONT',al:'r',bg:SL},{t:'BA %',al:'r',bg:SL},
-    {t:'STOCK',al:'r',bg:AMB,fg:'#fff'},{t:'TARGET',al:'r',bg:TEAL}];
-  const csvH=[],grp=[['',3,'#1f2937'],['PENJUALAN',3,'#334155'],['',1,AMB,'#fff'],['RENCANA PRODUKSI / HARI',1+nb,TEAL]];
-  G.bat.forEach((b,i)=>{head.push({t:'BATCH '+(b.B.i+1)+' (thaw '+bkClock(b.B.start)+')',al:'r',bg:BKCOL[i%4]});csvH.push('BATCH '+(b.B.i+1)+' QTY')});
-  G.bat.forEach((b,i)=>{
-    const B=b.B,bg=BKCOL[i%4],pre='B'+(B.i+1)+' ';
-    ['THAW','PROOF','BAKE','READY'].forEach(t=>{head.push({t,al:'c',bg});csvH.push(pre+t)});
-    b.sl.forEach(t=>{head.push({t:bkHM(t),al:'c',bg});csvH.push(pre+bkHM(t))});
-    grp.push(['JADWAL BATCH '+(B.i+1)+' · thaw '+bkClock(B.start)+(B.items.length?' · ready '+bkRdy(B):' · tidak ada item'),4+b.sl.length,bg]);
-  });
-  const lead=(x,tot)=>[tot?'':String(x.rank),tot?'TOTAL':x.name,tot?'':x.pareto?'PARETO':'NON PARETO',
-    x.qpd?{t:nf(x.qpd,1),n:x.qpd}:'-',x.kt?{t:pz(x.kt),n:x.kt,nf:PCT}:'-',x.ba?{t:pz(x.ba),n:x.ba,nf:PCT}:'-',
-    {t:nf(x.st),n:x.st,bg:tot?'#f8e3a6':'#fdf3d7',b:1,fg:'#5b3a00'},x.tgt?{t:String(x.tgt),n:x.tgt,b:1}:'-'];
-  const t0=D.d.tk[tg.tk],csvLead=(x,tot)=>[t0[0],t0[1],tot?'':x.rank,tot?'TOTAL':x.name,tot?'':x.pareto?'PARETO':'NON PARETO',
-    x.qpd?dc(Math.round(x.qpd*10)/10):'0',pz(x.kt),pz(x.ba),Math.round(x.st),x.tgt];
-  const rows=[],csv=[['KODE','TOKO','NO','DESKRIPSI','STATUS','QPD','% KONTRIBUSI','BA %','STOCK','TARGET PRODUKSI/HARI'].concat(csvH)];
-  G.rows.forEach(({x,cells})=>{
-    const c=lead(x,0),cv=csvLead(x,0);
-    x.b.forEach(v=>{c.push(v?{t:String(v),n:v,b:1}:'-');cv.push(v||0)});
-    cells.forEach((q,bi)=>{
-      const b=G.bat[bi];
-      if(!q){c.push('','','','');cv.push('','','','');b.sl.forEach(()=>{c.push('');cv.push('')});return}
-      c.push(bkClock(q.t.thaw),q.t.proof===null?{t:'',bg:'#1f2937'}:bkClock(q.t.proof),bkClock(q.t.bake),bkClock(q.t.ready));
-      cv.push(bkClock(q.t.thaw),q.t.proof===null?'':bkClock(q.t.proof),bkClock(q.t.bake),bkClock(q.t.ready));
-      q.dots.forEach(d=>{c.push(d?{t:'●',fg:DOT[d],b:1}:'');cv.push(d?CODE[d]:'')});
+/* ===== DOWNLOAD BAKE PLAN: JPG / Excel / CSV mengikuti tampilan web (tabel utama, keterangan, lalu ALOKASI BAKE) ===== */
+const BKDOT={t:['#f0d9a8','#c9a45a'],p:['#f6c3c3','#d98b8b'],b:['#d9422f','#a82c1c'],r:['#3f9d77','#2c7a5a']};
+const BKCODE={t:'T',p:'P',b:'B',r:'R'};
+/* spesifikasi dua tabel (sama dengan layar). head = baris kepala (cs = colspan, rs = rowspan); rows/foot = sel:
+   t teks, n angka asli, nf format Excel, al rata, bg/fg warna, b tebal, dot status titik, np kotak gelap, pill status, bl pemisah batch, cs gabung kolom */
+function bakeSpecs(){
+  const{R,o,SC,S}=BKCUR,G=bkGrid(R,SC),nb=SC.length,TEAL='#0f766e',AMB='#a16207',SL='#475569',DK='#1f2937',PCT='0.0%;-0.0%;\\-';
+  const num=(v,t,f,x)=>v?Object.assign({t,n:v,nf:f,al:'r'},x||{}):Object.assign({t:'-',al:'r'},x||{});
+  const mhead=[[{t:'NO',rs:2,bg:DK},{t:'DESKRIPSI',rs:2,bg:DK},{t:'STATUS',rs:2,bg:TEAL},{t:'PENJUALAN',cs:3,bg:'#334155'},{t:'STOCK',rs:2,bg:AMB},{t:'RENCANA PRODUKSI / HARI (pcs)',cs:1+nb,bg:TEAL}],
+    [{t:'QPD',bg:SL},{t:'% KONT',bg:SL},{t:'BA %',bg:SL},{t:'TARGET',bg:TEAL}].concat(SC.map((B,i)=>({t:'BATCH '+(B.i+1)+'\nthaw '+bkClock(B.start),bg:BKCOL[i%4]})))];
+  const mrow=(x,tot)=>[{t:tot?'':String(x.rank),al:'c'},{t:tot?'TOTAL':x.name,al:'l',b:tot?1:0},tot?{t:''}:{t:x.pareto?'PARETO':'NON PARETO',pill:x.pareto?'p':'n',al:'c'},
+    num(x.qpd,nf(x.qpd,1),'#,##0.0'),num(x.kt,pz(x.kt),PCT),num(x.ba,pz(x.ba),PCT),
+    {t:nf(x.st),n:x.st,al:'r',b:1,bg:tot?'#f8e3a6':'#fdf3d7',fg:'#5b3a00'},
+    num(x.tgt,String(x.tgt),null,{b:1,bg:'#f0fdfa'})].concat(x.b.map(v=>num(v,String(v),null,{b:1,bg:'#f0fdfa'})));
+  const main={head:mhead,rows:R.list.map(x=>mrow(x,0)),foot:mrow(R.tot,1)};
+  const rws=G.rows.filter(r=>r.cells.some(c=>c));
+  let sched=null;
+  if(rws.length){
+    const h1=[{t:'NO',rs:3,bg:DK},{t:'DESKRIPSI',rs:3,bg:DK}],h2=[],h3=[];
+    G.bat.forEach((b,i)=>{
+      const B=b.B,bg=BKCOL[i%4];
+      h1.push({t:'BATCH '+(B.i+1)+(B.items.length?' · '+nf(B.qty)+' pcs · thaw '+bkClock(B.start)+' · ready '+bkRdy(B):' · tidak ada item')+(B.late?' · ⚠ bake lewat 19.00':''),cs:5+b.sl.length,bg,bl:1});
+      ['QTY','THAW','PROOF','BAKE','READY'].forEach((t,n)=>h2.push({t,rs:2,bg,bl:n===0}));
+      if(b.sl.length){h2.push({t:'JADWAL PRODUKSI',cs:b.sl.length,bg});b.sl.forEach(t=>h3.push({t:bkHM(t),bg,small:1}))}
     });
-    rows.push({b:0,bg:null,c});csv.push(cv);
-  });
-  {
-    const c=lead(R.tot,1),cv=csvLead(R.tot,1);
-    R.tot.b.forEach(v=>{c.push(v?{t:String(v),n:v,b:1}:'-');cv.push(v||0)});
-    G.bat.forEach(b=>{c.push('','','','');cv.push('','','','');b.sl.forEach(()=>{c.push('');cv.push('')})});
-    rows.push({b:1,bg:'#f1f5f4',c});csv.push(cv);
+    const body=rws.map((r,n)=>{
+      const c=[{t:String(n+1),al:'c'},{t:r.x.name,al:'l'}];
+      r.cells.forEach((q,bi)=>{
+        const b=G.bat[bi];
+        if(!q){c.push({t:'',bl:1},{t:''},{t:''},{t:''},{t:''});b.sl.forEach(()=>c.push({t:''}));return}
+        c.push({t:String(q.qty),n:q.qty,al:'c',b:1,bg:'#f0fdfa',bl:1},{t:bkClock(q.t.thaw),al:'c'},q.t.proof===null?{t:'',np:1}:{t:bkClock(q.t.proof),al:'c'},{t:bkClock(q.t.bake),al:'c'},{t:bkClock(q.t.ready),al:'c'});
+        q.dots.forEach(d=>c.push(d?{t:'',dot:d}:{t:''}));
+      });
+      return c;
+    });
+    const foot=[{t:''},{t:'TOTAL',al:'l',b:1}];
+    G.bat.forEach(b=>{foot.push({t:b.B.qty?String(b.B.qty):'-',n:b.B.qty||undefined,al:'c',b:1,bl:1},{t:'',cs:4+b.sl.length})});
+    sched={head:[h1,h2,h3],rows:body,foot};
   }
-  const xg=grp.map(g=>g.slice());xg[0][1]+=2;
-  const csvg=xg.reduce((a,x)=>a.concat([x[0]],new Array(x[1]-1).fill('')),[]);
-  const info=[['TOKO',tg.name],['BULAN',S.label+' ('+S.hari+' hari)'],['PARETO',R.nPar+' dari '+R.N+' item'],['TARGET QPD',nf(R.tgt,1)+' + buffer '+nf(o.buf)+'%'],
-    ['MINIMAL',nf(o.minP)+' pcs Pareto / '+nf(o.minN)+' pcs Non Pareto'],['TITIK','kuning = thaw · pink = proof · merah = bake · hijau = ready (CSV: T / P / B / R)']];
-  return{base:'Bake_Plan_'+norm(t0[0])+'_'+stamp(),title:'Bake Plan',sub:tg.name,info,g:grp,head,rows,csv,
-    txt:new Set([0,1,3,4]),hl:{9:1},bold:new Set([csv.length-1]),xg,csvg,al:head.map(h=>h.al)};
+  const t0=D.d.tk[S.tg.tk];
+  const info=[['TOKO',S.tg.name],['BULAN',S.label+' ('+S.hari+' hari)'],['PARETO',R.nPar+' dari '+R.N+' item'],['TARGET QPD',nf(R.tgt,1)+' + buffer '+nf(o.buf)+'%'],['MINIMAL',nf(o.minP)+' pcs Pareto / '+nf(o.minN)+' pcs Non Pareto']];
+  return{main,sched,info,base:'Bake_Plan_'+norm(t0[0])+'_'+stamp(),title:'Bake Plan',sub:S.tg.name};
 }
-function dlBake(f){ if(BKCUR)runDl(bakeModel(),f) }
+const BKLEGT=[['t','Thaw'],['p','Proof'],['b','Bake'],['r','Ready / display']];
+
+async function bakeJpg(){
+  toast('Membuat JPG…',1800);await sleep(30);
+  const sp=bakeSpecs(),RH=22,PX=8,TOP=46,FOOT=26,MG=12,INFO=30,SYS='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+  const F='12px '+SYS,FB='700 '+F,FS='700 9px '+SYS,logo=await logoImg();
+  const cv=document.createElement('canvas'),cx=cv.getContext('2d');
+  const me=(t,f)=>{cx.font=f||F;return cx.measureText(String(t)).width};
+  const tabs=[sp.main].concat(sp.sched?[sp.sched]:[]);
+  tabs.forEach(T=>{
+    T.lay=bkLay(T.head);T.W=new Array(T.lay.nc).fill(26);
+    T.lay.cells.forEach(h=>{if(h.cs===1)T.W[h.c]=Math.max(T.W[h.c],Math.max.apply(null,String(h.t).split('\n').map(t=>me(t,h.small?FS:FB)))+PX*2)});
+    T.rows.concat([T.foot]).forEach((r,ri)=>{let c=0;r.forEach(x=>{const cs=x.cs||1;
+      if(cs===1){let w=me(x.t,(x.b||ri===T.rows.length)?FB:F)+PX*2;if(x.dot||x.np)w=24;if(x.pill)w=me(x.t,FS)+PX*2+8;T.W[c]=Math.max(T.W[c],w)}c+=cs})});
+    T.lay.cells.filter(h=>h.cs>1).forEach(h=>{let s=0;for(let k=0;k<h.cs;k++)s+=T.W[h.c+k];const need=me(h.t,FB)+PX*2;if(need>s)T.W[h.c+h.cs-1]+=need-s});
+  });
+  for(let k=0;k<2;k++){const w=Math.max.apply(null,tabs.map(T=>T.W[k]));tabs.forEach(T=>T.W[k]=w)}   // NO & DESKRIPSI sama lebar di kedua tabel
+  tabs.forEach(T=>{
+    T.tw=T.W.reduce((a,b)=>a+b,0);
+    T.HR=T.head.map((_,r)=>T.lay.cells.some(h=>h.r===r&&h.rs===1&&/\n/.test(h.t))?32:RH);
+    T.H=T.HR.reduce((a,b)=>a+b,0);
+  });
+  let infoW=MG;sp.info.forEach(([l,v])=>{infoW+=me(l+' :','700 10px '+SYS)+6+me(v,FB)+26});
+  const legW=MG+BKLEGT.reduce((a,[,t])=>a+me(t)+34,0)+me('Kotak gelap = tanpa proof',FB)+20;
+  const CW=Math.ceil(Math.max(640,infoW+MG,legW,...tabs.map(T=>T.tw+MG*2)));
+  let CH=TOP+INFO+MG/2;
+  tabs.forEach((T,i)=>{CH+=T.H+(T.rows.length+1)*RH+MG;if(i===0)CH+=RH+4;if(i===1)CH+=0});
+  if(tabs.length>1)CH+=26;
+  CH+=FOOT;
+  const sc=CW>2200?1.5:2;
+  cv.width=Math.round(CW*sc);cv.height=Math.round(CH*sc);cx.setTransform(sc,0,0,sc,0,0);
+  cx.fillStyle='#fff';cx.fillRect(0,0,CW,CH);
+  drawHdr(cx,CW,TOP,null);
+  if(logo)cx.drawImage(logo,MG+2,8,30,30);
+  cx.textBaseline='middle';cx.textAlign='left';
+  cx.fillStyle='#fff';cx.font='700 15px '+SYS;cx.fillText(sp.title,MG+42,17);
+  cx.fillStyle='rgba(255,255,255,.7)';cx.font='10.5px '+SYS;cx.fillText(sp.sub,MG+42,33);
+  let y=TOP;
+  cx.fillStyle='#f1f5f4';cx.fillRect(0,y,CW,INFO);
+  {let x=MG;sp.info.forEach(([l,v])=>{cx.textAlign='left';cx.font='700 10px '+SYS;cx.fillStyle='#6b7280';cx.fillText(l+' :',x,y+INFO/2);x+=me(l+' :','700 10px '+SYS)+6;cx.font=FB;cx.fillStyle='#1f2937';cx.fillText(v,x,y+INFO/2);x+=me(v,FB)+26})}
+  y+=INFO+MG/2;
+  const dot=(x,yy,k)=>{cx.beginPath();cx.arc(x,yy,5.2,0,Math.PI*2);cx.fillStyle=BKDOT[k][0];cx.fill();cx.lineWidth=1;cx.strokeStyle=BKDOT[k][1];cx.stroke()};
+  const pill=(x,yy,w,hh,r)=>{cx.beginPath();cx.moveTo(x+r,yy);cx.arcTo(x+w,yy,x+w,yy+hh,r);cx.arcTo(x+w,yy+hh,x,yy+hh,r);cx.arcTo(x,yy+hh,x,yy,r);cx.arcTo(x,yy,x+w,yy,r);cx.closePath()};
+  const drawTable=(T,y0)=>{
+    const colX=[];{let a=MG;T.W.forEach(w=>{colX.push(a);a+=w})}
+    const rowY=[];{let a=y0;T.HR.forEach(h=>{rowY.push(a);a+=h})}
+    T.lay.cells.forEach(h=>{
+      let w=0,hh=0;for(let k=0;k<h.cs;k++)w+=T.W[h.c+k];for(let k=0;k<h.rs;k++)hh+=T.HR[h.r+k];
+      cx.fillStyle=h.bg||'#1f2937';cx.fillRect(colX[h.c],rowY[h.r],w,hh);
+      cx.fillStyle='rgba(255,255,255,.35)';cx.fillRect(colX[h.c],rowY[h.r],h.bl?2:1,hh);
+      cx.fillStyle=h.fg||'#fff';cx.font=h.small?FS:FB;cx.textAlign='center';cx.textBaseline='middle';
+      const ls=String(h.t).split('\n');ls.forEach((t,k)=>cx.fillText(t,colX[h.c]+w/2,rowY[h.r]+hh/2+(k-(ls.length-1)/2)*12+.5));
+    });
+    let ry=y0+T.H;
+    const drawRow=(r,ri,foot)=>{
+      let c=0;
+      r.forEach(x=>{
+        const cs=x.cs||1;let w=0;for(let k=0;k<cs;k++)w+=T.W[c+k];const x0=colX[c];
+        cx.fillStyle=x.bg||(foot?'#f1f5f4':ri%2?'#f8fafb':'#fff');cx.fillRect(x0,ry,w,RH);
+        if(x.np){cx.fillStyle='#1f2937';cx.fillRect(x0,ry,w,RH)}
+        else if(x.dot)dot(x0+w/2,ry+RH/2,x.dot);
+        else if(x.pill){
+          cx.font=FS;const pw=me(x.t,FS)+14;pill(x0+(w-pw)/2,ry+4,pw,RH-8,7);
+          cx.fillStyle=x.pill==='p'?'#d7efe9':'#eef1f4';cx.fill();cx.fillStyle=x.pill==='p'?'#0f766e':'#64748b';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(x.t,x0+w/2,ry+RH/2+.5);
+        }else if(x.t!==''&&x.t!=null){
+          cx.font=(x.b||foot)?FB:F;cx.fillStyle=x.fg||'#1f2937';cx.textBaseline='middle';
+          if(x.al==='r'){cx.textAlign='right';cx.fillText(x.t,x0+w-PX,ry+RH/2+.5)}
+          else if(x.al==='c'){cx.textAlign='center';cx.fillText(x.t,x0+w/2,ry+RH/2+.5)}
+          else{cx.textAlign='left';cx.fillText(x.t,x0+PX,ry+RH/2+.5)}
+        }
+        cx.fillStyle=x.bl?'#c8d3d0':'#eef1f0';cx.fillRect(x0,ry,x.bl?2:1,RH);
+        c+=cs;
+      });
+      cx.fillStyle='#e3e8e6';cx.fillRect(MG,ry+RH-1,T.tw,1);
+      ry+=RH;
+    };
+    T.rows.forEach((r,ri)=>drawRow(r,ri,false));
+    cx.fillStyle='#0f766e';cx.fillRect(MG,ry,T.tw,2);
+    drawRow(T.foot,0,true);
+    cx.strokeStyle='#d9dee3';cx.lineWidth=1;cx.strokeRect(MG+.5,y0+.5,T.tw-1,ry-y0-1);
+    return ry+MG;
+  };
+  y=drawTable(sp.main,y);
+  if(sp.sched){
+    // keterangan warna titik + judul ALOKASI BAKE (seperti di web)
+    let x=MG;cx.textBaseline='middle';cx.textAlign='left';
+    BKLEGT.forEach(([k,t])=>{dot(x+6,y+RH/2-2,k);cx.font='600 11px '+SYS;cx.fillStyle='#6b7280';cx.fillText(t,x+16,y+RH/2-2);x+=me(t,'600 11px '+SYS)+34});
+    cx.font='600 11px '+SYS;cx.fillStyle='#6b7280';cx.fillText('Kotak gelap = tanpa proof',x,y+RH/2-2);
+    y+=RH+4;
+    cx.font='700 13px '+SYS;cx.fillStyle='#1f2937';cx.textAlign='left';cx.fillText('ALOKASI BAKE',MG,y+10);
+    y+=26;
+    y=drawTable(sp.sched,y);
+  }
+  cx.fillStyle='#9ca3af';cx.font='10px '+SYS;cx.textAlign='left';cx.textBaseline='middle';
+  cx.fillText('Dicetak '+new Date().toLocaleString('id-ID'),MG,CH-FOOT/2);
+  const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));
+  saveBlob(blob,sp.base+'.jpg');toast('JPG selesai diunduh');
+}
+
+function bakeXls(){
+  const sp=bakeSpecs(),X=XBook(),{cell,row}=X,tabs=[sp.main].concat(sp.sched?[sp.sched]:[]);
+  tabs.forEach(T=>{T.lay=bkLay(T.head)});
+  const nc=Math.max.apply(null,tabs.map(T=>T.lay.nc)),W=new Array(nc).fill(4),R=[];
+  const w=(i,t,b)=>{if(i>=nc)return;const l=String(t==null?'':t).split('\n').reduce((a,s)=>Math.max(a,s.length),0)*(b?1.12:1);if(l>W[i])W[i]=l};
+  R.push(row([cell(sp.title,{bg:'#1F2937',fg:'#FFFFFF',b:1,sz:14,bd:0,txt:1},nc-1)],26));
+  R.push(row([cell(sp.sub,{bg:'#334155',fg:'#E2E8F0',bd:0,txt:1},nc-1)],18));
+  R.push(row([cell(sp.info.map(x=>x[0]+': '+x[1]).join('     ·     '),{bg:'#F1F5F4',fg:'#1F2937',b:1,bd:0,txt:1},nc-1)],20));
+  const XD={t:'#B8892B',p:'#D98B8B',b:'#D9422F',r:'#2C7A5A'};
+  tabs.forEach((T,ti)=>{
+    R.push(row([],8));
+    if(ti===1){
+      R.push(row(BKLEGT.map(([k,t])=>cell('● '+t,{fg:XD[k],b:1,bd:0,txt:1},1)).concat([cell('Kotak gelap = tanpa proof',{fg:'#6B7280',bd:0,txt:1},3)]),18));
+      R.push(row([cell('ALOKASI BAKE',{b:1,sz:12,bd:0,txt:1},3)],22));
+    }
+    const two=T.head.some(r=>r.some(h=>h.rs===1&&/\n/.test(h.t)));
+    for(let r=0;r<T.head.length;r++){
+      const cs=T.lay.cells.filter(h=>h.r===r).sort((a,b)=>a.c-b.c);if(!cs.length)continue;
+      let pos=0;const out=[];
+      cs.forEach(h=>{
+        out.push(cell(h.t,{bg:(h.bg||'#1F2937').toUpperCase(),fg:'#FFFFFF',b:1,al:'c',wrap:1,txt:1,sz:h.small?9:10},h.cs>1?h.cs-1:0,h.rs>1?h.rs-1:0,h.c>pos?h.c+1:0));
+        if(h.cs===1)w(h.c,/\n/.test(h.t)?'12345678':h.t,1);pos=h.c+h.cs;   // judul 2 baris (BATCH 1 / thaw 06:30): lebar cukup 8 huruf agar kolom titik tidak terlalu lebar
+      });
+      R.push(row(out,two&&r===T.head.length-1?38:20));
+    }
+    const brow=(r,ri,foot)=>{
+      let c=0;const out=[];
+      r.forEach(x=>{
+        const s=x.cs||1,bg=x.bg?x.bg.toUpperCase():foot?'#F1F5F4':ri%2?'#F8FAFB':null;
+        if(x.dot)out.push(cell('●',{fg:BKDOT[x.dot][1].toUpperCase(),b:1,al:'c',sz:14,bg,txt:1}));
+        else if(x.np)out.push(cell('',{bg:'#1F2937',txt:1}));
+        else if(x.pill)out.push(cell(x.t,{fg:x.pill==='p'?'#0F766E':'#64748B',b:1,al:'c',bg:x.pill==='p'?'#D7EFE9':'#EEF1F4',txt:1}));
+        else out.push(cell(x.t,{bg,fg:x.fg?x.fg.toUpperCase():null,b:(x.b||foot)?1:0,al:x.al||'l',n:x.n,nf:x.nf,txt:x.n===undefined}));
+        if(s===1)w(c,x.dot||x.np?'':x.t,x.b||foot);
+        c+=s;
+      });
+      return row(out,ti===1?20:null);
+    };
+    T.rows.forEach((r,ri)=>R.push(brow(r,ri,false)));
+    R.push(brow(T.foot,0,true));
+  });
+  X.raw('Bake Plan',R,W);
+  saveBlob(new Blob(['\ufeff'+X.xml()],{type:'application/vnd.ms-excel'}),sp.base+'.xls');
+}
+
+function bakeCsv(){
+  const sp=bakeSpecs(),q=v=>/^\d+$/.test(String(v))?String(v):'"'+String(v).replace(/"/g,'""')+'"',L=[];
+  const line=a=>L.push(a.map(q).join(','));
+  line([sp.title,sp.sub]);sp.info.forEach(x=>line(x));
+  const dump=T=>{
+    const lay=bkLay(T.head);
+    for(let r=0;r<T.head.length;r++){const a=new Array(lay.nc).fill('');lay.cells.filter(h=>h.r===r).forEach(h=>{a[h.c]=String(h.t).replace(/\n/g,' ')});line(a)}
+    const cv=r=>{const a=[];r.forEach(x=>{a.push(x.dot?BKCODE[x.dot]:x.np?'':x.t);for(let k=1;k<(x.cs||1);k++)a.push('')});return a};
+    T.rows.forEach(r=>line(cv(r)));line(cv(T.foot));
+  };
+  L.push('');dump(sp.main);
+  if(sp.sched){L.push('');line(['ALOKASI BAKE','titik: T = thaw, P = proof, B = bake, R = ready / display']);dump(sp.sched)}
+  saveBlob(new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv;charset=utf-8'}),sp.base+'.csv');
+}
+function dlBake(f){ if(!BKCUR)return; if(f==='csv')bakeCsv();else if(f==='xls')bakeXls();else bakeJpg() }
 
 /* ================= PER TANGGAL (sheet SALES_TGL) =================
    Vektor harian: [stock, prod, qty, rp, margin, baq, barp] (+ jumlah toko pada Perform Cabang) */
@@ -4318,7 +4489,7 @@ function XBook(){
   const reg=new Map(),defs=[],sheets=[];
   const NF={i:'#,##0;-#,##0;\\-',d:'#,##0.0;-#,##0.0;\\-'};
   const sid=o=>{const k=[o.bg||'',o.fg||'',o.b?1:0,o.al||'l',o.nf||'',o.wrap?1:0,o.sz||10,o.bd===0?0:1].join('|');let id=reg.get(k);if(!id){id='s'+reg.size;reg.set(k,id);defs.push([id,o])}return id};
-  const cell=(v,o,mg)=>{
+  const cell=(v,o,mg,md,ix)=>{
     o=o||{};let ty='String',val=v==null?'':v,nf=o.nf,m;
     if(o.n!==undefined&&o.n!==null&&isFinite(o.n)){ty='Number';val=o.n;nf=nf||NF.i}   // o.n = angka asli (display tetap dibulatkan lewat NumberFormat)
     else if(typeof val==='number'&&isFinite(val)){ty='Number';nf=nf||NF.i}
@@ -4328,7 +4499,7 @@ function XBook(){
       else if(m=s.match(/^(-?\d+)(?:,(\d+))?%$/)){ty='Number';val=Number(m[1]+'.'+(m[2]||'0'))/100;nf=nf||(m[2]?'0.0%;-0.0%;\\-':'0%')}
     }
     const id=sid(Object.assign({},o,{nf}));
-    return '<Cell ss:StyleID="'+id+'"'+(mg?' ss:MergeAcross="'+mg+'"':'')+'><Data ss:Type="'+ty+'">'+(ty==='Number'?val:xe(val).replace(/\n/g,'&#10;'))+'</Data></Cell>';
+    return '<Cell ss:StyleID="'+id+'"'+(ix?' ss:Index="'+ix+'"':'')+(mg?' ss:MergeAcross="'+mg+'"':'')+(md?' ss:MergeDown="'+md+'"':'')+'><Data ss:Type="'+ty+'">'+(ty==='Number'?val:xe(val).replace(/\n/g,'&#10;'))+'</Data></Cell>';
   };
   const row=(cs,h)=>'<Row'+(h?' ss:Height="'+h+'"':'')+'>'+cs.join('')+'</Row>';
   /* m = model laporan (title, sub, info, rc, g, head, rows, sp); o.txt = indeks kolom yang selalu teks */
@@ -4380,7 +4551,12 @@ function XBook(){
       +(o.bd===0?'':'<Borders>'+['Left','Right','Top','Bottom'].map(s=>'<Border ss:Position="'+s+'" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#D5DCE0"/>').join('')+'</Borders>')
       +'<Font ss:FontName="Calibri" ss:Size="'+(o.sz||10)+'"'+(o.b?' ss:Bold="1"':'')+' ss:Color="'+(o.fg||'#1F2937')+'"/>'
       +(o.bg?'<Interior ss:Color="'+o.bg+'" ss:Pattern="Solid"/>':'')+(o.nf?'<NumberFormat ss:Format="'+xe(o.nf)+'"/>':'')+'</Style>').join('')+'</Styles>';
-  return{NF,add,count:()=>sheets.length,xml:()=>'<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet" xmlns:x="urn:schemas-microsoft-com:office:excel">'+styles()+sheets.join('')+'</Workbook>'};
+  /* lembar bebas: R = baris (hasil row/cell), W = lebar kolom dalam jumlah karakter */
+  const raw=(name,R,W)=>{
+    const cols=W.map(l=>'<Column ss:Width="'+Math.min(300,Math.max(34,Math.round(l*5.5+12)))+'"/>').join('');
+    sheets.push('<Worksheet ss:Name="'+xe(name.replace(/[\\\/?*\[\]:]/g,'').slice(0,31))+'"><Table ss:DefaultRowHeight="16">'+cols+R.join('')+'</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><PageSetup><Layout x:Orientation="Landscape"/><PageMargins x:Bottom="0.4" x:Left="0.3" x:Right="0.3" x:Top="0.4"/></PageSetup><FitToPage/><Print><FitHeight>0</FitHeight></Print><DoNotDisplayGridlines/></WorksheetOptions></Worksheet>');
+  };
+  return{NF,add,raw,cell,row,count:()=>sheets.length,xml:()=>'<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet" xmlns:x="urn:schemas-microsoft-com:office:excel">'+styles()+sheets.join('')+'</Workbook>'};
 }
 
 /* XBookX: pembuat file .xlsx asli (zip) untuk Master Excel. API sama dengan XBook (add, count) + blob(); model laporan sama,
