@@ -1,5 +1,16 @@
 # Dashboard — pindah ke TiDB Cloud + login NIK (Cloudflare Pages)
 
+## Tahap 1o — sub halaman Bake Plan (Perform Toko)
+**Tidak ada migrasi SQL dan tidak ada query baru.** Cukup deploy `index.html`. Bake Plan memakai data bulanan yang sama dengan **Per Item** (penjualan, QPD, BA, stock dough), jadi tidak menambah beban database.
+
+- Tombol **Bake Plan** di Perform Toko, setelah Per Item (hanya Perform Toko, bukan Perform Cabang). Pilih toko dan bulan seperti biasa.
+- **Item Pareto** = 30% dari jumlah item dengan QPD tertinggi (dibulatkan ke 30% terdekat, minimal 1; item tanpa penjualan tidak pernah Pareto). Persen bisa diubah.
+- **Target produksi item/hari** = % kontribusi item (SALES_QTY) x target QPD toko x (1 + buffer). Target QPD toko kosong = QPD aktual bulan itu; isi manual bila ingin target lain (hanya berlaku untuk toko yang sedang dipilih). Item yang laku minimal 1 pcs.
+- **Pembagian batch** (1-3 batch): item Pareto = Batch 1 sekian % (default 60), sisanya dibagi rata ke batch berikutnya; item Non Pareto cukup Batch 1 (bisa dimatikan). Jumlah antar batch selalu tepat sama dengan target.
+- **Jadwal**: tiap batch punya jam Thaw, Bake, Ready dari "mulai bake Batch 1", jarak antar batch, lama thaw+proof, dan lama bake. Batch yang mulai bake setelah 19.00 diberi tanda peringatan (batas produksi di SOP).
+- Download CSV / Excel / JPG tersedia. Pengaturan (kecuali target QPD) diingat di browser, tombol **Atur ulang** mengembalikan nilai awal.
+- Kode: `index.html` (blok `BAKE PLAN`; hitungan murni di antara `BAKEPLAN-START` dan `BAKEPLAN-END`). Tes: `test/bakeplan.test.mjs`.
+
 ## Tahap 1n — hapus akun & pantauan "Online" (Admin Utama + Administrator)
 **Tidak ada migrasi wajib.** Kolom `sessions.last_seen` dibuat otomatis saat pertama dipakai (`migrasi-online.sql` hanya bila akun database tidak boleh `ALTER TABLE`).
 

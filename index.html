@@ -193,6 +193,23 @@ td.qc{background:var(--hl)!important;font-weight:700;color:#5b3a00}
 .sel{padding:5px 8px;border:1px solid var(--bd);border-radius:9px;background:#fff;font:inherit;color:inherit;cursor:pointer}
 .sel:focus{outline:0;border-color:var(--pr)}
 .seg.big button{font-size:11.5px;padding:5px 16px}
+/* Bake Plan (Perform Toko) */
+.bkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px 10px}
+.bkg label{display:flex;flex-direction:column;gap:3px;font-size:10px;font-weight:600;color:var(--mu)}
+.bkg input,.bkg select{padding:5px 7px;border:1px solid var(--bd);border-radius:8px;font:inherit;font-size:12px;color:var(--deep);background:#fff;min-width:0;width:100%;box-sizing:border-box}
+.bkg label.chk{flex-direction:row;align-items:center;gap:6px;align-self:end;padding-bottom:6px;line-height:1.2}
+.bkg label.chk input{width:auto}
+.bkd>summary{cursor:pointer;font-weight:700;font-size:11px;color:var(--deep);margin-bottom:8px}.bkd:not([open])>summary{margin-bottom:0}
+.bkn{margin-top:7px;font-size:10px;color:var(--mu);line-height:1.45}
+.bks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.bks>div{flex:1 1 128px;background:#fff;border:1px solid var(--bd);border-radius:12px;padding:7px 10px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+.bks small{display:block;font-size:9px;font-weight:700;color:var(--mu);letter-spacing:.04em}
+.bks b{font-size:15px;color:var(--deep)}
+.bks i{display:block;font-style:normal;font-size:10px;color:var(--mu);margin-top:1px}
+.bks .late{border-color:#f59e0b;background:#fffbeb}
+.bkp{display:inline-block;padding:1px 7px;border-radius:99px;font-size:9px;font-weight:700;background:var(--soft);color:var(--pr)}
+.bkp.n{background:#f1f5f9;color:#64748b;font-weight:600}
+.mt td.bq{font-weight:700;color:var(--deep);background:#f0fdfa}
 .mt{font-size:10.5px;line-height:1.25}
 .mt th{padding:3px 4px;text-align:center;font-size:9.5px;white-space:normal;line-height:1.15;vertical-align:middle}
 .mt th small{font-weight:400;opacity:.85;font-size:9px}
@@ -838,7 +855,7 @@ td.qc{background:var(--hl)!important;font-weight:700;color:#5b3a00}
     </div></div>
     <div id="mInfo"></div>
     <div class="subbar">
-      <span class="seg big" id="subTab"><button data-s="Rekap" id="subRekap" class="on">Rekap</button><button data-s="Tanggal">Per Tanggal</button><button data-s="Item">Per Item</button><button data-s="Toko" id="subToko" style="display:none">Per Toko</button><button data-s="Wilayah" id="subWilayah" style="display:none">Per Wilayah</button><button data-s="Domain" id="subDomain" style="display:none">Per Domain</button><button data-s="Budged" id="subBudged" style="display:none">Budged</button></span>
+      <span class="seg big" id="subTab"><button data-s="Rekap" id="subRekap" class="on">Rekap</button><button data-s="Tanggal">Per Tanggal</button><button data-s="Item">Per Item</button><button data-s="Bake" id="subBake">Bake Plan</button><button data-s="Toko" id="subToko" style="display:none">Per Toko</button><button data-s="Wilayah" id="subWilayah" style="display:none">Per Wilayah</button><button data-s="Domain" id="subDomain" style="display:none">Per Domain</button><button data-s="Budged" id="subBudged" style="display:none">Budged</button></span>
       <div class="subtools">
         <select id="selBln" class="sel" title="Pilih bulan"></select>
         <button class="b s" id="bCmp" title="Tampilkan bulan sebelumnya di sebelah kiri, lengkap dengan growth dan varian BA%"><svg class="ic" aria-hidden="true"><use href="#i-compare"/></svg>Bandingkan bulan lalu</button>
@@ -863,6 +880,7 @@ td.qc{background:var(--hl)!important;font-weight:700;color:#5b3a00}
     </div>
     <div id="tOut"><div class="card empty" style="margin-top:8px"><div class="e"><svg class="ic" aria-hidden="true"><use href="#i-store"/></svg></div><div>Pilih <b>KODE / TOKO</b> untuk menampilkan monitor toko.</div></div></div>
     <div id="mOut" style="display:none"></div>
+    <div id="bkOut" style="display:none"></div>
     <div id="cOut" style="display:none"></div>
     <div id="bgSw" class="bgsw" style="display:none"><span class="seg"><button data-v="Cabang" class="on">Cabang</button><button data-v="Toko">Toko</button></span></div>
     <div id="bgOut" style="display:none"></div>
@@ -1546,7 +1564,7 @@ const LABEL={kb:'KOORBAM',bam:'BAM',pnl:'BRANCH PNL',cab:'Branches Detail',bas:'
 const IM=8; // indeks MODIS pada baris data stock
 const COL={cab:0,bas:1,as:2,tk:3,ds:4,jn:5};
 const IQ=6,IP=7; // indeks STOCK_QTY dan QPD pada baris data stock
-let D=null,M=null,TG=null,DL={},RK={},BYTK=null,FS,FM,STORES=[],FLAT=false,SQ=true,TAB='Rank',MODE='toko',SUB='Rekap',MCUR=null,TCUR=null;
+let D=null,M=null,TG=null,DL={},RK={},BYTK=null,FS,FM,STORES=[],FLAT=false,SQ=true,TAB='Rank',MODE='toko',SUB='Rekap',MCUR=null,TCUR=null,BKCUR=null;
 const isT=()=>SUB==='Tanggal'||SUB==='Rekap';   // Rekap & Per Tanggal memakai data harian yang sama (#tOut)
 let WAIT=0;   // 1 = pengguna klik Terapkan sebelum baris Stock tiba; tampil sendiri begitu barisnya ada
 const MC=new Map(),TC=new Map(),LT=new Map();   // cache data Monitor per toko, data harian per toko, dan data TREND PER TOKO per toko (di browser)
@@ -2176,19 +2194,20 @@ let SHOWX=false,CAPP=null,SHOWRP=false,TSEL='',TCMP=true,CM='q',MONKEY='',CMETA=
 let SHOWOG=false,KRIT='all',ORG=null,forceO=false;   // SHOWOG: kolom BAS/BASTR di Per Toko; KRIT: filter KRITERIA (mis. FRESH); ORG: data sheet TOKO per toko
 const curTk=()=>FM?[...FM.sel.tk][0]:undefined;
 const isCab=()=>MODE==='cabang';
-const outId=()=>SUB==='Budged'?(window.BGV==='Toko'?'#bgtOut':'#bgOut'):isT()?'#tOut':SUB==='Item'?'#mOut':'#cOut';
+const outId=()=>SUB==='Budged'?(window.BGV==='Toko'?'#bgtOut':'#bgOut'):isT()?'#tOut':SUB==='Item'?'#mOut':SUB==='Bake'?'#bkOut':'#cOut';
 function subPrompt(msg,icon){$(outId()).innerHTML=`<div class="card empty" style="margin-top:8px"><div class="e">${icon||'<svg class="ic" aria-hidden="true"><use href="#i-store"/></svg>'}</div><div>${msg}</div></div>`}
 const DLDEF='<a data-f="csv">CSV</a><a data-f="xls">Excel</a><a data-f="jpg">JPG</a>';
 function setDl(){
   {const j=$('#dlJfa');if(j)j.style.display=isJfa()?'':'none'}
   const bgp=SUB==='Budged'&&isCab(),bgv=bgp&&window.BGV==='Toko',mn=$('#dlM .dl-menu');
-  $('#dlM button').disabled=bgv?!window.BGT:bgp?!BGM:!(isT()?TCUR:SUB==='Item'?MCUR:CCUR);
+  $('#dlM button').disabled=bgv?!window.BGT:bgp?!BGM:!(isT()?TCUR:SUB==='Item'?MCUR:SUB==='Bake'?BKCUR:CCUR);
   const k=bgv?'d':bgp?'b'+(BGM&&BGM.cabs.length>1?2:1):'d';
   if(mn.dataset.k!==k){mn.innerHTML=bgp&&!bgv&&typeof bgMenu==='function'?bgMenu():DLDEF;mn.dataset.k=k}
 }
 function bytk(){if(!BYTK){BYTK=new Map();D.rows.forEach(r=>{let a=BYTK.get(r[3]);if(!a)BYTK.set(r[3],a=[]);a.push(r)})}return BYTK}
 let TKN=null;const tkn=()=>TKN||(TKN=D.d.tk.map(t=>norm(t[0])));
-function setMode(m){MODE=m;if(m!=='cabang'&&['Toko','Wilayah','Domain','Budged'].includes(SUB))SUB='Rekap';   // halaman pertama = Rekap (Perform Toko & Perform Cabang)
+function setMode(m){MODE=m;if(m!=='cabang'&&['Toko','Wilayah','Domain','Budged'].includes(SUB))SUB='Rekap';if(m==='cabang'&&SUB==='Bake')SUB='Rekap';   // Bake Plan hanya untuk Perform Toko
+    // halaman pertama = Rekap (Perform Toko & Perform Cabang)
   $('#bApplyC').style.display=m==='cabang'?'':'none';syncRp();$('#fM').style.display=m==='toko'?'':'none';$('#fC').style.display=m==='cabang'?'':'none';syncSubUI()}
 
 /* ---------- pilihan Cabang ---------- */
@@ -2259,24 +2278,24 @@ function infoHtml(tg){
   return`<div class="info2"><span><small>BAS</small><b>${esc(fr?DL.bas[fr[1]]:'-')}</b></span><span><small>AM</small><b>${esc(am||'-')}</b></span><span><small>AS</small><b>${esc(fr?DL.as[fr[2]]:'-')}</b></span></div>`;
 }
 function monSelect(){
-  MCUR=null;TCUR=null;CCUR=null;setDl();
+  MCUR=null;TCUR=null;CCUR=null;BKCUR=null;setDl();
   if(!D||!D.rows){$(outId()).innerHTML=spin();return}
   if(isCab()&&!CMETA){loadMeta();return}
   const tg=target();
   $('#mInfo').innerHTML=tg?infoHtml(tg):'';
   if(!tg){subPrompt(isCab()?'Pilih <b>BRANCH PNL</b> (dan Branches Detail bila perlu), lalu klik <b>Terapkan</b>.':'Pilih <b>KODE / TOKO</b> untuk menampilkan perform toko.');return}
   if(tg.mode==='cabang'&&!tg.ns){subPrompt('Tidak ada toko untuk filter ini.','<svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>');return}
-  isT()?ensureT(tg):SUB==='Item'?ensureM(tg):SUB==='Budged'?(window.BGV==='Toko'?ensureBgt(tg):ensureBg(tg)):ensureC(tg);
+  isT()?ensureT(tg):SUB==='Item'||SUB==='Bake'?ensureM(tg):SUB==='Budged'?(window.BGV==='Toko'?ensureBgt(tg):ensureBg(tg)):ensureC(tg);
 }
 function syncSubUI(){
   document.querySelectorAll('#subTab button').forEach(b=>b.classList.toggle('on',b.dataset.s===SUB));
   const st=['Toko','Wilayah','Domain'].includes(SUB);   // halaman daftar toko (hanya Perform Cabang)
-  $('#tOut').style.display=isT()?'':'none';$('#mOut').style.display=SUB==='Item'?'':'none';$('#cOut').style.display=st?'':'none';
+  $('#tOut').style.display=isT()?'':'none';$('#mOut').style.display=SUB==='Item'?'':'none';$('#bkOut').style.display=SUB==='Bake'?'':'none';$('#cOut').style.display=st?'':'none';
   const bg=SUB==='Budged'&&isCab(),bt=bg&&window.BGV==='Toko';$('#bgOut').style.display=bg&&!bt?'':'none';$('#bgtOut').style.display=bt?'':'none';$('#bgSw').style.display=bg?'':'none';document.querySelectorAll('#bgSw button').forEach(b=>b.classList.toggle('on',b.dataset.v===(window.BGV||'Cabang')));
-  $('#bCmp').style.display=st||bg?'none':'';$('#bRp').style.display=st||bg||SUB==='Rekap'?'none':'';   // halaman Rekap tidak punya kolom tambahan
+  $('#bCmp').style.display=st||bg||SUB==='Bake'?'none':'';$('#bRp').style.display=st||bg||SUB==='Rekap'||SUB==='Bake'?'none':'';   // halaman Rekap tidak punya kolom tambahan
   $('#ctSort').style.display=st&&isCab()?'':'none';$('#ctCmp').style.display=(st&&isCab())||SUB==='Item'?'':'none';
   $('#ctTop').style.display=st&&isCab()&&SUB==='Toko'?'':'none';$('#dsW').style.display=isCab()&&SUB==='Toko'?'':'none';   // Top N hanya di Per Toko
-  $('#subToko').style.display=$('#subWilayah').style.display=$('#subDomain').style.display=$('#subBudged').style.display=isCab()?'':'none';$('#subRekap').style.display='';
+  $('#subToko').style.display=$('#subWilayah').style.display=$('#subDomain').style.display=$('#subBudged').style.display=isCab()?'':'none';$('#subRekap').style.display='';$('#subBake').style.display=isCab()?'none':'';$('#subTab').style.gridTemplateColumns=isCab()?'':'repeat(4,1fr)';   // Perform Toko: 4 tombol sebaris
   $('#bOg').style.display=st&&SUB==='Toko'&&isCab()?'':'none';
   if(st&&isCab())fillKrit();else $('#selKrit').style.display='none';
 }
@@ -2309,18 +2328,19 @@ const pz=v=>v?pc(v):'-';
 /* ================= PER ITEM ================= */
 function ensureM(tg){
   const key=tg.key;
-  if(MC.has(key)){M=MC.get(key);buildM(tg);return}
-  $('#mOut').innerHTML=spin();const t0=pgStart('m');
+  if(MC.has(key)){M=MC.get(key);buildMB(tg);return}
+  $(outId()).innerHTML=spin();const t0=pgStart('m');
   const fc=forceM;forceM=false;
   const run=google.script.run.withSuccessHandler(m=>{
     pgEnd('m',t0);m.dn=m.ds.map(norm);m.keys=m.months.map(x=>x.key);MC.set(key,m);
-    if(sameTg(tg)&&SUB==='Item'){M=m;buildM(tg)}
+    if(sameTg(tg)&&(SUB==='Item'||SUB==='Bake')){M=m;buildMB(tg)}
   }).withFailureHandler(e=>{
     pgEnd('m',t0);
-    if(sameTg(tg)&&SUB==='Item')$('#mOut').innerHTML='<div class="card empty err">Gagal memuat data penjualan:\n'+esc(e.message||e)+'</div>';
+    if(sameTg(tg)&&(SUB==='Item'||SUB==='Bake'))$(outId()).innerHTML='<div class="card empty err">Gagal memuat data penjualan:\n'+esc(e.message||e)+'</div>';
   });
   tg.mode==='toko'?run.getMonitor(tg.kode,!!fc):run.getMonitorCab(tg.pnl,tg.cab,!!fc);
 }
+const buildMB=tg=>SUB==='Bake'?buildB(tg):buildM(tg);   // Per Item & Bake Plan memakai data bulanan yang sama (M)
 let V=null;   // tampilan Per Item: {cmp, cur:{label,hari}, prev:{label,hari}|null}
 function blk(a,h){const[pr,q,r,bq,br]=a;return{pr,q,r,qpd:h?q/h:0,spd:h?r/h:0,bq,br,ba:r>0?br/r:0}}
 function buildM(tg){
@@ -2467,6 +2487,158 @@ function monitorModel(){
 }
 function dlMon(f){ if(MCUR)runDl(monitorModel(),f) }
 
+/* ================= BAKE PLAN (sub halaman Perform Toko) =================
+   Rencana produksi harian satu toko, dari penjualan bulan terpilih (data yang sama dengan Per Item).
+   - Item PARETO = 30% (bisa diubah) dari jumlah item yang QPD-nya tertinggi.
+   - Target produksi item = % kontribusi item x Target QPD toko x (1 + buffer). Minimal 1 pcs bila item laku.
+   - Item Pareto dibagi ke beberapa batch (Batch 1 sekian %, sisanya rata); Non Pareto cukup Batch 1.
+   Bagian hitungan (BAKEPLAN-START .. END) murni angka tanpa DOM, dites di test/bakeplan.test.mjs. */
+/*BAKEPLAN-START*/
+const BKDEF={tq:'',buf:10,par:30,nb:2,p1:60,t1:'07:30',gap:4,prep:120,bk:15,one:true};
+const bkP2=n=>('0'+n).slice(-2);
+function bkClock(m){m=((Math.round(m)%1440)+1440)%1440;return bkP2(Math.floor(m/60))+':'+bkP2(m%60)}
+function bkMin(t){const x=/^(\d{1,2}):(\d{2})$/.exec(String(t||''));return x?+x[1]*60+ +x[2]:null}
+/* bagi total pcs ke batch menurut bobot (jumlah selalu tepat = total; sisa pembulatan ke pecahan terbesar) */
+function bkSplit(total,w){
+  const raw=w.map(x=>x*total),fl=raw.map(Math.floor);let rem=total-fl.reduce((a,b)=>a+b,0);
+  const ord=raw.map((v,i)=>[v-fl[i],i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]);
+  for(let k=0;k<rem&&k<ord.length;k++)fl[ord[k][1]]++;
+  return fl;
+}
+/* jadwal tiap batch: thaw = bake - (thaw+proof), ready = bake + lama bake; late = mulai bake setelah 19.00 */
+function bkTimes(o){
+  const b0=bkMin(o.t1),base=b0===null?450:b0,out=[];
+  for(let i=0;i<o.nb;i++){const bake=base+Math.round(o.gap*60)*i;out.push({thaw:bkClock(bake-o.prep),bake:bkClock(bake),ready:bkClock(bake+o.bk),late:bake>19*60})}
+  return out;
+}
+/* items: [{name,q,rp,barp,st}] (q = SALES_QTY bulan itu); hari = jumlah hari aktif; o = pengaturan */
+function bkCalc(items,hari,o){
+  const h=hari>0?hari:0,N=items.length,nb=Math.max(1,o.nb|0);
+  const list=items.map(it=>({name:it.name,q:it.q,qpd:h?it.q/h:0,st:it.st,ba:it.rp>0?it.barp/it.rp:0}));
+  const totQ=list.reduce((s,x)=>s+x.q,0),totQpd=h?totQ/h:0;
+  list.sort((a,b)=>b.qpd-a.qpd||b.st-a.st||a.name.localeCompare(b.name));
+  const nPar=N?Math.max(1,Math.round(N*o.par/100)):0;                 // jumlah item pareto
+  const tgt=o.tq>0?o.tq:totQpd,mul=1+o.buf/100;
+  const wP=nb<=1?[1]:[o.p1/100].concat(Array(nb-1).fill((1-o.p1/100)/(nb-1)));
+  const wN=o.one?[1].concat(Array(nb-1).fill(0)):wP;
+  list.forEach((x,i)=>{
+    x.rank=i+1;x.pareto=x.qpd>0&&i<nPar;x.kt=totQ>0?x.q/totQ:0;x.dsi=x.qpd>0?x.st/x.qpd:null;
+    const need=x.kt*tgt*mul;
+    x.tgt=need>0?Math.max(1,Math.round(need)):0;
+    x.b=bkSplit(x.tgt,x.pareto?wP:wN);
+  });
+  const rp=items.reduce((s,x)=>s+x.rp,0),barp=items.reduce((s,x)=>s+x.barp,0),stT=list.reduce((s,x)=>s+x.st,0);
+  const tot={q:totQ,qpd:totQpd,kt:totQ>0?1:0,st:stT,dsi:totQpd>0?stT/totQpd:null,ba:rp>0?barp/rp:0,tgt:list.reduce((s,x)=>s+x.tgt,0),b:Array(nb).fill(0)};
+  list.forEach(x=>x.b.forEach((v,i)=>{tot.b[i]+=v}));
+  const parKt=list.reduce((s,x)=>s+(x.pareto?x.kt:0),0);
+  return{list,N,nPar,nAktif:list.filter(x=>x.qpd>0).length,tgt,totQpd,totQ,tot,parKt};
+}
+/*BAKEPLAN-END*/
+
+let BK=Object.assign({},BKDEF),BKS=null,BKKEY='';
+try{const sv=JSON.parse(localStorage.getItem('sbBake')||'null');if(sv)Object.keys(BKDEF).forEach(k=>{if(k!=='tq'&&sv[k]!==undefined)BK[k]=sv[k]})}catch(e){}
+const bkSave=()=>{try{const c=Object.assign({},BK);delete c.tq;localStorage.setItem('sbBake',JSON.stringify(c))}catch(e){}};
+const bkOpt=()=>{const o=Object.assign({},BK);o.tq=parseFloat(BK.tq)||0;return o};
+
+function buildB(tg){
+  BKCUR=null;setDl();
+  if(!M.months.length){subPrompt(esc(M.warn||'Data penjualan tidak tersedia.'),'<svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>');return}
+  fillBln(M.keys);
+  const ci=M.keys.indexOf(TSEL),mc=M.months[ci];
+  const rs=bytk().get(tg.tk)||[];
+  const jp=(D.defaults.jenis||'DOUGH').toUpperCase();
+  let base=rs.filter(r=>DL.jn[r[5]].toUpperCase().trim().startsWith(jp));if(!base.length)base=rs;
+  const stock=new Map();rs.forEach(r=>{const n=norm(DL.ds[r[4]]);stock.set(n,(stock.get(n)||0)+r[IQ])});
+  const items=new Map(),mk=(n,name)=>{let it=items.get(n);if(!it){it={name,q:0,rp:0,barp:0,st:stock.get(n)||0};items.set(n,it)}return it};
+  base.forEach(r=>mk(norm(DL.ds[r[4]]),DL.ds[r[4]]));
+  M.rows.forEach(r=>{if(r[2]!==ci)return;const it=mk(M.dn[r[1]],M.ds[r[1]]);it.q+=r[4];it.rp+=r[5];it.barp+=r[7]});
+  if(BKKEY!==tg.key){BKKEY=tg.key;BK.tq=''}   // target QPD diisi manual hanya berlaku untuk toko yang sedang dipilih
+  BKS={tg,items:[...items.values()],hari:mc.hari,label:MONF[mc.b]+' '+mc.y};
+  const L=(k,t,inp)=>`<label>${t}${inp}</label>`,num=(k,mn,mx,st)=>`<input data-k="${k}" type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${st}" value="${esc(BK[k])}">`;
+  $('#bkOut').innerHTML=
+    `<div class="card" style="margin-top:8px"><details class="bkd"${innerWidth>700?' open':''}><summary>Pengaturan Bake Plan</summary><div class="bkg">`
+    +L('tq','Target QPD toko (pcs/hari)',`<input data-k="tq" type="number" inputmode="decimal" min="0" step="1" value="${esc(BK.tq)}" placeholder="Aktual" id="bkTq">`)
+    +L('buf','Buffer produksi (%)',num('buf',0,100,1))
+    +L('par','Item Pareto (% dari jumlah item)',num('par',1,100,1))
+    +L('nb','Jumlah batch',`<select data-k="nb">${[1,2,3].map(n=>`<option value="${n}"${+BK.nb===n?' selected':''}>${n} batch</option>`).join('')}</select>`)
+    +L('p1','Porsi Batch 1 (% item Pareto)',num('p1',10,100,5))
+    +L('t1','Mulai bake Batch 1',`<input data-k="t1" type="time" value="${esc(BK.t1)}">`)
+    +L('gap','Jarak antar batch (jam)',num('gap',1,12,0.5))
+    +L('prep','Thaw + proof (menit)',num('prep',0,600,15))
+    +L('bk','Lama bake (menit)',num('bk',5,120,5))
+    +`<label class="chk"><input data-k="one" type="checkbox"${BK.one?' checked':''}>Non Pareto cukup Batch 1</label>`
+    +`<button class="b s" id="bkReset" type="button" style="align-self:end">Atur ulang</button>`
+    +`</div><div class="bkn" id="bkHelp"></div></details></div><div id="bkRes"></div>`;
+  bkRes();
+}
+function bkRes(){
+  if(!BKS)return;
+  const o=bkOpt(),R=bkCalc(BKS.items,BKS.hari,o),T=bkTimes(o),S=BKS;
+  BKCUR={R,o,T,S};
+  const tq=$('#bkTq');if(tq)tq.placeholder='Aktual '+nf(R.totQpd,1);
+  $('#bkHelp').innerHTML=`Pareto = <b>${R.nPar}</b> item QPD tertinggi (${nf(o.par)}% dari ${nf(R.N)} item). Target produksi item = % kontribusi × target QPD × (1 + buffer), minimal 1 pcs bila item laku. Item Pareto dibagi ke batch (Batch 1 = ${nf(o.p1)}%, sisanya rata)${o.one?'; item Non Pareto cukup Batch 1':''}. Stock = stock dough toko.`;
+  const nb=o.nb,late=T.some(x=>x.late);
+  const card=(t,b,i,cls)=>`<div${cls?` class="${cls}"`:''}><small>${t}</small><b>${b}</b><i>${i}</i></div>`;
+  const cards=card('QPD TOKO',nf(R.totQpd,1),`${esc(S.label)} · ${S.hari} hari`+(o.tq>0?` · target ${nf(o.tq,1)}`:''))
+    +card('ITEM',nf(R.N),`${nf(R.nAktif)} laku · ${nf(R.nPar)} Pareto`)
+    +card('KONTRIBUSI PARETO',pz(R.parKt),'dari SALES_QTY')
+    +card('PRODUKSI / HARI',nf(R.tot.tgt)+' pcs','target + buffer '+nf(o.buf)+'%')
+    +T.map((x,i)=>card('BATCH '+(i+1),nf(R.tot.b[i])+' pcs',`Thaw ${x.thaw} · Bake ${x.bake} · Ready ${x.ready}`+(x.late?'<br>⚠ bake lewat 19.00':''),x.late?'late':'')).join('');
+  const bc=T.map((x,i)=>`<th class="ga2">BATCH ${i+1}<br><small>bake ${x.bake}</small></th>`).join('');
+  const cell=x=>`<td class="r">${z(x.qpd,v=>nf(v,1))}</td><td class="r">${pz(x.kt)}</td><td class="r">${pz(x.ba)}</td><td class="r qc">${nf(x.st)}</td><td class="r dsc">${fd(x.dsi)}</td><td class="r bq">${x.tgt||'-'}</td>`+x.b.map(v=>`<td class="r bq">${v||'-'}</td>`).join('');
+  const body=R.list.map(x=>`<tr><td class="sc1">${x.rank}</td><td class="sc2" title="${esc(x.name)}">${esc(x.name)}</td><td style="text-align:center"><span class="bkp${x.pareto?'':' n'}">${x.pareto?'PARETO':'NON PARETO'}</span></td>${cell(x)}</tr>`).join('');
+  const foot=`<tr><td class="sc1"></td><td class="sc2">TOTAL</td><td></td>${cell(R.tot)}</tr>`;
+  $('#bkRes').innerHTML=`<div class="bks">${cards}</div>`
+    +`<div class="tw"><table class="mt"><thead>`
+    +`<tr class="g1"><th rowspan="2" class="sc1">NO</th><th rowspan="2" class="sc2 l">DESKRIPSI</th><th rowspan="2" class="ga">STATUS</th>`
+    +`<th colspan="3" class="gc">PENJUALAN <small>· ${esc(S.label)} · ${S.hari} hari</small></th><th colspan="2" class="gs">STOCK</th><th colspan="${1+nb}" class="ga">RENCANA PRODUKSI / HARI (pcs)</th></tr>`
+    +`<tr class="g2"><th class="gc">QPD</th><th class="gc">% KONT</th><th class="gc">BA %</th><th class="gs">STOCK</th><th class="gs">DSI</th><th class="ga2">TARGET</th>${bc}</tr></thead>`
+    +`<tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`;
+  setDl();
+}
+$('#bkOut').addEventListener('input',e=>{
+  const el=e.target,k=el.dataset&&el.dataset.k;if(!k||!BKS)return;
+  if(el.type==='checkbox')BK[k]=el.checked;
+  else if(k==='t1'){if(bkMin(el.value)!==null)BK.t1=el.value}
+  else if(k==='tq'){BK.tq=el.value}
+  else{
+    const v=parseFloat(el.value);if(!isFinite(v))return;
+    const lim={buf:[0,100],par:[1,100],nb:[1,3],p1:[10,100],gap:[1,12],prep:[0,600],bk:[5,120]}[k]||[0,1e9];
+    BK[k]=Math.min(lim[1],Math.max(lim[0],v));
+  }
+  bkSave();bkRes();
+});
+$('#bkOut').addEventListener('click',e=>{
+  if(!e.target.closest('#bkReset'))return;
+  BK=Object.assign({},BKDEF);bkSave();const tg=target();if(tg&&M)buildB(tg);
+});
+
+function bakeModel(){
+  const{R,o,T,S}=BKCUR,nb=o.nb,tg=S.tg,PCT='0.0%;-0.0%;\\-',TEAL='#0f766e',AMB='#a16207',SL='#475569';
+  const head=[{t:'NO',al:'c'},{t:'DESKRIPSI',al:'l'},{t:'STATUS',al:'c',bg:TEAL},{t:'QPD',al:'r',bg:SL},{t:'% KONT',al:'r',bg:SL},{t:'BA %',al:'r',bg:SL},
+    {t:'STOCK',al:'r',bg:AMB,fg:'#fff'},{t:'DSI',al:'r',bg:AMB,fg:'#fff'},{t:'TARGET',al:'r',bg:TEAL}].concat(T.map((x,i)=>({t:'BATCH '+(i+1)+' (bake '+x.bake+')',al:'r',bg:TEAL})));
+  const mk=(x,tot)=>{
+    const c=[tot?'':String(x.rank),tot?'TOTAL':x.name,tot?'':x.pareto?'PARETO':'NON PARETO',
+      x.qpd?{t:nf(x.qpd,1),n:x.qpd}:'-',x.kt?{t:pz(x.kt),n:x.kt,nf:PCT}:'-',x.ba?{t:pz(x.ba),n:x.ba,nf:PCT}:'-',
+      {t:nf(x.st),n:x.st,bg:tot?'#f8e3a6':'#fdf3d7',b:1,fg:'#5b3a00'},x.dsi===null||x.dsi===undefined?'-':{t:fd(x.dsi),n:x.dsi,fg:TEAL,b:1},
+      x.tgt?{t:String(x.tgt),n:x.tgt,b:1}:'-'].concat(x.b.map(v=>v?{t:String(v),n:v,b:1}:'-'));
+    return{b:tot?1:0,bg:tot?'#f1f5f4':null,c};
+  };
+  const rows=R.list.map(x=>mk(x,0));rows.push(mk(R.tot,1));
+  const g=[['',3,'#1f2937'],['PENJUALAN '+S.label+' ('+S.hari+' hari)',3,'#334155'],['STOCK',2,AMB,'#fff'],['RENCANA PRODUKSI / HARI',1+nb,TEAL]];
+  const lead=['KODE','TOKO','NO','DESKRIPSI','STATUS'],t0=D.d.tk[tg.tk];
+  const csv=[lead.concat(['QPD','% KONTRIBUSI','BA %','STOCK','DSI','TARGET PRODUKSI/HARI'],T.map((x,i)=>'BATCH '+(i+1)+' (bake '+x.bake+')'))];
+  const one=(x,tot)=>[t0[0],t0[1],tot?'':x.rank,tot?'TOTAL':x.name,tot?'':x.pareto?'PARETO':'NON PARETO',
+    x.qpd?dc(Math.round(x.qpd*10)/10):'0',pz(x.kt),pz(x.ba),Math.round(x.st),x.dsi===null||x.dsi===undefined?'':Math.round(x.dsi),x.tgt].concat(x.b);
+  R.list.forEach(x=>csv.push(one(x,0)));csv.push(one(R.tot,1));
+  const xg=[['',5,'#1f2937'],['PENJUALAN '+S.label,3,'#334155'],['STOCK',2,AMB],['RENCANA PRODUKSI / HARI',1+nb,TEAL]];
+  const info=[['TOKO',tg.name],['BULAN',S.label+' ('+S.hari+' hari)'],['PARETO',R.nPar+' dari '+R.N+' item'],['TARGET QPD',nf(R.tgt,1)+' + buffer '+nf(o.buf)+'%'],
+    ['JADWAL',T.map((x,i)=>'B'+(i+1)+' thaw '+x.thaw+' / bake '+x.bake+' / ready '+x.ready).join(' · ')]];
+  return{base:'Bake_Plan_'+norm(t0[0])+'_'+stamp(),title:'Bake Plan',sub:tg.name,info,g,head,rows,csv,
+    txt:new Set([0,1,3,4]),hl:{10:1},bold:new Set([csv.length-1]),xg,csvg:xg.reduce((a,x)=>a.concat([x[0]],new Array(x[1]-1).fill('')),[]),al:head.map(h=>h.al)};
+}
+function dlBake(f){ if(BKCUR)runDl(bakeModel(),f) }
+
 /* ================= PER TANGGAL (sheet SALES_TGL) =================
    Vektor harian: [stock, prod, qty, rp, margin, baq, barp] (+ jumlah toko pada Perform Cabang) */
 const DNS=['Mgg','Sen','Sel','Rab','Kam','Jum','Sab'],MON3=['','Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
@@ -2502,7 +2674,7 @@ function setTG(r){
   TG=r.tg;
   fillBln(TG.months);
 }
-const redraw=()=>{if(isT())renderT();else if(SUB==='Budged'){if(window.BGV==='Toko')renderBgt();else renderBg()}else if(SUB==='Item'){const tg=target();if(tg&&M)buildM(tg)}else renderCab()};
+const redraw=()=>{if(isT())renderT();else if(SUB==='Budged'){if(window.BGV==='Toko')renderBgt();else renderBg()}else if(SUB==='Item'){const tg=target();if(tg&&M)buildM(tg)}else if(SUB==='Bake'){const tg=target();if(tg&&M)buildB(tg)}else renderCab()};
 $('#selBln').onchange=e=>{TSEL=e.target.value;redraw()};
 $('#bCmp').onclick=()=>{if($('#bCmp').disabled)return;TCMP=!TCMP;redraw()};
 function fillBln(keys){   // isi pilihan bulan (dipakai Per Tanggal & Per Item)
@@ -3226,7 +3398,7 @@ document.querySelectorAll('.dl').forEach(d=>{
   const b=d.querySelector('button'),mn=d.querySelector('.dl-menu');
   b.onclick=e=>{e.stopPropagation();if(b.disabled)return;{const j=$('#dlJfa');if(j)j.style.display=isJfa()?'':'none'}const o=mn.classList.contains('on');closeAll();if(!o)mn.classList.add('on')};
   mn.onclick=e=>{const f=e.target.closest('a');if(!f)return;e.stopPropagation();closeAll();
-    d.id==='dlCek'?dlCek(f.dataset.f):d.id==='dlS'?dlStock(f.dataset.f):d.id==='dlB'?dlBas(f.dataset.f):d.id==='dlR'?dlRank(f.dataset.f):SUB==='Budged'&&d.id==='dlM'?(window.BGV==='Toko'?dlBgt(f.dataset.f):dlBgd(f.dataset.f)):isT()?dlTgl(f.dataset.f):SUB==='Item'?dlMon(f.dataset.f):dlCtk(f.dataset.f)};
+    d.id==='dlCek'?dlCek(f.dataset.f):d.id==='dlS'?dlStock(f.dataset.f):d.id==='dlB'?dlBas(f.dataset.f):d.id==='dlR'?dlRank(f.dataset.f):SUB==='Budged'&&d.id==='dlM'?(window.BGV==='Toko'?dlBgt(f.dataset.f):dlBgd(f.dataset.f)):isT()?dlTgl(f.dataset.f):SUB==='Item'?dlMon(f.dataset.f):SUB==='Bake'?dlBake(f.dataset.f):dlCtk(f.dataset.f)};
 });
 
 function runDl(m,f){
