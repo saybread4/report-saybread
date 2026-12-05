@@ -9,9 +9,9 @@ const m = /\/\*BAKEPLAN-START\*\/([\s\S]*?)\/\*BAKEPLAN-END\*\//.exec(html);
 assert.ok(m, 'blok BAKEPLAN tidak ditemukan di index.html');
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(m[1] + '\nthis.api={BKDEF,bkCalc,bkSplit,bkTimes,bkClock,bkMin};', ctx);
+vm.runInContext(m[1] + '\nthis.api={BKDEF,bkCalc,bkSplit,bkSchedule,bkItemTimes,bkNoProof,bkState,bkSlots,bkClock,bkMin};', ctx);
 const plain = v => JSON.parse(JSON.stringify(v));   // objek dari vm punya prototipe berbeda; samakan dulu
-const { BKDEF, bkCalc, bkSplit, bkTimes, bkClock, bkMin } = ctx.api;
+const { BKDEF, bkCalc, bkSplit, bkSchedule, bkItemTimes, bkNoProof, bkState, bkSlots, bkClock, bkMin } = ctx.api;
 
 // 10 item, 30 hari: item i terjual (100 - 10*i) pcs; item ke-10 tidak laku
 const mk = n => Array.from({ length: n }, (_, i) => ({ name: 'ITEM ' + String(i + 1).padStart(2, '0'), q: Math.max(0, 300 - 30 * i), rp: 1000, barp: 50, st: 5 }));
@@ -31,7 +31,6 @@ test('pareto membulat ke 30% terdekat, minimal 1, dan item tanpa penjualan tidak
   assert.equal(bkCalc(mk(2), 30, opt()).nPar, 1);    // minimal 1
   const R = bkCalc([{ name: 'A', q: 0, rp: 0, barp: 0, st: 3 }, { name: 'B', q: 0, rp: 0, barp: 0, st: 0 }], 30, opt({ par: 100 }));
   assert.equal(R.list.filter(x => x.pareto).length, 0);
-  assert.equal(R.tot.tgt, 0);
 });
 
 test('parameter pareto bisa diubah', () => {
@@ -54,10 +53,26 @@ test('target QPD manual menggantikan QPD aktual', () => {
   assert.deepEqual(plain(R.list.map(x => x.tgt)), [20, 20]);
 });
 
-test('item laku selalu dapat minimal 1 pcs', () => {
+test('minimal produksi: Pareto 4 pcs, Non Pareto 2 pcs', () => {
   const items = [{ name: 'BESAR', q: 10000, rp: 0, barp: 0, st: 0 }, { name: 'KECIL', q: 1, rp: 0, barp: 0, st: 0 }];
+  const R = bkCalc(items, 30, opt({ buf: 0, tq: 5 }));   // target QPD sangat kecil, hanya minimal yang menahan
+  const by = Object.fromEntries(R.list.map(x => [x.name, x]));
+  assert.equal(by.BESAR.pareto, true);
+  assert.equal(by.BESAR.tgt, 5);                          // 5 > minimal 4
+  assert.equal(by.KECIL.tgt, 2);                          // Non Pareto: minimal 2
+  const R2 = bkCalc(items, 30, opt({ buf: 0, tq: 1 }));
+  assert.equal(R2.list.find(x => x.name === 'BESAR').tgt, 4);
+  assert.equal(bkCalc(items, 30, opt({ minP: 6, minN: 3, tq: 1 })).list.find(x => x.name === 'KECIL').tgt, 3);
+});
+
+test('item yang masih ada stock selalu punya target produksi, walau belum laku', () => {
+  const items = [{ name: 'LAKU', q: 300, rp: 0, barp: 0, st: 0 }, { name: 'STOCK SAJA', q: 0, rp: 0, barp: 0, st: 12 }, { name: 'KOSONG', q: 0, rp: 0, barp: 0, st: 0 }];
   const R = bkCalc(items, 30, opt());
-  assert.equal(R.list.find(x => x.name === 'KECIL').tgt, 1);
+  const by = Object.fromEntries(R.list.map(x => [x.name, x]));
+  assert.equal(by['STOCK SAJA'].tgt, 2);
+  assert.equal(by['STOCK SAJA'].pareto, false);
+  assert.deepEqual(plain(by['STOCK SAJA'].b), [2, 0]);   // Non Pareto cukup Batch 1
+  assert.equal(by.KOSONG.tgt, 0);                          // tidak laku dan tidak ada stock
 });
 
 test('Non Pareto hanya Batch 1; Pareto dibagi 60/40', () => {
@@ -82,15 +97,53 @@ test('satu batch: semua ke Batch 1', () => {
   R.list.forEach(x => { assert.equal(x.b.length, 1); assert.equal(x.b[0], x.tgt); });
 });
 
-test('jadwal batch: thaw, bake, ready dan penanda lewat 19.00', () => {
-  const T = bkTimes(opt({ nb: 3, t1: '07:30', gap: 4, prep: 120, bk: 15 }));
-  assert.deepEqual(plain(T.map(x => [x.thaw, x.bake, x.ready])), [['05:30', '07:30', '07:45'], ['09:30', '11:30', '11:45'], ['13:30', '15:30', '15:45']]);
-  assert.ok(T.every(x => !x.late));
-  const L = bkTimes(opt({ nb: 3, t1: '12:00', gap: 4 }));
-  assert.deepEqual(plain(L.map(x => x.late)), [false, false, true]);   // 20:00 > 19:00
+test('waktu item: thaw -> proof -> bake -> ready; PIE tanpa proof', () => {
+  const o = opt({ th: 60, pf: 60, bk: 15, nopf: 'PIE' });
+  assert.deepEqual(plain(bkItemTimes('POLO COKLAT', bkMin('06:30'), o)), { thaw: 390, proof: 450, bake: 510, ready: 525 });   // 6:30, 7:30, 8:30, 8:45
+  assert.deepEqual(plain(bkItemTimes('CHOCO TOPPING PIE', bkMin('06:30'), o)), { thaw: 390, proof: null, bake: 450, ready: 465 });   // 6:30, -, 7:30, 7:45
+  assert.equal(bkNoProof('Cream Cheese Topping Pie', o), true);
+  assert.equal(bkNoProof('POLO KEJU', o), false);
+  assert.equal(bkNoProof('POLO KEJU', opt({ pf: 0 })), true);
+  assert.equal(bkNoProof('DANISH X', opt({ nopf: 'pie, danish' })), true);
+  assert.equal(bkNoProof('DANISH X', opt({ nopf: '' })), false);
+});
+
+test('jadwal batch: hanya item ber-qty, mulai thaw tiap batch, penanda lewat 19.00', () => {
+  const items = [{ name: 'POLO COKLAT', q: 600, rp: 0, barp: 0, st: 0 }, { name: 'CHOCO PIE', q: 300, rp: 0, barp: 0, st: 0 }, { name: 'KECIL', q: 6, rp: 0, barp: 0, st: 0 }];
+  const o = opt({ nb: 2, t1: '06:30', gapm: 180 });
+  const R = bkCalc(items, 30, o), SC = bkSchedule(R.list, o);
+  assert.equal(SC.length, 2);
+  assert.deepEqual(plain(SC.map(x => x.start)), [390, 570]);   // 6:30 dan 9:30
+  assert.ok(SC[0].items.some(x => x.name === 'KECIL'));        // Non Pareto di Batch 1
+  assert.ok(!SC[1].items.some(x => x.name === 'KECIL'));       // dan tidak di Batch 2
+  assert.equal(SC[0].qty, R.tot.b[0]);
+  const pie = SC[0].items.find(x => x.name === 'CHOCO PIE'), polo = SC[0].items.find(x => x.name === 'POLO COKLAT');
+  assert.equal(pie.t.proof, null);
+  assert.ok(polo.t.ready > pie.t.ready);
+  assert.equal(SC[0].r1, pie.t.ready);
+  assert.equal(SC[0].r2, polo.t.ready);
+  assert.equal(SC[0].late, false);
+  const L = bkSchedule(bkCalc(items, 30, opt({ nb: 3, t1: '14:00', gapm: 180 })).list, opt({ nb: 3, t1: '14:00', gapm: 180 }));
+  assert.deepEqual(plain(L.map(x => x.late)), [false, false, true]);   // thaw 20:00 -> bake > 19:00
   assert.equal(bkClock(-30), '23:30');
   assert.equal(bkMin('7:05'), 425);
   assert.equal(bkMin('xx'), null);
+});
+
+test('kolom waktu 15 menit dan status titik seperti ALOKASI BAKE', () => {
+  const o = opt();
+  const x = { t: bkItemTimes('POLO COKLAT', 390, o) };                         // thaw 6:30, proof 7:30, bake 8:30, ready 8:45
+  const st = t => bkState(t, x);
+  assert.equal(st(375), '');                                                    // 6:15 belum mulai
+  assert.equal([st(390), st(435), st(450), st(495), st(510), st(525), st(540)].join(','), 't,t,p,p,b,r,r');
+  const pie = { t: bkItemTimes('PIE', 390, o) };                               // bake 7:30, ready 7:45
+  assert.equal([bkState(435, pie), bkState(450, pie), bkState(465, pie)].join(','), 't,b,r');   // tepat satu titik bake (15 menit)
+  const B = { start: 390, r2: 525, items: [x] };
+  const sl = bkSlots(B, 15);
+  assert.equal(sl[0], 390);
+  assert.equal(sl[1] - sl[0], 15);
+  assert.ok(sl[sl.length - 1] >= 525 + 15);                                    // ada kolom display setelah ready
+  assert.equal(bkSlots({ start: 0, r2: null, items: [] }, 15).length, 0);
 });
 
 test('DSI, BA% dan kontribusi pareto', () => {
@@ -107,8 +160,10 @@ test('data kosong / hari 0 tidak error', () => {
   const R = bkCalc([], 0, opt());
   assert.equal(R.N, 0);
   assert.equal(R.tot.tgt, 0);
-  const R2 = bkCalc(mk(3), 0, opt());
-  assert.equal(R2.tot.tgt, 0);
+  const R2 = bkCalc(mk(3), 0, opt());   // hari 0: QPD 0, item ber-stock tetap dapat minimal Non Pareto, tanpa NaN
+  assert.equal(R2.tot.qpd, 0);
+  assert.ok(R2.list.every(x => Number.isFinite(x.tgt) && x.b.every(Number.isFinite)));
+  assert.equal(R2.tot.tgt, 6);
 });
 
 test('baris TOTAL: DSI dan BA% keseluruhan', () => {

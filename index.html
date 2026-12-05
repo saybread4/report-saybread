@@ -194,22 +194,49 @@ td.qc{background:var(--hl)!important;font-weight:700;color:#5b3a00}
 .sel:focus{outline:0;border-color:var(--pr)}
 .seg.big button{font-size:11.5px;padding:5px 16px}
 /* Bake Plan (Perform Toko) */
-.bkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px 10px}
+.bkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px 8px}
 .bkg label{display:flex;flex-direction:column;gap:3px;font-size:10px;font-weight:600;color:var(--mu)}
 .bkg input,.bkg select{padding:5px 7px;border:1px solid var(--bd);border-radius:8px;font:inherit;font-size:12px;color:var(--deep);background:#fff;min-width:0;width:100%;box-sizing:border-box}
 .bkg label.chk{flex-direction:row;align-items:center;gap:6px;align-self:end;padding-bottom:6px;line-height:1.2}
 .bkg label.chk input{width:auto}
 .bkd>summary{cursor:pointer;font-weight:700;font-size:11px;color:var(--deep);margin-bottom:8px}.bkd:not([open])>summary{margin-bottom:0}
 .bkn{margin-top:7px;font-size:10px;color:var(--mu);line-height:1.45}
-.bks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.bks>div{flex:1 1 128px;background:#fff;border:1px solid var(--bd);border-radius:12px;padding:7px 10px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+.bks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.bks>div{flex:1 1 110px;background:#fff;border:1px solid var(--bd);border-radius:10px;padding:5px 9px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
 .bks small{display:block;font-size:9px;font-weight:700;color:var(--mu);letter-spacing:.04em}
-.bks b{font-size:15px;color:var(--deep)}
+.bks b{font-size:14px;color:var(--deep)}
 .bks i{display:block;font-style:normal;font-size:10px;color:var(--mu);margin-top:1px}
 .bks .late{border-color:#f59e0b;background:#fffbeb}
 .bkp{display:inline-block;padding:1px 7px;border-radius:99px;font-size:9px;font-weight:700;background:var(--soft);color:var(--pr)}
 .bkp.n{background:#f1f5f9;color:#64748b;font-weight:600}
 .mt td.bq{font-weight:700;color:var(--deep);background:#f0fdfa}
+.bkw{width:fit-content;max-width:100%}
+.mt.bkm{width:auto;font-size:10px}
+.bkm th{padding:2px 5px}.bkm td{padding:1px 5px}
+.bkm .sc2{width:auto;min-width:130px;max-width:200px}
+.bkm td.r,.bkm td.c{text-align:right}
+.bkb{margin-top:6px}.bkb .sec{margin:8px 0 0;font-size:12px}.bkb .sec small{font-size:10px;font-weight:600;color:var(--mu);text-transform:none;letter-spacing:0}
+.bksch{margin-top:4px}
+.bkl{display:flex;flex-wrap:wrap;gap:12px;margin:10px 2px 0;font-size:10px;color:var(--mu);font-weight:600}
+.bkl span{display:inline-flex;align-items:center;gap:4px}
+.bkt th.bs{font-size:7.5px;padding:2px 0;min-width:25px;width:25px;font-weight:600}
+.bkt td.bd{padding:1px 0;text-align:center;min-width:25px;width:25px;border-left:1px solid #f1f3f5}
+.bkt td.np{background:#1f2937!important}
+.d{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:middle;border:1px solid transparent}
+.d-t{background:#f0d9a8;border-color:#c9a45a}.d-p{background:#f6c3c3;border-color:#d98b8b}.d-b{background:#d9422f;border-color:#a82c1c}.d-r{background:#3f9d77;border-color:#2c7a5a}
+#bkPrint{display:none}
+@media print{
+  body.bkprint>*:not(#bkPrint){display:none!important}
+  body.bkprint #bkPrint{display:block!important;padding:0;color:#111}
+  body.bkprint,body.bkprint *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #bkPrint .bkph{font-size:15px;margin:0 0 4px}#bkPrint .bkph small{display:block;font-size:9px;color:#555;font-weight:400;margin-top:1px}
+  #bkPrint .tw{max-height:none!important;overflow:visible!important;box-shadow:none;border-radius:0;margin-top:5px}
+  #bkPrint .mt th,#bkPrint .mt tfoot td,#bkPrint .mt .sc1,#bkPrint .mt .sc2{position:static!important}
+  #bkPrint .mt{font-size:8.5px}#bkPrint .bkm .sc2{max-width:none;white-space:nowrap}
+  #bkPrint .bks>div{box-shadow:none;padding:4px 8px;flex-basis:110px}#bkPrint .bks b{font-size:12px}
+  #bkPrint .bkb{break-inside:avoid;page-break-inside:avoid}
+}
+
 .mt{font-size:10.5px;line-height:1.25}
 .mt th{padding:3px 4px;text-align:center;font-size:9.5px;white-space:normal;line-height:1.15;vertical-align:middle}
 .mt th small{font-weight:400;opacity:.85;font-size:9px}
@@ -779,7 +806,7 @@ td.qc{background:var(--hl)!important;font-weight:700;color:#5b3a00}
     </g>
     <path class="hrt" d="M72 88C60 79 60 70 66 70c3 0 5 2 6 4 1-2 3-4 6-4 6 0 6 9-6 18z" fill="#e53935"/>
   </symbol>
-  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"/></symbol><symbol id="i-sheet" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h7M11.5 11v8"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol><symbol id="i-building" viewBox="0 0 24 24"><path d="M4.5 21V6.5L12 3l7.5 3.5V21"/><path d="M9.5 21v-5h5v5M8.5 10h1M14.5 10h1M8.5 13h1M14.5 13h1"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3.5 3.5l17 17"/><path d="M10.2 5.7c.6-.1 1.2-.2 1.8-.2 6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-3.1 3.8M6.6 7.4A16 16 0 0 0 2.5 12S6 18.5 12 18.5c1.5 0 2.8-.3 4-.9"/><path d="M9.9 9.9a2.8 2.8 0 0 0 4.2 3.7"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 7.6-1.7"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-check-square" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.2l2.6 2.6 4.6-5"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5v4.2h4.2"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3.5H4.5V7M16 3.5h3.5V7M8 20.5H4.5V17M16 20.5h3.5V17"/></symbol><symbol id="i-collapse" viewBox="0 0 24 24"><path d="M4 8h4V4M20 8h-4V4M4 16h4v4M20 16h-4v4"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11A8 8 0 006 6.3L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M4 13a8 8 0 0014 4.7l2-2.2"/><path d="M20 20v-4.5h-4.5"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5"/><path d="M7.5 9L12 4.5 16.5 9"/><path d="M5 19.5h14"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 11l4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="M6.5 9.5l5.5 5.5 5.5-5.5"/></symbol><symbol id="i-compare" viewBox="0 0 24 24"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></symbol><symbol id="i-columns" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.2"/><path d="M9.2 4.5v15M14.8 4.5v15"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/></symbol><symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9.5l1.4-5h13.2l1.4 5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5.5 12.5V20h13v-7.5M10 20v-4.5h4V20"/></symbol><symbol id="i-rank" viewBox="0 0 24 24"><path d="M5 20V12M12 20V5M19 20v-9"/><path d="M3.5 20.5h17"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6.2 7.6V19l-3.6-1.8v-4.6z"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="17" height="13" rx="2.5"/><path d="M3.5 10.5h17M16 15h1.5"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="M3.5 17l5.5-6 4 4 7-8"/><path d="M15.5 7h5v5"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 15.5H3z"/><path d="M12 10v4.2M12 17.2h.01"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4.5 19.5l.8-4L16 4.8a2 2 0 0 1 2.9 0l.3.3a2 2 0 0 1 0 2.9L8.5 18.7z"/><path d="M13.5 7.5l3 3"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"/></symbol><symbol id="i-sheet" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h7M11.5 11v8"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol><symbol id="i-building" viewBox="0 0 24 24"><path d="M4.5 21V6.5L12 3l7.5 3.5V21"/><path d="M9.5 21v-5h5v5M8.5 10h1M14.5 10h1M8.5 13h1M14.5 13h1"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3.5 3.5l17 17"/><path d="M10.2 5.7c.6-.1 1.2-.2 1.8-.2 6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-3.1 3.8M6.6 7.4A16 16 0 0 0 2.5 12S6 18.5 12 18.5c1.5 0 2.8-.3 4-.9"/><path d="M9.9 9.9a2.8 2.8 0 0 0 4.2 3.7"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 7.6-1.7"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-check-square" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.2l2.6 2.6 4.6-5"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5v4.2h4.2"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3.5H4.5V7M16 3.5h3.5V7M8 20.5H4.5V17M16 20.5h3.5V17"/></symbol><symbol id="i-collapse" viewBox="0 0 24 24"><path d="M4 8h4V4M20 8h-4V4M4 16h4v4M20 16h-4v4"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11A8 8 0 006 6.3L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M4 13a8 8 0 0014 4.7l2-2.2"/><path d="M20 20v-4.5h-4.5"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5"/><path d="M7.5 9L12 4.5 16.5 9"/><path d="M5 19.5h14"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 11l4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="M6.5 9.5l5.5 5.5 5.5-5.5"/></symbol><symbol id="i-compare" viewBox="0 0 24 24"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></symbol><symbol id="i-columns" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.2"/><path d="M9.2 4.5v15M14.8 4.5v15"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/></symbol><symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9.5l1.4-5h13.2l1.4 5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5.5 12.5V20h13v-7.5M10 20v-4.5h4V20"/></symbol><symbol id="i-rank" viewBox="0 0 24 24"><path d="M5 20V12M12 20V5M19 20v-9"/><path d="M3.5 20.5h17"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6.2 7.6V19l-3.6-1.8v-4.6z"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="17" height="13" rx="2.5"/><path d="M3.5 10.5h17M16 15h1.5"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="M3.5 17l5.5-6 4 4 7-8"/><path d="M15.5 7h5v5"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 15.5H3z"/><path d="M12 10v4.2M12 17.2h.01"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4.5 19.5l.8-4L16 4.8a2 2 0 0 1 2.9 0l.3.3a2 2 0 0 1 0 2.9L8.5 18.7z"/><path d="M13.5 7.5l3 3"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5"/></symbol>
 </svg>
 <header>
   <svg class="hbg" aria-hidden="true"><rect width="100%" height="100%" fill="url(#batikH)"/></svg>
@@ -874,6 +901,7 @@ td.qc{background:var(--hl)!important;font-weight:700;color:#5b3a00}
             <div style="display:flex;gap:6px;margin-top:6px"><button class="b s" id="dsClr" type="button">Kosongkan</button><button class="b p" id="dsOk" type="button">Terapkan</button></div></div></div>
         <select id="selKrit" class="sel" style="display:none" title="Filter KRITERIA toko (sheet TOKO), mis. FRESH"></select>
         <button class="b s" id="bOg" style="display:none" title="Tampilkan / sembunyikan kolom BAS & BASTR"><svg class="ic" aria-hidden="true"><use href="#i-columns"/></svg>Tampilkan BAS</button>
+        <button class="b s" id="bPrint" type="button" style="display:none" title="Cetak Bake Plan (kertas A4 mendatar)"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>Cetak</button>
         <div class="dl" id="dlM"><button class="b g" disabled><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Download<svg class="ic ch" aria-hidden="true"><use href="#i-chev"/></svg></button>
           <div class="dl-menu"><a data-f="csv">CSV</a><a data-f="xls">Excel</a><a data-f="jpg">JPG</a></div></div>
       </div>
@@ -2201,6 +2229,7 @@ function setDl(){
   {const j=$('#dlJfa');if(j)j.style.display=isJfa()?'':'none'}
   const bgp=SUB==='Budged'&&isCab(),bgv=bgp&&window.BGV==='Toko',mn=$('#dlM .dl-menu');
   $('#dlM button').disabled=bgv?!window.BGT:bgp?!BGM:!(isT()?TCUR:SUB==='Item'?MCUR:SUB==='Bake'?BKCUR:CCUR);
+  $('#bPrint').disabled=!BKCUR;
   const k=bgv?'d':bgp?'b'+(BGM&&BGM.cabs.length>1?2:1):'d';
   if(mn.dataset.k!==k){mn.innerHTML=bgp&&!bgv&&typeof bgMenu==='function'?bgMenu():DLDEF;mn.dataset.k=k}
 }
@@ -2290,7 +2319,7 @@ function monSelect(){
 function syncSubUI(){
   document.querySelectorAll('#subTab button').forEach(b=>b.classList.toggle('on',b.dataset.s===SUB));
   const st=['Toko','Wilayah','Domain'].includes(SUB);   // halaman daftar toko (hanya Perform Cabang)
-  $('#tOut').style.display=isT()?'':'none';$('#mOut').style.display=SUB==='Item'?'':'none';$('#bkOut').style.display=SUB==='Bake'?'':'none';$('#cOut').style.display=st?'':'none';
+  $('#tOut').style.display=isT()?'':'none';$('#mOut').style.display=SUB==='Item'?'':'none';$('#bkOut').style.display=SUB==='Bake'?'':'none';$('#bPrint').style.display=SUB==='Bake'?'':'none';$('#cOut').style.display=st?'':'none';
   const bg=SUB==='Budged'&&isCab(),bt=bg&&window.BGV==='Toko';$('#bgOut').style.display=bg&&!bt?'':'none';$('#bgtOut').style.display=bt?'':'none';$('#bgSw').style.display=bg?'':'none';document.querySelectorAll('#bgSw button').forEach(b=>b.classList.toggle('on',b.dataset.v===(window.BGV||'Cabang')));
   $('#bCmp').style.display=st||bg||SUB==='Bake'?'none':'';$('#bRp').style.display=st||bg||SUB==='Rekap'||SUB==='Bake'?'none':'';   // halaman Rekap tidak punya kolom tambahan
   $('#ctSort').style.display=st&&isCab()?'':'none';$('#ctCmp').style.display=(st&&isCab())||SUB==='Item'?'':'none';
@@ -2490,11 +2519,13 @@ function dlMon(f){ if(MCUR)runDl(monitorModel(),f) }
 /* ================= BAKE PLAN (sub halaman Perform Toko) =================
    Rencana produksi harian satu toko, dari penjualan bulan terpilih (data yang sama dengan Per Item).
    - Item PARETO = 30% (bisa diubah) dari jumlah item yang QPD-nya tertinggi.
-   - Target produksi item = % kontribusi item x Target QPD toko x (1 + buffer). Minimal 1 pcs bila item laku.
+   - Target produksi item = % kontribusi item x Target QPD toko x (1 + buffer), lalu minimal 4 pcs (Pareto) / 2 pcs (Non Pareto).
+     Item yang masih punya stock tetap dapat target (minimal Non Pareto) walau belum ada penjualan.
    - Item Pareto dibagi ke beberapa batch (Batch 1 sekian %, sisanya rata); Non Pareto cukup Batch 1.
+   - Jadwal tiap batch (seperti ALOKASI BAKE di Excel): mulai THAW -> PROOF -> BAKE -> READY. Item tanpa proof (mis. PIE) langsung bake.
    Bagian hitungan (BAKEPLAN-START .. END) murni angka tanpa DOM, dites di test/bakeplan.test.mjs. */
 /*BAKEPLAN-START*/
-const BKDEF={tq:'',buf:10,par:30,nb:2,p1:60,t1:'07:30',gap:4,prep:120,bk:15,one:true};
+const BKDEF={tq:'',buf:10,par:30,minP:4,minN:2,nb:2,p1:60,t1:'06:30',gapm:180,th:60,pf:60,nopf:'PIE',bk:15,one:true};
 const bkP2=n=>('0'+n).slice(-2);
 function bkClock(m){m=((Math.round(m)%1440)+1440)%1440;return bkP2(Math.floor(m/60))+':'+bkP2(m%60)}
 function bkMin(t){const x=/^(\d{1,2}):(\d{2})$/.exec(String(t||''));return x?+x[1]*60+ +x[2]:null}
@@ -2505,11 +2536,16 @@ function bkSplit(total,w){
   for(let k=0;k<rem&&k<ord.length;k++)fl[ord[k][1]]++;
   return fl;
 }
-/* jadwal tiap batch: thaw = bake - (thaw+proof), ready = bake + lama bake; late = mulai bake setelah 19.00 */
-function bkTimes(o){
-  const b0=bkMin(o.t1),base=b0===null?450:b0,out=[];
-  for(let i=0;i<o.nb;i++){const bake=base+Math.round(o.gap*60)*i;out.push({thaw:bkClock(bake-o.prep),bake:bkClock(bake),ready:bkClock(bake+o.bk),late:bake>19*60})}
-  return out;
+/* item tanpa proof: nama memuat salah satu kata kunci (pisah koma), atau lama proof = 0 */
+function bkNoProof(name,o){
+  if(!(o.pf>0))return true;
+  const n=String(name).toUpperCase();
+  return String(o.nopf||'').split(',').map(s=>s.trim().toUpperCase()).filter(Boolean).some(k=>n.includes(k));
+}
+/* waktu (menit sejak 00:00) satu item pada batch yang mulai thaw di menit "start" */
+function bkItemTimes(name,start,o){
+  const np=bkNoProof(name,o),bake=start+o.th+(np?0:o.pf);
+  return{thaw:start,proof:np?null:start+o.th,bake,ready:bake+o.bk};
 }
 /* items: [{name,q,rp,barp,st}] (q = SALES_QTY bulan itu); hari = jumlah hari aktif; o = pengaturan */
 function bkCalc(items,hari,o){
@@ -2523,8 +2559,11 @@ function bkCalc(items,hari,o){
   const wN=o.one?[1].concat(Array(nb-1).fill(0)):wP;
   list.forEach((x,i)=>{
     x.rank=i+1;x.pareto=x.qpd>0&&i<nPar;x.kt=totQ>0?x.q/totQ:0;x.dsi=x.qpd>0?x.st/x.qpd:null;
-    const need=x.kt*tgt*mul;
-    x.tgt=need>0?Math.max(1,Math.round(need)):0;
+    let t=Math.round(x.kt*tgt*mul);
+    if(x.pareto)t=Math.max(t,o.minP);                                  // Pareto minimal 4 pcs
+    else if(x.qpd>0||x.st>0)t=Math.max(t,o.minN);                      // laku atau masih ada stock: minimal 2 pcs
+    else t=0;                                                          // tidak laku dan tidak ada stock
+    x.tgt=t;
     x.b=bkSplit(x.tgt,x.pareto?wP:wN);
   });
   const rp=items.reduce((s,x)=>s+x.rp,0),barp=items.reduce((s,x)=>s+x.barp,0),stT=list.reduce((s,x)=>s+x.st,0);
@@ -2533,15 +2572,44 @@ function bkCalc(items,hari,o){
   const parKt=list.reduce((s,x)=>s+(x.pareto?x.kt:0),0);
   return{list,N,nPar,nAktif:list.filter(x=>x.qpd>0).length,tgt,totQpd,totQ,tot,parKt};
 }
+/* jadwal tiap batch: item yang qty-nya > 0 pada batch itu, lengkap dengan waktu thaw/proof/bake/ready.
+   late = ada item yang mulai bake setelah 19.00 (batas produksi di SOP) */
+function bkSchedule(list,o){
+  const b0=bkMin(o.t1),base=b0===null?390:b0,out=[];
+  for(let i=0;i<o.nb;i++){
+    const start=base+Math.round(o.gapm)*i,items=[];
+    list.forEach(x=>{if(x.b[i]>0)items.push({name:x.name,qty:x.b[i],pareto:x.pareto,t:bkItemTimes(x.name,start,o)})});
+    const rd=items.map(x=>x.t.ready),bk=items.map(x=>x.t.bake);
+    out.push({i,start,items,qty:items.reduce((s,x)=>s+x.qty,0),r1:rd.length?Math.min.apply(null,rd):null,r2:rd.length?Math.max.apply(null,rd):null,late:bk.length>0&&Math.max.apply(null,bk)>19*60});
+  }
+  return out;
+}
+/* status satu item pada kolom waktu yang mulai di menit t: t=thaw, p=proof, b=bake, r=ready/display, ''=belum mulai */
+function bkState(t,x){
+  const q=x.t;
+  if(t<q.thaw)return'';
+  if(t>=q.ready)return'r';
+  if(t>=q.bake)return'b';
+  if(q.proof!==null&&t>=q.proof)return'p';
+  return't';
+}
+/* kolom waktu per 15 menit: dari mulai thaw sampai ready terakhir + 2 kolom display */
+function bkSlots(B,step){
+  if(!B.items.length)return[];
+  const a=Math.floor(B.start/step)*step,z=Math.ceil(B.r2/step)*step+2*step,out=[];
+  for(let t=a;t<z;t+=step)out.push(t);
+  return out;
+}
 /*BAKEPLAN-END*/
 
-let BK=Object.assign({},BKDEF),BKS=null,BKKEY='';
-try{const sv=JSON.parse(localStorage.getItem('sbBake')||'null');if(sv)Object.keys(BKDEF).forEach(k=>{if(k!=='tq'&&sv[k]!==undefined)BK[k]=sv[k]})}catch(e){}
-const bkSave=()=>{try{const c=Object.assign({},BK);delete c.tq;localStorage.setItem('sbBake',JSON.stringify(c))}catch(e){}};
+let BK=Object.assign({},BKDEF),BKS=null,BKKEY='',BKH=null;
+try{const sv=JSON.parse(localStorage.getItem('sbBake2')||'null');if(sv)Object.keys(BKDEF).forEach(k=>{if(k!=='tq'&&sv[k]!==undefined)BK[k]=sv[k]})}catch(e){}
+const bkSave=()=>{try{const c=Object.assign({},BK);delete c.tq;localStorage.setItem('sbBake2',JSON.stringify(c))}catch(e){}};
 const bkOpt=()=>{const o=Object.assign({},BK);o.tq=parseFloat(BK.tq)||0;return o};
+const bkHM=m=>bkClock(m).replace(/^0/,'');
 
 function buildB(tg){
-  BKCUR=null;setDl();
+  BKCUR=null;BKH=null;setDl();
   if(!M.months.length){subPrompt(esc(M.warn||'Data penjualan tidak tersedia.'),'<svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>');return}
   fillBln(M.keys);
   const ci=M.keys.indexOf(TSEL),mc=M.months[ci];
@@ -2554,56 +2622,76 @@ function buildB(tg){
   M.rows.forEach(r=>{if(r[2]!==ci)return;const it=mk(M.dn[r[1]],M.ds[r[1]]);it.q+=r[4];it.rp+=r[5];it.barp+=r[7]});
   if(BKKEY!==tg.key){BKKEY=tg.key;BK.tq=''}   // target QPD diisi manual hanya berlaku untuk toko yang sedang dipilih
   BKS={tg,items:[...items.values()],hari:mc.hari,label:MONF[mc.b]+' '+mc.y};
-  const L=(k,t,inp)=>`<label>${t}${inp}</label>`,num=(k,mn,mx,st)=>`<input data-k="${k}" type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${st}" value="${esc(BK[k])}">`;
+  const L=(t,inp)=>`<label>${t}${inp}</label>`,num=(k,mn,mx,st)=>`<input data-k="${k}" type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${st}" value="${esc(BK[k])}">`;
   $('#bkOut').innerHTML=
-    `<div class="card" style="margin-top:8px"><details class="bkd"${innerWidth>700?' open':''}><summary>Pengaturan Bake Plan</summary><div class="bkg">`
-    +L('tq','Target QPD toko (pcs/hari)',`<input data-k="tq" type="number" inputmode="decimal" min="0" step="1" value="${esc(BK.tq)}" placeholder="Aktual" id="bkTq">`)
-    +L('buf','Buffer produksi (%)',num('buf',0,100,1))
-    +L('par','Item Pareto (% dari jumlah item)',num('par',1,100,1))
-    +L('nb','Jumlah batch',`<select data-k="nb">${[1,2,3].map(n=>`<option value="${n}"${+BK.nb===n?' selected':''}>${n} batch</option>`).join('')}</select>`)
-    +L('p1','Porsi Batch 1 (% item Pareto)',num('p1',10,100,5))
-    +L('t1','Mulai bake Batch 1',`<input data-k="t1" type="time" value="${esc(BK.t1)}">`)
-    +L('gap','Jarak antar batch (jam)',num('gap',1,12,0.5))
-    +L('prep','Thaw + proof (menit)',num('prep',0,600,15))
-    +L('bk','Lama bake (menit)',num('bk',5,120,5))
+    `<div class="card bknp" style="margin-top:8px"><details class="bkd"${innerWidth>700?' open':''}><summary>Pengaturan Bake Plan <small style="font-weight:500;color:var(--mu)">· versi 2 (jadwal batch + cetak)</small></summary><div class="bkg">`
+    +L('Target QPD toko (pcs/hari)',`<input data-k="tq" type="number" inputmode="decimal" min="0" step="1" value="${esc(BK.tq)}" placeholder="Aktual" id="bkTq">`)
+    +L('Buffer produksi (%)',num('buf',0,100,1))
+    +L('Item Pareto (% dari jumlah item)',num('par',1,100,1))
+    +L('Minimal produksi Pareto (pcs)',num('minP',0,99,1))
+    +L('Minimal produksi Non Pareto (pcs)',num('minN',0,99,1))
+    +L('Jumlah batch',`<select data-k="nb">${[1,2,3,4].map(n=>`<option value="${n}"${+BK.nb===n?' selected':''}>${n} batch</option>`).join('')}</select>`)
+    +L('Porsi Batch 1 (% item Pareto)',num('p1',10,100,5))
+    +L('Mulai thaw Batch 1',`<input data-k="t1" type="time" value="${esc(BK.t1)}">`)
+    +L('Jarak antar batch (menit)',num('gapm',30,720,15))
+    +L('Lama thaw (menit)',num('th',0,300,15))
+    +L('Lama proof (menit)',num('pf',0,300,15))
+    +L('Lama bake (menit)',num('bk',5,120,5))
+    +L('Tanpa proof bila nama memuat',`<input data-k="nopf" type="text" value="${esc(BK.nopf)}" placeholder="mis. PIE, DANISH">`)
     +`<label class="chk"><input data-k="one" type="checkbox"${BK.one?' checked':''}>Non Pareto cukup Batch 1</label>`
     +`<button class="b s" id="bkReset" type="button" style="align-self:end">Atur ulang</button>`
     +`</div><div class="bkn" id="bkHelp"></div></details></div><div id="bkRes"></div>`;
   bkRes();
 }
+function bkSchedHtml(SC){
+  const leg='<div class="bkl"><span><i class="d d-t"></i>Thaw</span><span><i class="d d-p"></i>Proof</span><span><i class="d d-b"></i>Bake</span><span><i class="d d-r"></i>Ready / display</span></div>';
+  const blocks=SC.map(B=>{
+    const head=`<div class="sec">Alokasi Bake ${B.i+1} <small>· ${B.items.length?nf(B.qty)+' pcs · thaw '+bkClock(B.start)+' · ready '+(B.r1===B.r2?bkClock(B.r1):bkClock(B.r1)+'–'+bkClock(B.r2)):'tidak ada item'}${B.late?' · ⚠ bake lewat 19.00':''}</small></div>`;
+    if(!B.items.length)return`<div class="bkb">${head}</div>`;
+    const sl=bkSlots(B,15);
+    const th=sl.map(t=>`<th class="bs">${bkHM(t)}</th>`).join('');
+    const rows=B.items.map((x,i)=>{
+      const q=x.t,dots=sl.map(t=>{const s=bkState(t,x);return`<td class="bd">${s?`<i class="d d-${s}"></i>`:''}</td>`}).join('');
+      return`<tr><td class="sc1">${i+1}</td><td class="sc2" title="${esc(x.name)}">${esc(x.name)}</td><td class="r bq">${x.qty}</td><td class="r">${bkClock(q.thaw)}</td>${q.proof===null?'<td class="np"></td>':`<td class="r">${bkClock(q.proof)}</td>`}<td class="r">${bkClock(q.bake)}</td><td class="r">${bkClock(q.ready)}</td>${dots}</tr>`;
+    }).join('');
+    return`<div class="bkb">${head}<div class="tw bkw"><table class="mt bkm bkt"><thead><tr class="g1"><th rowspan="2" class="sc1">NO</th><th rowspan="2" class="sc2 l">NAMA PRODUK</th><th rowspan="2" class="ga">QTY</th><th rowspan="2" class="gc">THAW</th><th rowspan="2" class="gc">PROOF</th><th rowspan="2" class="gc">BAKE</th><th rowspan="2" class="gc">READY</th><th colspan="${sl.length}" class="ga">JADWAL PRODUKSI BATCH ${B.i+1}</th></tr><tr class="g2">${th}</tr></thead><tbody>${rows}</tbody><tfoot><tr><td class="sc1"></td><td class="sc2">TOTAL</td><td class="r">${B.qty}</td><td colspan="${4+sl.length}"></td></tr></tfoot></table></div></div>`;
+  }).join('');
+  return`<div class="bksch">${leg}${blocks}</div>`;
+}
 function bkRes(){
   if(!BKS)return;
-  const o=bkOpt(),R=bkCalc(BKS.items,BKS.hari,o),T=bkTimes(o),S=BKS;
-  BKCUR={R,o,T,S};
+  const o=bkOpt(),R=bkCalc(BKS.items,BKS.hari,o),SC=bkSchedule(R.list,o),S=BKS;
+  BKCUR={R,o,SC,S};
   const tq=$('#bkTq');if(tq)tq.placeholder='Aktual '+nf(R.totQpd,1);
-  $('#bkHelp').innerHTML=`Pareto = <b>${R.nPar}</b> item QPD tertinggi (${nf(o.par)}% dari ${nf(R.N)} item). Target produksi item = % kontribusi × target QPD × (1 + buffer), minimal 1 pcs bila item laku. Item Pareto dibagi ke batch (Batch 1 = ${nf(o.p1)}%, sisanya rata)${o.one?'; item Non Pareto cukup Batch 1':''}. Stock = stock dough toko.`;
-  const nb=o.nb,late=T.some(x=>x.late);
+  $('#bkHelp').innerHTML=`Pareto = <b>${R.nPar}</b> item QPD tertinggi (${nf(o.par)}% dari ${nf(R.N)} item). Target produksi item = % kontribusi × target QPD × (1 + buffer), minimal ${nf(o.minP)} pcs untuk Pareto dan ${nf(o.minN)} pcs untuk Non Pareto (termasuk item yang masih ada stock walau belum laku). Item Pareto dibagi ke batch (Batch 1 = ${nf(o.p1)}%, sisanya rata)${o.one?'; Non Pareto cukup Batch 1':''}. Batch mulai dari thaw; item yang namanya memuat "${esc(o.nopf)}" tanpa proof. Stock = stock dough toko.`;
+  const nb=o.nb;
   const card=(t,b,i,cls)=>`<div${cls?` class="${cls}"`:''}><small>${t}</small><b>${b}</b><i>${i}</i></div>`;
-  const cards=card('QPD TOKO',nf(R.totQpd,1),`${esc(S.label)} · ${S.hari} hari`+(o.tq>0?` · target ${nf(o.tq,1)}`:''))
+  const cards='<div class="bks">'+card('QPD TOKO',nf(R.totQpd,1),`${esc(S.label)} · ${S.hari} hari`+(o.tq>0?` · target ${nf(o.tq,1)}`:''))
     +card('ITEM',nf(R.N),`${nf(R.nAktif)} laku · ${nf(R.nPar)} Pareto`)
     +card('KONTRIBUSI PARETO',pz(R.parKt),'dari SALES_QTY')
     +card('PRODUKSI / HARI',nf(R.tot.tgt)+' pcs','target + buffer '+nf(o.buf)+'%')
-    +T.map((x,i)=>card('BATCH '+(i+1),nf(R.tot.b[i])+' pcs',`Thaw ${x.thaw} · Bake ${x.bake} · Ready ${x.ready}`+(x.late?'<br>⚠ bake lewat 19.00':''),x.late?'late':'')).join('');
-  const bc=T.map((x,i)=>`<th class="ga2">BATCH ${i+1}<br><small>bake ${x.bake}</small></th>`).join('');
-  const cell=x=>`<td class="r">${z(x.qpd,v=>nf(v,1))}</td><td class="r">${pz(x.kt)}</td><td class="r">${pz(x.ba)}</td><td class="r qc">${nf(x.st)}</td><td class="r dsc">${fd(x.dsi)}</td><td class="r bq">${x.tgt||'-'}</td>`+x.b.map(v=>`<td class="r bq">${v||'-'}</td>`).join('');
+    +SC.map(B=>card('BATCH '+(B.i+1),nf(B.qty)+' pcs',B.items.length?`Thaw ${bkClock(B.start)} · Ready ${B.r1===B.r2?bkClock(B.r1):bkClock(B.r1)+'–'+bkClock(B.r2)}`+(B.late?'<br>⚠ bake lewat 19.00':''):'Tidak ada item',B.late?'late':'')).join('')+'</div>';
+  const bc=SC.map(B=>`<th class="ga2">BATCH ${B.i+1}<br><small>thaw ${bkClock(B.start)}</small></th>`).join('');
+  const cell=x=>`<td class="r">${z(x.qpd,v=>nf(v,1))}</td><td class="r">${pz(x.kt)}</td><td class="r">${pz(x.ba)}</td><td class="r qc">${nf(x.st)}</td><td class="r bq">${x.tgt||'-'}</td>`+x.b.map(v=>`<td class="r bq">${v||'-'}</td>`).join('');
   const body=R.list.map(x=>`<tr><td class="sc1">${x.rank}</td><td class="sc2" title="${esc(x.name)}">${esc(x.name)}</td><td style="text-align:center"><span class="bkp${x.pareto?'':' n'}">${x.pareto?'PARETO':'NON PARETO'}</span></td>${cell(x)}</tr>`).join('');
   const foot=`<tr><td class="sc1"></td><td class="sc2">TOTAL</td><td></td>${cell(R.tot)}</tr>`;
-  $('#bkRes').innerHTML=`<div class="bks">${cards}</div>`
-    +`<div class="tw"><table class="mt"><thead>`
+  const table=`<div class="tw bkw"><table class="mt bkm"><thead>`
     +`<tr class="g1"><th rowspan="2" class="sc1">NO</th><th rowspan="2" class="sc2 l">DESKRIPSI</th><th rowspan="2" class="ga">STATUS</th>`
-    +`<th colspan="3" class="gc">PENJUALAN <small>· ${esc(S.label)} · ${S.hari} hari</small></th><th colspan="2" class="gs">STOCK</th><th colspan="${1+nb}" class="ga">RENCANA PRODUKSI / HARI (pcs)</th></tr>`
-    +`<tr class="g2"><th class="gc">QPD</th><th class="gc">% KONT</th><th class="gc">BA %</th><th class="gs">STOCK</th><th class="gs">DSI</th><th class="ga2">TARGET</th>${bc}</tr></thead>`
+    +`<th colspan="3" class="gc">PENJUALAN</th><th rowspan="2" class="gs">STOCK</th><th colspan="${1+nb}" class="ga">RENCANA PRODUKSI / HARI (pcs)</th></tr>`
+    +`<tr class="g2"><th class="gc">QPD</th><th class="gc">% KONT</th><th class="gc">BA %</th><th class="ga2">TARGET</th>${bc}</tr></thead>`
     +`<tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`;
+  BKH={cards,table,sched:bkSchedHtml(SC)};
+  $('#bkRes').innerHTML=cards+table+BKH.sched;
   setDl();
 }
 $('#bkOut').addEventListener('input',e=>{
   const el=e.target,k=el.dataset&&el.dataset.k;if(!k||!BKS)return;
   if(el.type==='checkbox')BK[k]=el.checked;
   else if(k==='t1'){if(bkMin(el.value)!==null)BK.t1=el.value}
-  else if(k==='tq'){BK.tq=el.value}
+  else if(k==='tq'||k==='nopf'){BK[k]=el.value}
   else{
     const v=parseFloat(el.value);if(!isFinite(v))return;
-    const lim={buf:[0,100],par:[1,100],nb:[1,3],p1:[10,100],gap:[1,12],prep:[0,600],bk:[5,120]}[k]||[0,1e9];
+    const lim={buf:[0,100],par:[1,100],minP:[0,99],minN:[0,99],nb:[1,4],p1:[10,100],gapm:[30,720],th:[0,300],pf:[0,300],bk:[5,120]}[k]||[0,1e9];
     BK[k]=Math.min(lim[1],Math.max(lim[0],v));
   }
   bkSave();bkRes();
@@ -2613,29 +2701,44 @@ $('#bkOut').addEventListener('click',e=>{
   BK=Object.assign({},BKDEF);bkSave();const tg=target();if(tg&&M)buildB(tg);
 });
 
+/* cetak langsung dari web: isi Bake Plan disalin ke #bkPrint (satu-satunya yang tampil saat cetak), kertas A4 mendatar */
+function bkPrint(){
+  if(!BKCUR||!BKH)return;
+  const{o,S}=BKCUR,d=new Date(),p=n=>('0'+n).slice(-2);
+  let h=$('#bkPrint');if(!h){h=document.createElement('div');h.id='bkPrint';document.body.appendChild(h)}
+  h.innerHTML=`<div class="bkph"><b>BAKE PLAN</b> · ${esc(S.tg.name)}<small>${esc(S.label)} · ${S.hari} hari · target QPD ${nf(BKCUR.R.tgt,1)} + buffer ${nf(o.buf)}% · minimal Pareto ${nf(o.minP)} / Non Pareto ${nf(o.minN)} pcs · dicetak ${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}</small></div>`+BKH.cards+BKH.table+BKH.sched;
+  const old=$('#bkPage');if(old)old.remove();
+  const st=document.createElement('style');st.id='bkPage';st.textContent='@page{size:A4 landscape;margin:8mm}';document.head.appendChild(st);
+  document.body.classList.add('bkprint');
+  const done=()=>{document.body.classList.remove('bkprint');h.innerHTML='';st.remove();window.removeEventListener('afterprint',done)};
+  window.addEventListener('afterprint',done);
+  setTimeout(()=>window.print(),60);
+}
+$('#bPrint').onclick=bkPrint;
+
 function bakeModel(){
-  const{R,o,T,S}=BKCUR,nb=o.nb,tg=S.tg,PCT='0.0%;-0.0%;\\-',TEAL='#0f766e',AMB='#a16207',SL='#475569';
+  const{R,o,SC,S}=BKCUR,nb=o.nb,tg=S.tg,PCT='0.0%;-0.0%;\\-',TEAL='#0f766e',AMB='#a16207',SL='#475569';
   const head=[{t:'NO',al:'c'},{t:'DESKRIPSI',al:'l'},{t:'STATUS',al:'c',bg:TEAL},{t:'QPD',al:'r',bg:SL},{t:'% KONT',al:'r',bg:SL},{t:'BA %',al:'r',bg:SL},
-    {t:'STOCK',al:'r',bg:AMB,fg:'#fff'},{t:'DSI',al:'r',bg:AMB,fg:'#fff'},{t:'TARGET',al:'r',bg:TEAL}].concat(T.map((x,i)=>({t:'BATCH '+(i+1)+' (bake '+x.bake+')',al:'r',bg:TEAL})));
+    {t:'STOCK',al:'r',bg:AMB,fg:'#fff'},{t:'TARGET',al:'r',bg:TEAL}].concat(SC.map(B=>({t:'BATCH '+(B.i+1)+' (thaw '+bkClock(B.start)+')',al:'r',bg:TEAL})));
   const mk=(x,tot)=>{
     const c=[tot?'':String(x.rank),tot?'TOTAL':x.name,tot?'':x.pareto?'PARETO':'NON PARETO',
       x.qpd?{t:nf(x.qpd,1),n:x.qpd}:'-',x.kt?{t:pz(x.kt),n:x.kt,nf:PCT}:'-',x.ba?{t:pz(x.ba),n:x.ba,nf:PCT}:'-',
-      {t:nf(x.st),n:x.st,bg:tot?'#f8e3a6':'#fdf3d7',b:1,fg:'#5b3a00'},x.dsi===null||x.dsi===undefined?'-':{t:fd(x.dsi),n:x.dsi,fg:TEAL,b:1},
+      {t:nf(x.st),n:x.st,bg:tot?'#f8e3a6':'#fdf3d7',b:1,fg:'#5b3a00'},
       x.tgt?{t:String(x.tgt),n:x.tgt,b:1}:'-'].concat(x.b.map(v=>v?{t:String(v),n:v,b:1}:'-'));
     return{b:tot?1:0,bg:tot?'#f1f5f4':null,c};
   };
   const rows=R.list.map(x=>mk(x,0));rows.push(mk(R.tot,1));
-  const g=[['',3,'#1f2937'],['PENJUALAN '+S.label+' ('+S.hari+' hari)',3,'#334155'],['STOCK',2,AMB,'#fff'],['RENCANA PRODUKSI / HARI',1+nb,TEAL]];
+  const g=[['',3,'#1f2937'],['PENJUALAN',3,'#334155'],['',1,AMB,'#fff'],['RENCANA PRODUKSI / HARI',1+nb,TEAL]];
   const lead=['KODE','TOKO','NO','DESKRIPSI','STATUS'],t0=D.d.tk[tg.tk];
-  const csv=[lead.concat(['QPD','% KONTRIBUSI','BA %','STOCK','DSI','TARGET PRODUKSI/HARI'],T.map((x,i)=>'BATCH '+(i+1)+' (bake '+x.bake+')'))];
+  const csv=[lead.concat(['QPD','% KONTRIBUSI','BA %','STOCK','TARGET PRODUKSI/HARI'],SC.map(B=>'BATCH '+(B.i+1)+' (thaw '+bkClock(B.start)+')'))];
   const one=(x,tot)=>[t0[0],t0[1],tot?'':x.rank,tot?'TOTAL':x.name,tot?'':x.pareto?'PARETO':'NON PARETO',
-    x.qpd?dc(Math.round(x.qpd*10)/10):'0',pz(x.kt),pz(x.ba),Math.round(x.st),x.dsi===null||x.dsi===undefined?'':Math.round(x.dsi),x.tgt].concat(x.b);
+    x.qpd?dc(Math.round(x.qpd*10)/10):'0',pz(x.kt),pz(x.ba),Math.round(x.st),x.tgt].concat(x.b);
   R.list.forEach(x=>csv.push(one(x,0)));csv.push(one(R.tot,1));
-  const xg=[['',5,'#1f2937'],['PENJUALAN '+S.label,3,'#334155'],['STOCK',2,AMB],['RENCANA PRODUKSI / HARI',1+nb,TEAL]];
+  const xg=[['',5,'#1f2937'],['PENJUALAN',3,'#334155'],['',1,AMB],['RENCANA PRODUKSI / HARI',1+nb,TEAL]];
   const info=[['TOKO',tg.name],['BULAN',S.label+' ('+S.hari+' hari)'],['PARETO',R.nPar+' dari '+R.N+' item'],['TARGET QPD',nf(R.tgt,1)+' + buffer '+nf(o.buf)+'%'],
-    ['JADWAL',T.map((x,i)=>'B'+(i+1)+' thaw '+x.thaw+' / bake '+x.bake+' / ready '+x.ready).join(' · ')]];
+    ['MINIMAL',nf(o.minP)+' pcs Pareto / '+nf(o.minN)+' pcs Non Pareto'],['JADWAL',SC.map(B=>'B'+(B.i+1)+' thaw '+bkClock(B.start)+(B.items.length?' / ready '+bkClock(B.r1)+(B.r1===B.r2?'':'-'+bkClock(B.r2)):'')).join(' · ')]];
   return{base:'Bake_Plan_'+norm(t0[0])+'_'+stamp(),title:'Bake Plan',sub:tg.name,info,g,head,rows,csv,
-    txt:new Set([0,1,3,4]),hl:{10:1},bold:new Set([csv.length-1]),xg,csvg:xg.reduce((a,x)=>a.concat([x[0]],new Array(x[1]-1).fill('')),[]),al:head.map(h=>h.al)};
+    txt:new Set([0,1,3,4]),hl:{9:1},bold:new Set([csv.length-1]),xg,csvg:xg.reduce((a,x)=>a.concat([x[0]],new Array(x[1]-1).fill('')),[]),al:head.map(h=>h.al)};
 }
 function dlBake(f){ if(BKCUR)runDl(bakeModel(),f) }
 
