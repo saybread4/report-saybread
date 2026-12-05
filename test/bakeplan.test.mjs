@@ -9,9 +9,9 @@ const m = /\/\*BAKEPLAN-START\*\/([\s\S]*?)\/\*BAKEPLAN-END\*\//.exec(html);
 assert.ok(m, 'blok BAKEPLAN tidak ditemukan di index.html');
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(m[1] + '\nthis.api={BKDEF,bkCalc,bkSplit,bkSchedule,bkItemTimes,bkNoProof,bkState,bkSlots,bkClock,bkMin};', ctx);
+vm.runInContext(m[1] + '\nthis.api={BKDEF,bkCalc,bkSplit,bkSchedule,bkGrid,bkItemTimes,bkNoProof,bkState,bkSlots,bkClock,bkMin};', ctx);
 const plain = v => JSON.parse(JSON.stringify(v));   // objek dari vm punya prototipe berbeda; samakan dulu
-const { BKDEF, bkCalc, bkSplit, bkSchedule, bkItemTimes, bkNoProof, bkState, bkSlots, bkClock, bkMin } = ctx.api;
+const { BKDEF, bkCalc, bkSplit, bkSchedule, bkGrid, bkItemTimes, bkNoProof, bkState, bkSlots, bkClock, bkMin } = ctx.api;
 
 // 10 item, 30 hari: item i terjual (100 - 10*i) pcs; item ke-10 tidak laku
 const mk = n => Array.from({ length: n }, (_, i) => ({ name: 'ITEM ' + String(i + 1).padStart(2, '0'), q: Math.max(0, 300 - 30 * i), rp: 1000, barp: 50, st: 5 }));
@@ -172,4 +172,23 @@ test('baris TOTAL: DSI dan BA% keseluruhan', () => {
   assert.ok(Math.abs(R.tot.dsi - 30 / (400 / 30)) < 1e-9);
   assert.equal(R.tot.ba, 0.05);
   assert.equal(bkCalc([], 30, opt()).tot.dsi, null);
+});
+
+test('tabel gabungan: tiap item satu baris, tiap batch punya sel (null bila tidak diproduksi) dan titik per kolom waktu', () => {
+  const items = [{ name: 'POLO COKLAT', q: 600, rp: 0, barp: 0, st: 0 }, { name: 'CHOCO PIE', q: 300, rp: 0, barp: 0, st: 0 }, { name: 'KECIL', q: 6, rp: 0, barp: 0, st: 0 }];
+  const o = opt({ nb: 2 }), R = bkCalc(items, 30, o), SC = bkSchedule(R.list, o), G = bkGrid(R, SC);
+  assert.equal(G.rows.length, R.list.length);
+  assert.equal(G.bat.length, 2);
+  G.rows.forEach(r => assert.equal(r.cells.length, 2));
+  const kecil = G.rows.find(r => r.x.name === 'KECIL');
+  assert.ok(kecil.cells[0] && kecil.cells[1] === null);            // Non Pareto hanya Batch 1
+  G.rows.forEach(r => r.cells.forEach((c, bi) => { if (c) assert.equal(c.dots.length, G.bat[bi].sl.length); }));
+  // jumlah qty tiap batch di grid = total batch
+  G.bat.forEach((b, bi) => assert.equal(G.rows.reduce((a, r) => a + (r.cells[bi] ? r.cells[bi].qty : 0), 0), b.B.qty));
+  // item tanpa proof: titik proof tidak pernah muncul
+  const pie = G.rows.find(r => r.x.name === 'CHOCO PIE').cells[0];
+  assert.ok(!pie.dots.includes('p') && pie.dots.includes('b') && pie.dots.includes('r'));
+  const polo = G.rows.find(r => r.x.name === 'POLO COKLAT').cells[0];
+  assert.ok(polo.dots.includes('t') && polo.dots.includes('p') && polo.dots.includes('b') && polo.dots.includes('r'));
+  assert.equal(polo.dots.filter(d => d === 'b').length, 1);        // bake 15 menit = satu titik
 });

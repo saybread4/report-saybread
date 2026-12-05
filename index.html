@@ -210,31 +210,33 @@ td.qc{background:var(--hl)!important;font-weight:700;color:#5b3a00}
 .bkp{display:inline-block;padding:1px 7px;border-radius:99px;font-size:9px;font-weight:700;background:var(--soft);color:var(--pr)}
 .bkp.n{background:#f1f5f9;color:#64748b;font-weight:600}
 .mt td.bq{font-weight:700;color:var(--deep);background:#f0fdfa}
-.bkw{width:fit-content;max-width:100%}
+.bkw{width:fit-content;max-width:100%;max-height:none;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 .mt.bkm{width:auto;font-size:10px}
 .bkm th{padding:2px 5px}.bkm td{padding:1px 5px}
 .bkm .sc2{width:auto;min-width:130px;max-width:200px}
 .bkm td.r,.bkm td.c{text-align:right}
-.bkb{margin-top:6px}.bkb .sec{margin:8px 0 0;font-size:12px}.bkb .sec small{font-size:10px;font-weight:600;color:var(--mu);text-transform:none;letter-spacing:0}
-.bksch{margin-top:4px}
-.bkl{display:flex;flex-wrap:wrap;gap:12px;margin:10px 2px 0;font-size:10px;color:var(--mu);font-weight:600}
+.bkm th.bh{font-size:10px;letter-spacing:.2px;color:#fff;border-left:2px solid #fff}
+.bkm th.bh2{color:#fff;font-weight:600;font-size:9px}.bkm th.bl,.bkm td.bl{border-left:2px solid #fff}.bkm td.bl{border-left-color:#c8d3d0}
+.bkm td.tm{text-align:center;font-variant-numeric:tabular-nums;padding:1px 4px}
+.bkl{display:flex;flex-wrap:wrap;gap:12px;margin:8px 2px 0;font-size:10px;color:var(--mu);font-weight:600}
 .bkl span{display:inline-flex;align-items:center;gap:4px}
-.bkt th.bs{font-size:7.5px;padding:2px 0;min-width:25px;width:25px;font-weight:600}
-.bkt td.bd{padding:1px 0;text-align:center;min-width:25px;width:25px;border-left:1px solid #f1f3f5}
-.bkt td.np{background:#1f2937!important}
+.bkm th.bs{font-size:7.5px;padding:2px 0;min-width:23px;width:23px;font-weight:600;color:#fff}
+.bkm td.bd{padding:1px 0;text-align:center;min-width:23px;width:23px;border-left:1px solid #f1f3f5}
+.bkm td.np{background:#1f2937!important}
 .d{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:middle;border:1px solid transparent}
 .d-t{background:#f0d9a8;border-color:#c9a45a}.d-p{background:#f6c3c3;border-color:#d98b8b}.d-b{background:#d9422f;border-color:#a82c1c}.d-r{background:#3f9d77;border-color:#2c7a5a}
 #bkPrint{display:none}
+#bkPrint .mt{font-size:8.5px;width:auto}#bkPrint .bkm .sc2{max-width:none;white-space:nowrap;width:auto}
+#bkPrint .bkm td.bd,#bkPrint .bkm th.bs{min-width:19px;width:19px}#bkPrint .bkm th.bs{font-size:6px;letter-spacing:-.2px}#bkPrint .d{width:9px;height:9px}
+#bkPrint .bkph{font-size:15px;margin:0 0 4px}#bkPrint .bkph small{display:block;font-size:9px;color:#555;font-weight:400;margin-top:1px}
 @media print{
   body.bkprint>*:not(#bkPrint){display:none!important}
   body.bkprint #bkPrint{display:block!important;padding:0;color:#111}
   body.bkprint,body.bkprint *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  #bkPrint .bkph{font-size:15px;margin:0 0 4px}#bkPrint .bkph small{display:block;font-size:9px;color:#555;font-weight:400;margin-top:1px}
   #bkPrint .tw{max-height:none!important;overflow:visible!important;box-shadow:none;border-radius:0;margin-top:5px}
   #bkPrint .mt th,#bkPrint .mt tfoot td,#bkPrint .mt .sc1,#bkPrint .mt .sc2{position:static!important}
-  #bkPrint .mt{font-size:8.5px}#bkPrint .bkm .sc2{max-width:none;white-space:nowrap}
   #bkPrint .bks>div{box-shadow:none;padding:4px 8px;flex-basis:110px}#bkPrint .bks b{font-size:12px}
-  #bkPrint .bkb{break-inside:avoid;page-break-inside:avoid}
+  #bkPrint tr{break-inside:avoid;page-break-inside:avoid}
 }
 
 .mt{font-size:10.5px;line-height:1.25}
@@ -2525,7 +2527,7 @@ function dlMon(f){ if(MCUR)runDl(monitorModel(),f) }
    - Jadwal tiap batch (seperti ALOKASI BAKE di Excel): mulai THAW -> PROOF -> BAKE -> READY. Item tanpa proof (mis. PIE) langsung bake.
    Bagian hitungan (BAKEPLAN-START .. END) murni angka tanpa DOM, dites di test/bakeplan.test.mjs. */
 /*BAKEPLAN-START*/
-const BKDEF={tq:'',buf:10,par:30,minP:4,minN:2,nb:2,p1:60,t1:'06:30',gapm:180,th:60,pf:60,nopf:'PIE',bk:15,one:true};
+const BKDEF={tq:'',buf:10,par:30,minP:4,minN:2,nb:2,p1:60,t1:'06:30',gapm:180,th:60,pf:60,nopf:'PIE',bk:15,one:true,tl:true};
 const bkP2=n=>('0'+n).slice(-2);
 function bkClock(m){m=((Math.round(m)%1440)+1440)%1440;return bkP2(Math.floor(m/60))+':'+bkP2(m%60)}
 function bkMin(t){const x=/^(\d{1,2}):(\d{2})$/.exec(String(t||''));return x?+x[1]*60+ +x[2]:null}
@@ -2578,7 +2580,7 @@ function bkSchedule(list,o){
   const b0=bkMin(o.t1),base=b0===null?390:b0,out=[];
   for(let i=0;i<o.nb;i++){
     const start=base+Math.round(o.gapm)*i,items=[];
-    list.forEach(x=>{if(x.b[i]>0)items.push({name:x.name,qty:x.b[i],pareto:x.pareto,t:bkItemTimes(x.name,start,o)})});
+    list.forEach((x,k)=>{if(x.b[i]>0)items.push({k,name:x.name,qty:x.b[i],pareto:x.pareto,t:bkItemTimes(x.name,start,o)})});
     const rd=items.map(x=>x.t.ready),bk=items.map(x=>x.t.bake);
     out.push({i,start,items,qty:items.reduce((s,x)=>s+x.qty,0),r1:rd.length?Math.min.apply(null,rd):null,r2:rd.length?Math.max.apply(null,rd):null,late:bk.length>0&&Math.max.apply(null,bk)>19*60});
   }
@@ -2599,6 +2601,13 @@ function bkSlots(B,step){
   const a=Math.floor(B.start/step)*step,z=Math.ceil(B.r2/step)*step+2*step,out=[];
   for(let t=a;t<z;t+=step)out.push(t);
   return out;
+}
+/* satu tabel gabungan: untuk tiap batch ada daftar kolom waktu (sl) dan, per item (baris tabel), qty + waktu + status titik tiap kolom.
+   cells[b] = null bila item tidak diproduksi di batch itu */
+function bkGrid(R,SC){
+  const bat=SC.map(B=>{const idx=new Map();B.items.forEach(it=>idx.set(it.k,it));return{B,sl:bkSlots(B,15),idx}});
+  const rows=R.list.map((x,k)=>({x,cells:bat.map(b=>{const it=b.idx.get(k);return it?{qty:it.qty,t:it.t,dots:b.sl.map(t=>bkState(t,it))}:null})}));
+  return{bat,rows};
 }
 /*BAKEPLAN-END*/
 
@@ -2624,7 +2633,7 @@ function buildB(tg){
   BKS={tg,items:[...items.values()],hari:mc.hari,label:MONF[mc.b]+' '+mc.y};
   const L=(t,inp)=>`<label>${t}${inp}</label>`,num=(k,mn,mx,st)=>`<input data-k="${k}" type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${st}" value="${esc(BK[k])}">`;
   $('#bkOut').innerHTML=
-    `<div class="card bknp" style="margin-top:8px"><details class="bkd"${innerWidth>700?' open':''}><summary>Pengaturan Bake Plan <small style="font-weight:500;color:var(--mu)">· versi 2 (jadwal batch + cetak)</small></summary><div class="bkg">`
+    `<div class="card bknp" style="margin-top:8px"><details class="bkd"${innerWidth>700?' open':''}><summary>Pengaturan Bake Plan <small style="font-weight:500;color:var(--mu)">· versi 3 (tabel gabungan)</small></summary><div class="bkg">`
     +L('Target QPD toko (pcs/hari)',`<input data-k="tq" type="number" inputmode="decimal" min="0" step="1" value="${esc(BK.tq)}" placeholder="Aktual" id="bkTq">`)
     +L('Buffer produksi (%)',num('buf',0,100,1))
     +L('Item Pareto (% dari jumlah item)',num('par',1,100,1))
@@ -2639,49 +2648,56 @@ function buildB(tg){
     +L('Lama bake (menit)',num('bk',5,120,5))
     +L('Tanpa proof bila nama memuat',`<input data-k="nopf" type="text" value="${esc(BK.nopf)}" placeholder="mis. PIE, DANISH">`)
     +`<label class="chk"><input data-k="one" type="checkbox"${BK.one?' checked':''}>Non Pareto cukup Batch 1</label>`
+    +`<label class="chk"><input data-k="tl" type="checkbox"${BK.tl?' checked':''}>Tampilkan garis waktu (titik)</label>`
     +`<button class="b s" id="bkReset" type="button" style="align-self:end">Atur ulang</button>`
     +`</div><div class="bkn" id="bkHelp"></div></details></div><div id="bkRes"></div>`;
   bkRes();
 }
-function bkSchedHtml(SC){
-  const leg='<div class="bkl"><span><i class="d d-t"></i>Thaw</span><span><i class="d d-p"></i>Proof</span><span><i class="d d-b"></i>Bake</span><span><i class="d d-r"></i>Ready / display</span></div>';
-  const blocks=SC.map(B=>{
-    const head=`<div class="sec">Alokasi Bake ${B.i+1} <small>· ${B.items.length?nf(B.qty)+' pcs · thaw '+bkClock(B.start)+' · ready '+(B.r1===B.r2?bkClock(B.r1):bkClock(B.r1)+'–'+bkClock(B.r2)):'tidak ada item'}${B.late?' · ⚠ bake lewat 19.00':''}</small></div>`;
-    if(!B.items.length)return`<div class="bkb">${head}</div>`;
-    const sl=bkSlots(B,15);
-    const th=sl.map(t=>`<th class="bs">${bkHM(t)}</th>`).join('');
-    const rows=B.items.map((x,i)=>{
-      const q=x.t,dots=sl.map(t=>{const s=bkState(t,x);return`<td class="bd">${s?`<i class="d d-${s}"></i>`:''}</td>`}).join('');
-      return`<tr><td class="sc1">${i+1}</td><td class="sc2" title="${esc(x.name)}">${esc(x.name)}</td><td class="r bq">${x.qty}</td><td class="r">${bkClock(q.thaw)}</td>${q.proof===null?'<td class="np"></td>':`<td class="r">${bkClock(q.proof)}</td>`}<td class="r">${bkClock(q.bake)}</td><td class="r">${bkClock(q.ready)}</td>${dots}</tr>`;
-    }).join('');
-    return`<div class="bkb">${head}<div class="tw bkw"><table class="mt bkm bkt"><thead><tr class="g1"><th rowspan="2" class="sc1">NO</th><th rowspan="2" class="sc2 l">NAMA PRODUK</th><th rowspan="2" class="ga">QTY</th><th rowspan="2" class="gc">THAW</th><th rowspan="2" class="gc">PROOF</th><th rowspan="2" class="gc">BAKE</th><th rowspan="2" class="gc">READY</th><th colspan="${sl.length}" class="ga">JADWAL PRODUKSI BATCH ${B.i+1}</th></tr><tr class="g2">${th}</tr></thead><tbody>${rows}</tbody><tfoot><tr><td class="sc1"></td><td class="sc2">TOTAL</td><td class="r">${B.qty}</td><td colspan="${4+sl.length}"></td></tr></tfoot></table></div></div>`;
+const BKCOL=['#0f766e','#1e6f9f','#7c5aa6','#b45f2b'];   // warna kepala tiap batch
+const BKLEG='<div class="bkl"><span><i class="d d-t"></i>Thaw</span><span><i class="d d-p"></i>Proof</span><span><i class="d d-b"></i>Bake</span><span><i class="d d-r"></i>Ready / display</span><span>Kotak gelap = tanpa proof</span></div>';
+const bkRdy=B=>B.r1===B.r2?bkClock(B.r1):bkClock(B.r1)+'–'+bkClock(B.r2);
+/* satu tabel: item (kiri, sekali saja) | penjualan | stock | target | tiap batch: QTY, THAW, PROOF, BAKE, READY + garis waktu.
+   tl=false menyembunyikan garis waktu (hanya di layar; cetak dan download selalu lengkap) */
+function bkTableHtml(tl){
+  const{R,SC}=BKCUR,G=bkGrid(R,SC),hr=tl?3:2,sp=G.bat.map(b=>5+(tl?b.sl.length:0));
+  let h1=`<th rowspan="${hr}" class="sc1">NO</th><th rowspan="${hr}" class="sc2 l">DESKRIPSI</th><th rowspan="${hr}" class="ga">STATUS</th><th colspan="3" class="gc">PENJUALAN</th><th rowspan="${hr}" class="gs">STOCK</th><th rowspan="${hr}" class="ga">TARGET</th>`;
+  let h2=`<th rowspan="${hr-1}" class="gc">QPD</th><th rowspan="${hr-1}" class="gc">% KONT</th><th rowspan="${hr-1}" class="gc">BA %</th>`,h3='';
+  G.bat.forEach((b,i)=>{
+    const B=b.B,bg=BKCOL[i%4],lab=`BATCH ${B.i+1} · thaw ${bkClock(B.start)}`+(B.items.length?` · ready ${bkRdy(B)}`:' · tidak ada item')+(B.late?' · ⚠ bake lewat 19.00':'');
+    h1+=`<th colspan="${sp[i]}" class="bh" style="background:${bg}">${lab}</th>`;
+    h2+=['QTY','THAW','PROOF','BAKE','READY'].map((t,n)=>`<th rowspan="${hr-1}" class="bh2${n?'':' bl'}" style="background:${bg}">${t}</th>`).join('');
+    if(tl&&b.sl.length){h2+=`<th colspan="${b.sl.length}" class="bh2" style="background:${bg}">JADWAL PRODUKSI</th>`;h3+=b.sl.map(t=>`<th class="bs" style="background:${bg}">${bkHM(t)}</th>`).join('')}
+  });
+  const body=G.rows.map(({x,cells})=>{
+    let r=`<tr><td class="sc1">${x.rank}</td><td class="sc2" title="${esc(x.name)}">${esc(x.name)}</td><td style="text-align:center"><span class="bkp${x.pareto?'':' n'}">${x.pareto?'PARETO':'NON PARETO'}</span></td>`
+      +`<td class="r">${z(x.qpd,v=>nf(v,1))}</td><td class="r">${pz(x.kt)}</td><td class="r">${pz(x.ba)}</td><td class="r qc">${nf(x.st)}</td><td class="r bq">${x.tgt||'-'}</td>`;
+    cells.forEach((c,bi)=>{
+      const b=G.bat[bi];
+      if(!c){r+=`<td class="r bl">-</td><td class="tm"></td><td class="tm"></td><td class="tm"></td><td class="tm"></td>`+(tl?b.sl.map(()=>'<td class="bd"></td>').join(''):'');return}
+      r+=`<td class="r bq bl">${c.qty}</td><td class="tm">${bkClock(c.t.thaw)}</td>${c.t.proof===null?'<td class="np"></td>':`<td class="tm">${bkClock(c.t.proof)}</td>`}<td class="tm">${bkClock(c.t.bake)}</td><td class="tm">${bkClock(c.t.ready)}</td>`
+        +(tl?c.dots.map(d=>`<td class="bd">${d?`<i class="d d-${d}"></i>`:''}</td>`).join(''):'');
+    });
+    return r+'</tr>';
   }).join('');
-  return`<div class="bksch">${leg}${blocks}</div>`;
+  let ft=`<tr><td class="sc1"></td><td class="sc2">TOTAL</td><td></td><td class="r">${z(R.tot.qpd,v=>nf(v,1))}</td><td class="r">${pz(R.tot.kt)}</td><td class="r">${pz(R.tot.ba)}</td><td class="r qc">${nf(R.tot.st)}</td><td class="r bq">${R.tot.tgt||'-'}</td>`;
+  G.bat.forEach((b,i)=>{ft+=`<td class="r bq bl">${b.B.qty||'-'}</td><td colspan="${sp[i]-1}"></td>`});
+  ft+='</tr>';
+  return`<div class="tw bkw"><table class="mt bkm"><thead><tr class="g1">${h1}</tr><tr class="g2">${h2}</tr>${tl?`<tr class="g3">${h3}</tr>`:''}</thead><tbody>${body}</tbody><tfoot>${ft}</tfoot></table></div>`;
 }
 function bkRes(){
   if(!BKS)return;
   const o=bkOpt(),R=bkCalc(BKS.items,BKS.hari,o),SC=bkSchedule(R.list,o),S=BKS;
   BKCUR={R,o,SC,S};
   const tq=$('#bkTq');if(tq)tq.placeholder='Aktual '+nf(R.totQpd,1);
-  $('#bkHelp').innerHTML=`Pareto = <b>${R.nPar}</b> item QPD tertinggi (${nf(o.par)}% dari ${nf(R.N)} item). Target produksi item = % kontribusi × target QPD × (1 + buffer), minimal ${nf(o.minP)} pcs untuk Pareto dan ${nf(o.minN)} pcs untuk Non Pareto (termasuk item yang masih ada stock walau belum laku). Item Pareto dibagi ke batch (Batch 1 = ${nf(o.p1)}%, sisanya rata)${o.one?'; Non Pareto cukup Batch 1':''}. Batch mulai dari thaw; item yang namanya memuat "${esc(o.nopf)}" tanpa proof. Stock = stock dough toko.`;
-  const nb=o.nb;
+  $('#bkHelp').innerHTML=`Pareto = <b>${R.nPar}</b> item QPD tertinggi (${nf(o.par)}% dari ${nf(R.N)} item). Target produksi item = % kontribusi × target QPD × (1 + buffer), minimal ${nf(o.minP)} pcs untuk Pareto dan ${nf(o.minN)} pcs untuk Non Pareto (termasuk item yang masih ada stock walau belum laku). Item Pareto dibagi ke batch (Batch 1 = ${nf(o.p1)}%, sisanya rata)${o.one?'; Non Pareto cukup Batch 1':''}. Batch mulai dari thaw; item yang namanya memuat "${esc(o.nopf)}" tanpa proof. Stock = stock dough toko. Cetak dan download selalu memuat semua kolom.`;
   const card=(t,b,i,cls)=>`<div${cls?` class="${cls}"`:''}><small>${t}</small><b>${b}</b><i>${i}</i></div>`;
   const cards='<div class="bks">'+card('QPD TOKO',nf(R.totQpd,1),`${esc(S.label)} · ${S.hari} hari`+(o.tq>0?` · target ${nf(o.tq,1)}`:''))
     +card('ITEM',nf(R.N),`${nf(R.nAktif)} laku · ${nf(R.nPar)} Pareto`)
     +card('KONTRIBUSI PARETO',pz(R.parKt),'dari SALES_QTY')
     +card('PRODUKSI / HARI',nf(R.tot.tgt)+' pcs','target + buffer '+nf(o.buf)+'%')
-    +SC.map(B=>card('BATCH '+(B.i+1),nf(B.qty)+' pcs',B.items.length?`Thaw ${bkClock(B.start)} · Ready ${B.r1===B.r2?bkClock(B.r1):bkClock(B.r1)+'–'+bkClock(B.r2)}`+(B.late?'<br>⚠ bake lewat 19.00':''):'Tidak ada item',B.late?'late':'')).join('')+'</div>';
-  const bc=SC.map(B=>`<th class="ga2">BATCH ${B.i+1}<br><small>thaw ${bkClock(B.start)}</small></th>`).join('');
-  const cell=x=>`<td class="r">${z(x.qpd,v=>nf(v,1))}</td><td class="r">${pz(x.kt)}</td><td class="r">${pz(x.ba)}</td><td class="r qc">${nf(x.st)}</td><td class="r bq">${x.tgt||'-'}</td>`+x.b.map(v=>`<td class="r bq">${v||'-'}</td>`).join('');
-  const body=R.list.map(x=>`<tr><td class="sc1">${x.rank}</td><td class="sc2" title="${esc(x.name)}">${esc(x.name)}</td><td style="text-align:center"><span class="bkp${x.pareto?'':' n'}">${x.pareto?'PARETO':'NON PARETO'}</span></td>${cell(x)}</tr>`).join('');
-  const foot=`<tr><td class="sc1"></td><td class="sc2">TOTAL</td><td></td>${cell(R.tot)}</tr>`;
-  const table=`<div class="tw bkw"><table class="mt bkm"><thead>`
-    +`<tr class="g1"><th rowspan="2" class="sc1">NO</th><th rowspan="2" class="sc2 l">DESKRIPSI</th><th rowspan="2" class="ga">STATUS</th>`
-    +`<th colspan="3" class="gc">PENJUALAN</th><th rowspan="2" class="gs">STOCK</th><th colspan="${1+nb}" class="ga">RENCANA PRODUKSI / HARI (pcs)</th></tr>`
-    +`<tr class="g2"><th class="gc">QPD</th><th class="gc">% KONT</th><th class="gc">BA %</th><th class="ga2">TARGET</th>${bc}</tr></thead>`
-    +`<tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`;
-  BKH={cards,table,sched:bkSchedHtml(SC)};
-  $('#bkRes').innerHTML=cards+table+BKH.sched;
+    +SC.map(B=>card('BATCH '+(B.i+1),nf(B.qty)+' pcs',B.items.length?`Thaw ${bkClock(B.start)} · Ready ${bkRdy(B)}`+(B.late?'<br>⚠ bake lewat 19.00':''):'Tidak ada item',B.late?'late':'')).join('')+'</div>';
+  BKH={cards,table:bkTableHtml(!!o.tl),full:bkTableHtml(true)};
+  $('#bkRes').innerHTML=cards+BKH.table+(o.tl?BKLEG:'');
   setDl();
 }
 $('#bkOut').addEventListener('input',e=>{
@@ -2701,44 +2717,69 @@ $('#bkOut').addEventListener('click',e=>{
   BK=Object.assign({},BKDEF);bkSave();const tg=target();if(tg&&M)buildB(tg);
 });
 
-/* cetak langsung dari web: isi Bake Plan disalin ke #bkPrint (satu-satunya yang tampil saat cetak), kertas A4 mendatar */
+/* cetak langsung dari web: isi Bake Plan (tabel gabungan lengkap dengan garis waktu) disalin ke #bkPrint, satu-satunya yang tampil
+   saat cetak. Kertas A4 mendatar; bila tabel lebih lebar dari kertas, otomatis diperkecil (zoom) agar muat satu halaman lebar. */
 function bkPrint(){
   if(!BKCUR||!BKH)return;
   const{o,S}=BKCUR,d=new Date(),p=n=>('0'+n).slice(-2);
   let h=$('#bkPrint');if(!h){h=document.createElement('div');h.id='bkPrint';document.body.appendChild(h)}
-  h.innerHTML=`<div class="bkph"><b>BAKE PLAN</b> · ${esc(S.tg.name)}<small>${esc(S.label)} · ${S.hari} hari · target QPD ${nf(BKCUR.R.tgt,1)} + buffer ${nf(o.buf)}% · minimal Pareto ${nf(o.minP)} / Non Pareto ${nf(o.minN)} pcs · dicetak ${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}</small></div>`+BKH.cards+BKH.table+BKH.sched;
+  h.style.zoom='';
+  h.innerHTML=`<div class="bkph"><b>BAKE PLAN</b> · ${esc(S.tg.name)}<small>${esc(S.label)} · ${S.hari} hari · target QPD ${nf(BKCUR.R.tgt,1)} + buffer ${nf(o.buf)}% · minimal Pareto ${nf(o.minP)} / Non Pareto ${nf(o.minN)} pcs · dicetak ${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}</small></div>`+BKH.cards+BKH.full+BKLEG;
+  // ukur lebar tabel (di luar layar) lalu perkecil seperlunya
+  const sv=h.style.cssText;h.style.cssText='display:block;position:absolute;left:-99999px;top:0;width:max-content';
+  const w=(h.querySelector('.bkm')||{}).offsetWidth||0;h.style.cssText=sv;
+  if(w>1040)h.style.zoom=Math.max(.5,1040/w).toFixed(3);
   const old=$('#bkPage');if(old)old.remove();
   const st=document.createElement('style');st.id='bkPage';st.textContent='@page{size:A4 landscape;margin:8mm}';document.head.appendChild(st);
   document.body.classList.add('bkprint');
-  const done=()=>{document.body.classList.remove('bkprint');h.innerHTML='';st.remove();window.removeEventListener('afterprint',done)};
+  const done=()=>{document.body.classList.remove('bkprint');h.innerHTML='';h.style.zoom='';st.remove();window.removeEventListener('afterprint',done)};
   window.addEventListener('afterprint',done);
   setTimeout(()=>window.print(),60);
 }
 $('#bPrint').onclick=bkPrint;
 
 function bakeModel(){
-  const{R,o,SC,S}=BKCUR,nb=o.nb,tg=S.tg,PCT='0.0%;-0.0%;\\-',TEAL='#0f766e',AMB='#a16207',SL='#475569';
-  const head=[{t:'NO',al:'c'},{t:'DESKRIPSI',al:'l'},{t:'STATUS',al:'c',bg:TEAL},{t:'QPD',al:'r',bg:SL},{t:'% KONT',al:'r',bg:SL},{t:'BA %',al:'r',bg:SL},
-    {t:'STOCK',al:'r',bg:AMB,fg:'#fff'},{t:'TARGET',al:'r',bg:TEAL}].concat(SC.map(B=>({t:'BATCH '+(B.i+1)+' (thaw '+bkClock(B.start)+')',al:'r',bg:TEAL})));
-  const mk=(x,tot)=>{
-    const c=[tot?'':String(x.rank),tot?'TOTAL':x.name,tot?'':x.pareto?'PARETO':'NON PARETO',
-      x.qpd?{t:nf(x.qpd,1),n:x.qpd}:'-',x.kt?{t:pz(x.kt),n:x.kt,nf:PCT}:'-',x.ba?{t:pz(x.ba),n:x.ba,nf:PCT}:'-',
-      {t:nf(x.st),n:x.st,bg:tot?'#f8e3a6':'#fdf3d7',b:1,fg:'#5b3a00'},
-      x.tgt?{t:String(x.tgt),n:x.tgt,b:1}:'-'].concat(x.b.map(v=>v?{t:String(v),n:v,b:1}:'-'));
-    return{b:tot?1:0,bg:tot?'#f1f5f4':null,c};
-  };
-  const rows=R.list.map(x=>mk(x,0));rows.push(mk(R.tot,1));
-  const g=[['',3,'#1f2937'],['PENJUALAN',3,'#334155'],['',1,AMB,'#fff'],['RENCANA PRODUKSI / HARI',1+nb,TEAL]];
-  const lead=['KODE','TOKO','NO','DESKRIPSI','STATUS'],t0=D.d.tk[tg.tk];
-  const csv=[lead.concat(['QPD','% KONTRIBUSI','BA %','STOCK','TARGET PRODUKSI/HARI'],SC.map(B=>'BATCH '+(B.i+1)+' (thaw '+bkClock(B.start)+')'))];
-  const one=(x,tot)=>[t0[0],t0[1],tot?'':x.rank,tot?'TOTAL':x.name,tot?'':x.pareto?'PARETO':'NON PARETO',
-    x.qpd?dc(Math.round(x.qpd*10)/10):'0',pz(x.kt),pz(x.ba),Math.round(x.st),x.tgt].concat(x.b);
-  R.list.forEach(x=>csv.push(one(x,0)));csv.push(one(R.tot,1));
-  const xg=[['',5,'#1f2937'],['PENJUALAN',3,'#334155'],['',1,AMB],['RENCANA PRODUKSI / HARI',1+nb,TEAL]];
+  const{R,o,SC,S}=BKCUR,tg=S.tg,G=bkGrid(R,SC),PCT='0.0%;-0.0%;\\-',AMB='#a16207',SL='#475569';
+  const DOT={t:'#d9a441',p:'#e89a9a',b:'#d9422f',r:'#3f9d77'},CODE={t:'T',p:'P',b:'B',r:'R'};
+  const head=[{t:'NO',al:'c'},{t:'DESKRIPSI',al:'l'},{t:'STATUS',al:'c',bg:BKCOL[0]},{t:'QPD',al:'r',bg:SL},{t:'% KONT',al:'r',bg:SL},{t:'BA %',al:'r',bg:SL},
+    {t:'STOCK',al:'r',bg:AMB,fg:'#fff'},{t:'TARGET',al:'r',bg:BKCOL[0]}];
+  const grp=[['',3,'#1f2937'],['PENJUALAN',3,'#334155'],['',1,AMB,'#fff'],['',1,BKCOL[0]]];
+  const hd=['QTY','THAW','PROOF','BAKE','READY'],csvH=[];
+  G.bat.forEach((b,i)=>{
+    const B=b.B,bg=BKCOL[i%4],pre='B'+(B.i+1)+' ';
+    hd.forEach(t=>{head.push({t,al:t==='QTY'?'r':'c',bg});csvH.push(pre+t)});
+    b.sl.forEach(t=>{head.push({t:bkHM(t),al:'c',bg});csvH.push(pre+bkHM(t))});
+    grp.push(['BATCH '+(B.i+1)+' · thaw '+bkClock(B.start)+(B.items.length?' · ready '+bkRdy(B):' · tidak ada item'),5+b.sl.length,bg]);
+  });
+  const num=(v,t)=>v?{t:t,n:v}:'-';
+  const lead=(x,tot)=>[tot?'':String(x.rank),tot?'TOTAL':x.name,tot?'':x.pareto?'PARETO':'NON PARETO',
+    x.qpd?{t:nf(x.qpd,1),n:x.qpd}:'-',x.kt?{t:pz(x.kt),n:x.kt,nf:PCT}:'-',x.ba?{t:pz(x.ba),n:x.ba,nf:PCT}:'-',
+    {t:nf(x.st),n:x.st,bg:tot?'#f8e3a6':'#fdf3d7',b:1,fg:'#5b3a00'},x.tgt?{t:String(x.tgt),n:x.tgt,b:1}:'-'];
+  const rows=[],csv=[['KODE','TOKO','NO','DESKRIPSI','STATUS','QPD','% KONTRIBUSI','BA %','STOCK','TARGET PRODUKSI/HARI'].concat(csvH)];
+  const t0=D.d.tk[tg.tk],csvLead=(x,tot)=>[t0[0],t0[1],tot?'':x.rank,tot?'TOTAL':x.name,tot?'':x.pareto?'PARETO':'NON PARETO',
+    x.qpd?dc(Math.round(x.qpd*10)/10):'0',pz(x.kt),pz(x.ba),Math.round(x.st),x.tgt];
+  G.rows.forEach(({x,cells})=>{
+    const c=lead(x,0),cv=csvLead(x,0);
+    cells.forEach((q,bi)=>{
+      const b=G.bat[bi];
+      if(!q){c.push('-','','','','');cv.push('','','','','');b.sl.forEach(()=>{c.push('');cv.push('')});return}
+      c.push({t:String(q.qty),n:q.qty,b:1},bkClock(q.t.thaw),q.t.proof===null?{t:'',bg:'#1f2937'}:bkClock(q.t.proof),bkClock(q.t.bake),bkClock(q.t.ready));
+      cv.push(q.qty,bkClock(q.t.thaw),q.t.proof===null?'':bkClock(q.t.proof),bkClock(q.t.bake),bkClock(q.t.ready));
+      q.dots.forEach(d=>{c.push(d?{t:'●',fg:DOT[d],b:1}:'');cv.push(d?CODE[d]:'')});
+    });
+    rows.push({b:0,bg:null,c});csv.push(cv);
+  });
+  {
+    const c=lead(R.tot,1),cv=csvLead(R.tot,1);
+    G.bat.forEach(b=>{c.push({t:String(b.B.qty),n:b.B.qty,b:1},'','','','');cv.push(b.B.qty,'','','','');b.sl.forEach(()=>{c.push('');cv.push('')})});
+    rows.push({b:1,bg:'#f1f5f4',c});csv.push(cv);
+  }
+  const xg=grp.map(g=>g.slice());xg[0][1]+=2;
+  const csvg=xg.reduce((a,x)=>a.concat([x[0]],new Array(x[1]-1).fill('')),[]);
   const info=[['TOKO',tg.name],['BULAN',S.label+' ('+S.hari+' hari)'],['PARETO',R.nPar+' dari '+R.N+' item'],['TARGET QPD',nf(R.tgt,1)+' + buffer '+nf(o.buf)+'%'],
-    ['MINIMAL',nf(o.minP)+' pcs Pareto / '+nf(o.minN)+' pcs Non Pareto'],['JADWAL',SC.map(B=>'B'+(B.i+1)+' thaw '+bkClock(B.start)+(B.items.length?' / ready '+bkClock(B.r1)+(B.r1===B.r2?'':'-'+bkClock(B.r2)):'')).join(' · ')]];
-  return{base:'Bake_Plan_'+norm(t0[0])+'_'+stamp(),title:'Bake Plan',sub:tg.name,info,g,head,rows,csv,
-    txt:new Set([0,1,3,4]),hl:{9:1},bold:new Set([csv.length-1]),xg,csvg:xg.reduce((a,x)=>a.concat([x[0]],new Array(x[1]-1).fill('')),[]),al:head.map(h=>h.al)};
+    ['MINIMAL',nf(o.minP)+' pcs Pareto / '+nf(o.minN)+' pcs Non Pareto'],['TITIK','kuning = thaw · pink = proof · merah = bake · hijau = ready (CSV: T / P / B / R)']];
+  return{base:'Bake_Plan_'+norm(t0[0])+'_'+stamp(),title:'Bake Plan',sub:tg.name,info,g:grp,head,rows,csv,
+    txt:new Set([0,1,3,4]),hl:{9:1},bold:new Set([csv.length-1]),xg,csvg,al:head.map(h=>h.al)};
 }
 function dlBake(f){ if(BKCUR)runDl(bakeModel(),f) }
 
