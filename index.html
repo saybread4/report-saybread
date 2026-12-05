@@ -2636,7 +2636,7 @@ function buildB(tg){
   BKS={tg,items:[...items.values()],hari:mc.hari,label:MONF[mc.b]+' '+mc.y};
   const L=(t,inp)=>`<label>${t}${inp}</label>`,num=(k,mn,mx,st)=>`<input data-k="${k}" type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${st}" value="${esc(BK[k])}">`;
   $('#bkOut').innerHTML=
-    `<div class="card bknp" style="margin-top:8px"><details class="bkd"${innerWidth>700?' open':''}><summary>Pengaturan Bake Plan <small style="font-weight:500;color:var(--mu)">· versi 5 (alokasi bake berjajar ke kanan)</small></summary><div class="bkg">`
+    `<div class="card bknp" style="margin-top:8px"><details class="bkd"${innerWidth>700?' open':''}><summary>Pengaturan Bake Plan <small style="font-weight:500;color:var(--mu)">· versi 6 (alokasi bake gabungan)</small></summary><div class="bkg">`
     +L('Target QPD toko (pcs/hari)',`<input data-k="tq" type="number" inputmode="decimal" min="0" step="1" value="${esc(BK.tq)}" placeholder="Aktual" id="bkTq">`)
     +L('Buffer produksi (%)',num('buf',0,100,1))
     +L('Item Pareto (% dari jumlah item)',num('par',1,100,1))
@@ -2671,23 +2671,33 @@ function bkMainHtml(){
     +`<tr class="g2"><th class="gc">QPD</th><th class="gc">% KONT</th><th class="gc">BA %</th><th class="ga2">TARGET</th>${bc}</tr></thead>`
     +`<tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`;
 }
-/* ALOKASI BAKE tiap batch: tabel per batch, semua batch berjajar ke kanan dalam satu baris (bisa digeser).
+/* ALOKASI BAKE: satu tabel untuk semua batch. NO dan DESKRIPSI sekali di kiri; di kanan tiap batch punya blok
+   QTY, THAW, PROOF, BAKE, READY + garis waktu. Baris = item yang diproduksi di salah satu batch.
    tl=false menyembunyikan garis waktu (hanya di layar; cetak dan download selalu lengkap) */
 function bkSchedHtml(tl){
-  const{SC}=BKCUR;
-  const blocks=SC.map(B=>{
-    const head=`<div class="sec">Alokasi Bake ${B.i+1} <small>· ${B.items.length?nf(B.qty)+' pcs · thaw '+bkClock(B.start)+' · ready '+bkRdy(B):'tidak ada item'}${B.late?' · ⚠ bake lewat 19.00':''}</small></div>`;
-    if(!B.items.length)return`<div class="bkb">${head}</div>`;
-    const sl=tl?bkSlots(B,15):[];
-    const rows=B.items.map((x,i)=>{
-      const q=x.t,dots=sl.map(t=>{const d=bkState(t,x);return`<td class="bd">${d?`<i class="d d-${d}"></i>`:''}</td>`}).join('');
-      return`<tr><td class="sc1">${i+1}</td><td class="sc2" title="${esc(x.name)}">${esc(x.name)}</td><td class="r bq">${x.qty}</td><td class="tm">${bkClock(q.thaw)}</td>${q.proof===null?'<td class="np"></td>':`<td class="tm">${bkClock(q.proof)}</td>`}<td class="tm">${bkClock(q.bake)}</td><td class="tm">${bkClock(q.ready)}</td>${dots}</tr>`;
-    }).join('');
-    const hs=tl?`<th colspan="${sl.length}" class="ga">JADWAL PRODUKSI BATCH ${B.i+1}</th>`:'';
-    const h2=tl?`<tr class="g2">${sl.map(t=>`<th class="bs">${bkHM(t)}</th>`).join('')}</tr>`:'';
-    return`<div class="bkb">${head}<div class="tw bkw"><table class="mt bkm"><thead><tr class="g1"><th rowspan="${tl?2:1}" class="sc1">NO</th><th rowspan="${tl?2:1}" class="sc2 l">NAMA PRODUK</th><th rowspan="${tl?2:1}" class="ga">QTY</th><th rowspan="${tl?2:1}" class="gc">THAW</th><th rowspan="${tl?2:1}" class="gc">PROOF</th><th rowspan="${tl?2:1}" class="gc">BAKE</th><th rowspan="${tl?2:1}" class="gc">READY</th>${hs}</tr>${h2}</thead><tbody>${rows}</tbody><tfoot><tr><td class="sc1"></td><td class="sc2">TOTAL</td><td class="r">${B.qty}</td><td colspan="${4+sl.length}"></td></tr></tfoot></table></div></div>`;
+  const{R,SC}=BKCUR,G=bkGrid(R,SC),hr=tl?3:2,rows=G.rows.filter(r=>r.cells.some(c=>c)),sp=G.bat.map(b=>5+(tl?b.sl.length:0));
+  if(!rows.length)return'';
+  let h1=`<th rowspan="${hr}" class="sc1">NO</th><th rowspan="${hr}" class="sc2 l">DESKRIPSI</th>`,h2='',h3='';
+  G.bat.forEach((b,i)=>{
+    const B=b.B,bg=BKCOL[i%4];
+    h1+=`<th colspan="${sp[i]}" class="bh" style="background:${bg}">BATCH ${B.i+1}`+(B.items.length?` · ${nf(B.qty)} pcs · thaw ${bkClock(B.start)} · ready ${bkRdy(B)}`:' · tidak ada item')+(B.late?' · ⚠ bake lewat 19.00':'')+`</th>`;
+    h2+=['QTY','THAW','PROOF','BAKE','READY'].map((t,n)=>`<th rowspan="${hr-1}" class="bh2${n?'':' bl'}" style="background:${bg}">${t}</th>`).join('');
+    if(tl&&b.sl.length){h2+=`<th colspan="${b.sl.length}" class="bh2" style="background:${bg}">JADWAL PRODUKSI</th>`;h3+=b.sl.map(t=>`<th class="bs" style="background:${bg}">${bkHM(t)}</th>`).join('')}
+  });
+  const body=rows.map((r,n)=>{
+    let t=`<tr><td class="sc1">${n+1}</td><td class="sc2" title="${esc(r.x.name)}">${esc(r.x.name)}</td>`;
+    r.cells.forEach((c,bi)=>{
+      const b=G.bat[bi];
+      if(!c){t+=`<td class="r bl"></td><td class="tm"></td><td class="tm"></td><td class="tm"></td><td class="tm"></td>`+(tl?b.sl.map(()=>'<td class="bd"></td>').join(''):'');return}
+      t+=`<td class="r bq bl">${c.qty}</td><td class="tm">${bkClock(c.t.thaw)}</td>${c.t.proof===null?'<td class="np"></td>':`<td class="tm">${bkClock(c.t.proof)}</td>`}<td class="tm">${bkClock(c.t.bake)}</td><td class="tm">${bkClock(c.t.ready)}</td>`
+        +(tl?c.dots.map(d=>`<td class="bd">${d?`<i class="d d-${d}"></i>`:''}</td>`).join(''):'');
+    });
+    return t+'</tr>';
   }).join('');
-  return`<div class="bkrow">${blocks}</div>`;
+  let ft=`<tr><td class="sc1"></td><td class="sc2">TOTAL</td>`;
+  G.bat.forEach((b,i)=>{ft+=`<td class="r bq bl">${b.B.qty||'-'}</td><td colspan="${sp[i]-1}"></td>`});
+  ft+='</tr>';
+  return`<div class="bkb"><div class="sec">Alokasi Bake</div><div class="tw bkw"><table class="mt bkm"><thead><tr class="g1">${h1}</tr><tr class="g2">${h2}</tr>${tl?`<tr class="g3">${h3}</tr>`:''}</thead><tbody>${body}</tbody><tfoot>${ft}</tfoot></table></div></div>`;
 }
 function bkRes(){
   if(!BKS)return;
@@ -2733,7 +2743,7 @@ function bkPrint(){
   // ukur lebar tabel (di luar layar) lalu perkecil seperlunya
   const sv=h.style.cssText;h.style.cssText='display:block;position:absolute;left:-99999px;top:0;width:max-content';
   const w=Math.max.apply(null,[...h.querySelectorAll('.bkm,.bkrow')].map(e=>e.offsetWidth).concat(0));h.style.cssText=sv;
-  if(w>1040)h.style.zoom=Math.max(.62,1040/w).toFixed(3);   // batch yang masih tidak muat turun ke baris berikutnya saat cetak
+  if(w>1040)h.style.zoom=Math.max(.5,1040/w).toFixed(3);   // tabel lebar diperkecil agar muat satu halaman
   const old=$('#bkPage');if(old)old.remove();
   const st=document.createElement('style');st.id='bkPage';st.textContent='@page{size:A4 landscape;margin:8mm}';document.head.appendChild(st);
   document.body.classList.add('bkprint');
