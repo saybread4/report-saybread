@@ -167,3 +167,9 @@ test('resolveArea: dua BAM dari KOORBAM berbeda (tanpa pilih KOORBAM) -> keduany
   const r = await resolveArea(hdb, { bam: ['BAM A', 'BAM C'] });
   assert.deepEqual([r.bam, r.cabang, r.sel.b], [['BAM A', 'BAM C'], [], ['BAM A', 'BAM C']]);
 });
+
+test('pendaftaran jabatan BAM: pilihan cabang diabaikan (seperti semula); pengaturan admin memakai cabang', async () => {
+  const { areaForJabatan } = await import('../functions/_lib/area.js');
+  assert.deepEqual(areaForJabatan('BAM', { bam: ['BAM A'], cabang: ['A1'] }, true), { bam: ['BAM A'] });
+  assert.deepEqual(areaForJabatan('BAM', { bam: ['BAM A'], cabang: ['A1'] }), { bam: ['BAM A'], cabang: ['A1'] });
+});

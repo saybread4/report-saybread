@@ -34,10 +34,10 @@ export const loadHierarchySafe = async (db) => { try { return await loadHierarch
 
 // Jabatan KOORBAM memilih KOORBAM saja, jabatan BAM memilih BAM + CABANG (KOORBAM diabaikan); sisanya otomatis semua.
 // Jabatan lain memakai ketiga pilihan. Dilakukan di server juga, bukan hanya dengan menyembunyikan dropdown di layar.
-export function areaForJabatan(jabatan, a) {
+export function areaForJabatan(jabatan, a, pendaftaran = false) {
   a = a && typeof a === 'object' ? a : {};
   if (jabatan === 'KOORBAM') return { koorbam: a.koorbam };
-  if (jabatan === 'BAM') return { bam: a.bam, cabang: a.cabang };
+  if (jabatan === 'BAM') return pendaftaran ? { bam: a.bam } : { bam: a.bam, cabang: a.cabang };   // form Daftar: BAM saja; pengaturan admin: BAM + cabang
   return a;
 }
 

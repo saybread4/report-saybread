@@ -708,7 +708,7 @@ td.qc{background:var(--hl)!important;font-weight:700;color:#5b3a00}
           <div class="gf"><label for="rgNama">Nama lengkap</label><input id="rgNama" autocomplete="name"></div>
           <div class="gf"><label for="rgJab">Jabatan</label><select id="rgJab"><option value="">Pilih jabatan…</option><option value="KOORBAM">KOORBAM</option><option value="BAM">BAM</option><option value="BAS">BAS</option><option value="BASTR">BASTR</option></select></div>
           <div class="ap gate" id="rgAp"></div>
-          <div class="ghint" id="rgApHint">Pilih satu KOORBAM; BAM dan Branches Detail boleh lebih dari satu. KOORBAM / Branches Detail boleh dikosongkan.</div>
+          <div class="ghint" id="rgApHint">Pilih satu KOORBAM dan satu BAM; Branches Detail boleh lebih dari satu. KOORBAM / Branches Detail boleh dikosongkan.</div>
           <div class="gf"><label for="rgKontak">No. WhatsApp <span class="gopt">(opsional)</span></label><input id="rgKontak" inputmode="tel" autocomplete="tel" placeholder="Agar admin bisa menghubungi Anda"></div>
           <div class="gf pw"><label for="rgPw">Password</label><input id="rgPw" type="password" autocomplete="new-password"><button type="button" class="geye" data-for="rgPw" aria-label="Tampilkan password"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
           <div class="gf pw"><label for="rgPw2">Ulangi password</label><input id="rgPw2" type="password" autocomplete="new-password"><button type="button" class="geye" data-for="rgPw2" aria-label="Tampilkan password"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
@@ -1141,10 +1141,10 @@ function showPw(old,msg){
   focusSoon(old?'#pwNew':'#pwOld');
 }
 let RGP=null;
-function rgJabUI(){const m=apMode($('#rgJab').value);if(RGP)RGP.setMode(m);if(APH&&APH.length)$('#rgApHint').textContent=apHint(m)}
+function rgJabUI(){const m=apMode($('#rgJab').value,true);if(RGP)RGP.setMode(m);if(APH&&APH.length)$('#rgApHint').textContent=apHint(m,true)}
 async function showReg(){
   gView('reg');$('#rgMsg').textContent='';focusSoon('#rgNik');
-  if(!RGP)RGP=areaPicker($('#rgAp'));
+  if(!RGP)RGP=areaPicker($('#rgAp'),{single:true});
   try{
     RGP.setHier(await apLoad());rgJabUI();
     if(!APH.length)$('#rgApHint').textContent='Daftar area belum tersedia (data toko belum ada). Hubungi admin.';
@@ -1311,9 +1311,9 @@ async function refreshPending(){try{const j=await api('/api/auth/me');setPending
    Dipakai di form Daftar, Kelola Pengguna (tambah & ubah area), dan persetujuan pendaftaran. Server menghitung ulang area dari pilihan ini. */
 const apU=v=>String(v==null?'':v).trim().toUpperCase();
 document.addEventListener('click',e=>document.querySelectorAll('.ap .apf.open').forEach(f=>{if(!f.contains(e.target))f.classList.remove('open')}));
-function areaPicker(root,o){
+function areaPicker(root,o){   // o.single = true: KOORBAM dan BAM satu pilihan (form Daftar); tanpa itu hanya KOORBAM satu pilihan (pengaturan admin)
   const KEYS=[['k','KOORBAM',0],['b','BAM',1],['c','Branches Detail',2]];
-  const ONE=new Set(['k']);   // KOORBAM: satu pilihan saja; BAM dan Branches Detail boleh lebih dari satu
+  const ONE=new Set(o&&o.single?['k','b']:['k']);   // KOORBAM selalu satu pilihan; BAM satu pilihan hanya di form Daftar; Branches Detail boleh lebih dari satu
   let H=[];const S={k:new Map(),b:new Map(),c:new Map()},OPT={k:new Map(),b:new Map(),c:new Map()};
   const rowsFor=skip=>H.filter(r=>KEYS.every(([k,,i])=>k===skip||!S[k].size||S[k].has(apU(r[i]))));
   // Berjenjang dari atas: KOORBAM selalu menampilkan semua pilihan, BAM mengikuti KOORBAM, Branches Detail mengikuti KOORBAM dan BAM.
@@ -1357,8 +1357,8 @@ function areaPicker(root,o){
   });
   return{
     setHier(h){H=(h||[]).map(r=>[r[0]||'',r[1]||'',r[2]||'']);cascade();refresh()},
-    setMode(m){   // 'k' = hanya KOORBAM · 'bc' = BAM + Branches Detail · lainnya = ketiganya
-      VIS=new Set(m==='k'?['k']:m==='bc'?['b','c']:['k','b','c']);
+    setMode(m){   // 'k' = hanya KOORBAM · 'b' = hanya BAM · 'bc' = BAM + Branches Detail · lainnya = ketiganya
+      VIS=new Set(m==='k'?['k']:m==='b'?['b']:m==='bc'?['b','c']:['k','b','c']);
       KEYS.forEach(([k])=>{fld(k).style.display=VIS.has(k)?'':'none';if(!VIS.has(k))S[k].clear()});
       root.style.setProperty('--n',VIS.size);cascade();refresh()},
     set(sel){   // sel = {k:[],b:[],c:[]} (nama); nama yang tidak ada di data toko dibuang; dropdown yang disembunyikan diabaikan
@@ -1370,8 +1370,8 @@ function areaPicker(root,o){
     any,clear(){KEYS.forEach(([k])=>S[k].clear());cascade();refresh()},
   };
 }
-const apMode=j=>j==='KOORBAM'?'k':j==='BAM'?'bc':'all';   // jabatan KOORBAM memilih KOORBAM saja, BAM memilih BAM + Branches Detail
-const apHint=m=>m==='k'?'Pilih satu KOORBAM. BAM dan cabang di bawahnya otomatis ikut.':m==='bc'?'Pilih satu atau lebih BAM; Branches Detail boleh dipilih lebih dari satu. Dikosongkan = semua cabang pada BAM itu.':'Pilih satu KOORBAM; BAM dan Branches Detail boleh lebih dari satu. Pilihan saling terhubung. KOORBAM / Branches Detail boleh dikosongkan.';
+const apMode=(j,reg)=>j==='KOORBAM'?'k':j==='BAM'?(reg?'b':'bc'):'all';   // KOORBAM memilih KOORBAM saja; BAM memilih BAM saja di form Daftar, BAM + Branches Detail di pengaturan admin
+const apHint=(m,reg)=>reg?(m==='k'?'Pilih satu KOORBAM. BAM dan cabang di bawahnya otomatis ikut.':m==='b'?'Pilih satu BAM. KOORBAM dan cabangnya otomatis ikut.':'Pilih satu KOORBAM dan satu BAM; Branches Detail boleh lebih dari satu. Pilihan saling terhubung. KOORBAM / Branches Detail boleh dikosongkan.'):m==='k'?'Pilih satu KOORBAM. BAM dan cabang di bawahnya otomatis ikut.':m==='bc'?'Pilih satu atau lebih BAM; Branches Detail boleh dipilih lebih dari satu. Dikosongkan = semua cabang pada BAM itu.':'Pilih satu KOORBAM; BAM dan Branches Detail boleh lebih dari satu. Pilihan saling terhubung. KOORBAM / Branches Detail boleh dikosongkan.';
 let APH=null;   // daftar [koorbam, bam, cabang] untuk form Daftar (tanpa login)
 async function apLoad(){if(APH)return APH;const j=await api('/api/auth/area-options');APH=(j&&j.h)||[];return APH}
 
