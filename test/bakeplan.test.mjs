@@ -9,9 +9,9 @@ const m = /\/\*BAKEPLAN-START\*\/([\s\S]*?)\/\*BAKEPLAN-END\*\//.exec(html);
 assert.ok(m, 'blok BAKEPLAN tidak ditemukan di index.html');
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(m[1] + '\nthis.api={BKDEF,bkCalc,bkSplit,bkSchedule,bkGrid,bkItemTimes,bkNoProof,bkState,bkSlots,bkClock,bkMin};', ctx);
+vm.runInContext(m[1] + '\nthis.api={BKDEF,bkCalc,bkSplit,bkSchedule,bkGrid,bkLay,bkItemTimes,bkNoProof,bkState,bkSlots,bkClock,bkMin};', ctx);
 const plain = v => JSON.parse(JSON.stringify(v));   // objek dari vm punya prototipe berbeda; samakan dulu
-const { BKDEF, bkCalc, bkSplit, bkSchedule, bkGrid, bkItemTimes, bkNoProof, bkState, bkSlots, bkClock, bkMin } = ctx.api;
+const { BKDEF, bkCalc, bkSplit, bkSchedule, bkGrid, bkLay, bkItemTimes, bkNoProof, bkState, bkSlots, bkClock, bkMin } = ctx.api;
 
 // 10 item, 30 hari: item i terjual (100 - 10*i) pcs; item ke-10 tidak laku
 const mk = n => Array.from({ length: n }, (_, i) => ({ name: 'ITEM ' + String(i + 1).padStart(2, '0'), q: Math.max(0, 300 - 30 * i), rp: 1000, barp: 50, st: 5 }));
@@ -191,4 +191,25 @@ test('tabel gabungan: tiap item satu baris, tiap batch punya sel (null bila tida
   const polo = G.rows.find(r => r.x.name === 'POLO COKLAT').cells[0];
   assert.ok(polo.dots.includes('t') && polo.dots.includes('p') && polo.dots.includes('b') && polo.dots.includes('r'));
   assert.equal(polo.dots.filter(d => d === 'b').length, 1);        // bake 15 menit = satu titik
+});
+
+test('bkLay: tata letak kepala dengan colspan dan rowspan (dasar JPG / Excel / CSV)', () => {
+  // dua baris kepala seperti tabel utama: NO (rs2), PENJUALAN (cs2) di atas QPD, BA
+  const L = bkLay([[{ t: 'NO', rs: 2 }, { t: 'PENJUALAN', cs: 2 }, { t: 'STOCK', rs: 2 }], [{ t: 'QPD' }, { t: 'BA' }]]);
+  assert.equal(L.nc, 4);
+  assert.equal(L.nr, 2);
+  const at = t => plain(L.cells.find(x => x.t === t));
+  assert.deepEqual([at('NO').r, at('NO').c, at('NO').rs], [0, 0, 2]);
+  assert.deepEqual([at('PENJUALAN').r, at('PENJUALAN').c, at('PENJUALAN').cs], [0, 1, 2]);
+  assert.deepEqual([at('STOCK').r, at('STOCK').c], [0, 3]);
+  assert.deepEqual([at('QPD').r, at('QPD').c], [1, 1]);      // melewati kolom NO yang menjangkau 2 baris
+  assert.deepEqual([at('BA').r, at('BA').c], [1, 2]);
+  // tiga baris (kepala jadwal): dua sel rs3 di kiri, kelompok batch, lalu label jam di baris ketiga
+  const J = bkLay([[{ t: 'NO', rs: 3 }, { t: 'DESK', rs: 3 }, { t: 'B1', cs: 7 }], [{ t: 'QTY', rs: 2 }, { t: 'THAW', rs: 2 }, { t: 'JADWAL', cs: 5 }], [{ t: '6:30' }, { t: '6:45' }, { t: '7:00' }, { t: '7:15' }, { t: '7:30' }]]);
+  assert.equal(J.nc, 9);
+  const jt = t => plain(J.cells.find(x => x.t === t));
+  assert.deepEqual([jt('QTY').r, jt('QTY').c], [1, 2]);
+  assert.deepEqual([jt('JADWAL').r, jt('JADWAL').c], [1, 4]);
+  assert.deepEqual([jt('6:30').r, jt('6:30').c], [2, 4]);     // tepat di bawah JADWAL
+  assert.deepEqual([jt('7:30').r, jt('7:30').c], [2, 8]);
 });
