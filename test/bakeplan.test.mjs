@@ -213,3 +213,26 @@ test('bkLay: tata letak kepala dengan colspan dan rowspan (dasar JPG / Excel / C
   assert.deepEqual([jt('6:30').r, jt('6:30').c], [2, 4]);     // tepat di bawah JADWAL
   assert.deepEqual([jt('7:30').r, jt('7:30').c], [2, 8]);
 });
+
+test('item MODIS Tidak Aktif dengan stock 0 tidak ditampilkan (seperti halaman Stock)', () => {
+  const items = [
+    { name: 'AKTIF LAKU', q: 300, rp: 0, barp: 0, st: 10, md: 'RSBD', na: false },
+    { name: 'TIDAK AKTIF STOCK 0', q: 0, rp: 0, barp: 0, st: 0, md: 'Tidak Aktif', na: true },        // disembunyikan
+    { name: 'TIDAK AKTIF ADA STOCK', q: 0, rp: 0, barp: 0, st: 7, md: 'Tidak Aktif', na: true },      // tetap tampil (ada stock)
+    { name: 'AKTIF STOCK 0', q: 0, rp: 0, barp: 0, st: 0, md: 'RSBD', na: false },                    // aktif: tetap tampil
+    { name: 'TANPA INFO MODIS', q: 60, rp: 0, barp: 0, st: 0, md: '-', na: false },                    // hanya ada penjualan: tampil
+  ];
+  const R = bkCalc(items, 30, opt());
+  const names = plain(R.list.map(x => x.name));
+  assert.ok(!names.includes('TIDAK AKTIF STOCK 0'));
+  assert.ok(names.includes('TIDAK AKTIF ADA STOCK') && names.includes('AKTIF STOCK 0') && names.includes('TANPA INFO MODIS') && names.includes('AKTIF LAKU'));
+  assert.equal(R.N, 4);                                                                                // jumlah item tidak menghitung yang disembunyikan
+  assert.equal(R.list.find(x => x.name === 'TIDAK AKTIF ADA STOCK').md, 'Tidak Aktif');
+  assert.equal(R.list.find(x => x.name === 'AKTIF LAKU').md, 'RSBD');
+  // jumlah Pareto mengikuti item yang tampil: 30% dari 4 = 1
+  assert.equal(R.nPar, 1);
+  // item tanpa properti MODIS (data lama) tetap dihitung seperti biasa
+  const R2 = bkCalc([{ name: 'A', q: 30, rp: 0, barp: 0, st: 0 }], 30, opt());
+  assert.equal(R2.N, 1);
+  assert.equal(R2.list[0].md, '-');
+});
