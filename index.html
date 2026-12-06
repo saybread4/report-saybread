@@ -234,8 +234,10 @@ td.qc{background:var(--hl)!important;font-weight:700;color:#5b3a00}
 #bkPrint .bkm td.bd,#bkPrint .bkm th.bs{min-width:19px;width:19px}#bkPrint .bkm th.bs{font-size:6px;letter-spacing:-.2px}#bkPrint .d{width:9px;height:9px}
 #bkPrint .bkph{font-size:15px;margin:0 0 4px}#bkPrint .bkph small{display:block;font-size:9px;color:#555;font-weight:400;margin-top:1px}
 @media print{
+  /* html/body dinetralkan (body punya min-height:100vh di layar; itu yang membuat halaman 2 kosong) */
+  html.bkprint,body.bkprint{height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}
   body.bkprint>*:not(#bkPrint){display:none!important}
-  body.bkprint #bkPrint{display:block!important;padding:0;color:#111}
+  body.bkprint #bkPrint{display:block!important;padding:6mm;color:#111;box-sizing:content-box}
   body.bkprint,body.bkprint *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #bkPrint .tw{max-height:none!important;overflow:visible!important;box-shadow:none;border-radius:0;margin-top:5px}
   #bkPrint .mt th,#bkPrint .mt tfoot td,#bkPrint .mt .sc1,#bkPrint .mt .sc2{position:static!important}
@@ -2658,7 +2660,7 @@ function buildB(tg){
   BKS={tg,items:[...items.values()],hari:mc.hari,label:MONF[mc.b]+' '+mc.y};
   const L=(t,inp)=>`<label>${t}${inp}</label>`,num=(k,mn,mx,st)=>`<input data-k="${k}" type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${st}" value="${esc(BK[k])}">`;
   $('#bkOut').innerHTML=
-    `<div class="card bknp" style="margin-top:8px"><details class="bkd"${innerWidth>700?' open':''}><summary>Pengaturan Bake Plan <small style="font-weight:500;color:var(--mu)">· versi 10 (cetak 1 halaman)</small></summary><div class="bkg">`
+    `<div class="card bknp" style="margin-top:8px"><details class="bkd"${innerWidth>700?' open':''}><summary>Pengaturan Bake Plan <small style="font-weight:500;color:var(--mu)">· versi 11 (cetak tanpa header/footer)</small></summary><div class="bkg">`
     +L('Target QPD toko (pcs/hari)',`<input data-k="tq" type="number" inputmode="decimal" min="0" step="1" value="${esc(BK.tq)}" placeholder="Aktual" id="bkTq">`)
     +L('Buffer produksi (%)',num('buf',0,100,1))
     +L('Item Pareto (% dari jumlah item)',num('par',1,100,1))
@@ -2773,14 +2775,18 @@ function bkPrintGo(){
   // Memakai transform: scale (bukan CSS zoom): proporsional penuh, tidak terkena batas ukuran huruf minimum browser. Pembungkus diberi tinggi tetap setelah diskala.
   const sv=h.style.cssText;h.style.cssText='display:block;position:absolute;left:-99999px;top:0;width:max-content';
   const W=Math.max.apply(null,[...h.querySelectorAll('.bkm')].map(e=>e.offsetWidth).concat(1)),H=Math.max(h.offsetHeight,1);h.style.cssText=sv;
-  const z=Math.max(.3,Math.min(1,1040/W,690/H));
+  // Margin kertas 0 (menghilangkan judul/alamat/tanggal/nomor halaman yang ditambahkan browser); jarak tepi 6 mm dibuat sendiri (padding #bkPrint).
+  // Area isi A4: 1122 x 794 px - 2 x 23 px padding; dipakai 1060 x 730 (mendatar) atau 730 x 1060 (tegak) sebagai cadangan.
+  // Orientasi dipilih yang membuat tulisan paling besar (tegak hanya bila jelas lebih baik); isi boleh diperbesar sampai 1,5x bila tabelnya kecil.
+  const zf=(aw,ah)=>Math.min(1.5,aw/W,ah/H),zl=zf(1060,730),zp=zf(730,1060);
+  const orient=zp>zl*1.08?'portrait':'landscape',z=Math.max(.3,orient==='portrait'?zp:zl);
   let hs='',ps='';
-  if(z<1){ps='transform:scale('+z.toFixed(4)+');transform-origin:0 0;width:'+(100/z).toFixed(3)+'%';hs='height:'+Math.ceil(H*z)+'px;overflow:hidden'}
+  if(Math.abs(z-1)>.005){ps='transform:scale('+z.toFixed(4)+');transform-origin:0 0;width:'+(100/z).toFixed(3)+'%';hs='height:'+Math.ceil(H*z)+'px;overflow:hidden'}
   h.style.cssText=hs;pi.style.cssText=ps;
   const old=$('#bkPage');if(old)old.remove();
-  const st=document.createElement('style');st.id='bkPage';st.textContent='@page{size:A4 landscape;margin:8mm}';document.head.appendChild(st);
-  document.body.classList.add('bkprint');
-  const done=()=>{document.body.classList.remove('bkprint');h.innerHTML='';h.style.cssText='';st.remove();window.removeEventListener('afterprint',done)};
+  const st=document.createElement('style');st.id='bkPage';st.textContent='@page{size:A4 '+orient+';margin:0}';document.head.appendChild(st);
+  document.documentElement.classList.add('bkprint');document.body.classList.add('bkprint');
+  const done=()=>{document.documentElement.classList.remove('bkprint');document.body.classList.remove('bkprint');h.innerHTML='';h.style.cssText='';st.remove();window.removeEventListener('afterprint',done)};
   window.addEventListener('afterprint',done);
   let fired=false;const on=()=>{fired=true};
   window.addEventListener('beforeprint',on);
@@ -2788,11 +2794,11 @@ function bkPrintGo(){
     try{window.print()}catch(e){}
     setTimeout(()=>{
       window.removeEventListener('beforeprint',on);
-      if(!fired&&bkInFrame()){done();bkPrintWin(inner,hs,ps)}   // dialog cetak tidak muncul: kemungkinan diblokir frame tersemat
+      if(!fired&&bkInFrame()){done();bkPrintWin(inner,hs,ps,orient)}   // dialog cetak tidak muncul: kemungkinan diblokir frame tersemat
     },700);
   },60);
 }
-function bkPrintWin(inner,hs,ps){
+function bkPrintWin(inner,hs,ps,orient){
   const w=window.open('','_blank');
   if(!w){
     toast('Cetak diblokir oleh halaman tempat web ini ditanam. JPG diunduh sebagai gantinya: buka lalu cetak. Atau buka web lewat "Buka di tab baru", lalu klik Cetak.',8000);
@@ -2801,9 +2807,9 @@ function bkPrintWin(inner,hs,ps){
   const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n');
   w.document.open();
   w.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Bake Plan</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+'</style>'
-    +'<style>html,body{height:auto!important;overflow:auto!important;background:#fff!important;margin:0!important}body{padding:10px!important}#bkPrint{display:block!important}'
+    +'<style>html,body{height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important;margin:0!important;padding:0!important}#bkPrint{display:block!important;padding:6mm;box-sizing:content-box}'
     +'.bkbar{display:flex;gap:10px;align-items:center;margin:0 0 8px;font:12px system-ui,sans-serif;color:#555}.bkbar button{padding:6px 16px;border-radius:8px;border:0;background:#0f766e;color:#fff;font-weight:700;cursor:pointer}'
-    +'@page{size:A4 landscape;margin:8mm}</style></head><body class="bkprint"><div class="bkbar"><button id="bkGo" type="button">Cetak</button><span>Jika dialog cetak tidak muncul sendiri, klik Cetak atau tekan Ctrl+P.</span></div><div id="bkPrint" style="'+hs+'"><div class="bkpi" style="'+ps+'">'+inner+'</div></div></body></html>');
+    +'@page{size:A4 '+(orient||'landscape')+';margin:0}</style></head><body class="bkprint"><div class="bkbar"><button id="bkGo" type="button">Cetak</button><span>Jika dialog cetak tidak muncul sendiri, klik Cetak atau tekan Ctrl+P.</span></div><div id="bkPrint" style="'+hs+'"><div class="bkpi" style="'+ps+'">'+inner+'</div></div></body></html>');
   w.document.close();
   const go=w.document.getElementById('bkGo');if(go)go.onclick=()=>w.print();
   setTimeout(()=>{try{w.focus();w.print()}catch(e){}},600);
