@@ -2650,7 +2650,7 @@ function buildB(tg){
   BKS={tg,items:[...items.values()],hari:mc.hari,label:MONF[mc.b]+' '+mc.y};
   const L=(t,inp)=>`<label>${t}${inp}</label>`,num=(k,mn,mx,st)=>`<input data-k="${k}" type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${st}" value="${esc(BK[k])}">`;
   $('#bkOut').innerHTML=
-    `<div class="card bknp" style="margin-top:8px"><details class="bkd"${innerWidth>700?' open':''}><summary>Pengaturan Bake Plan <small style="font-weight:500;color:var(--mu)">· versi 7 (download sama dengan tampilan web)</small></summary><div class="bkg">`
+    `<div class="card bknp" style="margin-top:8px"><details class="bkd"${innerWidth>700?' open':''}><summary>Pengaturan Bake Plan <small style="font-weight:500;color:var(--mu)">· versi 8 (cetak + domain)</small></summary><div class="bkg">`
     +L('Target QPD toko (pcs/hari)',`<input data-k="tq" type="number" inputmode="decimal" min="0" step="1" value="${esc(BK.tq)}" placeholder="Aktual" id="bkTq">`)
     +L('Buffer produksi (%)',num('buf',0,100,1))
     +L('Item Pareto (% dari jumlah item)',num('par',1,100,1))
@@ -2746,24 +2746,54 @@ $('#bkOut').addEventListener('click',e=>{
   BK=Object.assign({},BKDEF);bkSave();const tg=target();if(tg&&M)buildB(tg);
 });
 
-/* cetak langsung dari web: isi Bake Plan (tabel gabungan lengkap dengan garis waktu) disalin ke #bkPrint, satu-satunya yang tampil
-   saat cetak. Kertas A4 mendatar; bila tabel lebih lebar dari kertas, otomatis diperkecil (zoom) agar muat satu halaman lebar. */
+/* cetak langsung dari web: isi Bake Plan disalin ke #bkPrint, satu-satunya yang tampil saat cetak (A4 mendatar, tabel lebar
+   otomatis diperkecil). Bila web ditanam di halaman lain (mis. Google Sites) dan browser memblokir window.print() dari frame itu,
+   dibuka jendela baru berisi hasil cetak (cetak otomatis / tombol Cetak / Ctrl+P); bila jendela baru juga diblokir, JPG diunduh. */
+const bkInFrame=()=>{try{return window.self!==window.top}catch(e){return true}};
 function bkPrint(){
   if(!BKCUR||!BKH)return;
-  const{o,S}=BKCUR,d=new Date(),p=n=>('0'+n).slice(-2);
+  ensureOrg().then(bkPrintGo);   // DOMAIN toko ikut tercetak
+}
+function bkPrintGo(){
+  const{o,S}=BKCUR,d=new Date(),p=n=>('0'+n).slice(-2),dm=bkDomain(S);
+  const inner=`<div class="bkph"><b>BAKE PLAN</b> · ${esc(S.tg.name)}<small>${dm?'Domain '+esc(dm)+' · ':''}${esc(S.label)} · ${S.hari} hari · target QPD ${nf(BKCUR.R.tgt,1)} + buffer ${nf(o.buf)}% · dicetak ${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}</small></div>`+BKH.cards+BKH.table+BKLEG+BKH.sched;
   let h=$('#bkPrint');if(!h){h=document.createElement('div');h.id='bkPrint';document.body.appendChild(h)}
-  h.style.zoom='';
-  h.innerHTML=`<div class="bkph"><b>BAKE PLAN</b> · ${esc(S.tg.name)}<small>${esc(S.label)} · ${S.hari} hari · target QPD ${nf(BKCUR.R.tgt,1)} + buffer ${nf(o.buf)}% · minimal Pareto ${nf(o.minP)} / Non Pareto ${nf(o.minN)} pcs · dicetak ${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}</small></div>`+BKH.cards+BKH.table+BKLEG+BKH.sched;
+  h.style.zoom='';h.innerHTML=inner;
   // ukur lebar tabel (di luar layar) lalu perkecil seperlunya
   const sv=h.style.cssText;h.style.cssText='display:block;position:absolute;left:-99999px;top:0;width:max-content';
   const w=Math.max.apply(null,[...h.querySelectorAll('.bkm,.bkrow')].map(e=>e.offsetWidth).concat(0));h.style.cssText=sv;
-  if(w>1040)h.style.zoom=Math.max(.5,1040/w).toFixed(3);   // tabel lebar diperkecil agar muat satu halaman
+  const zoom=w>1040?Math.max(.5,1040/w):1;
+  if(zoom<1)h.style.zoom=zoom.toFixed(3);   // tabel lebar diperkecil agar muat satu halaman
   const old=$('#bkPage');if(old)old.remove();
   const st=document.createElement('style');st.id='bkPage';st.textContent='@page{size:A4 landscape;margin:8mm}';document.head.appendChild(st);
   document.body.classList.add('bkprint');
   const done=()=>{document.body.classList.remove('bkprint');h.innerHTML='';h.style.zoom='';st.remove();window.removeEventListener('afterprint',done)};
   window.addEventListener('afterprint',done);
-  setTimeout(()=>window.print(),60);
+  let fired=false;const on=()=>{fired=true};
+  window.addEventListener('beforeprint',on);
+  setTimeout(()=>{
+    try{window.print()}catch(e){}
+    setTimeout(()=>{
+      window.removeEventListener('beforeprint',on);
+      if(!fired&&bkInFrame()){done();bkPrintWin(inner,zoom)}   // dialog cetak tidak muncul: kemungkinan diblokir frame tersemat
+    },700);
+  },60);
+}
+function bkPrintWin(inner,zoom){
+  const w=window.open('','_blank');
+  if(!w){
+    toast('Cetak diblokir oleh halaman tempat web ini ditanam. JPG diunduh sebagai gantinya: buka lalu cetak. Atau buka web lewat "Buka di tab baru", lalu klik Cetak.',8000);
+    bakeJpg();return;
+  }
+  const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n');
+  w.document.open();
+  w.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Bake Plan</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+'</style>'
+    +'<style>html,body{height:auto!important;overflow:auto!important;background:#fff!important;margin:0!important}body{padding:10px!important}#bkPrint{display:block!important;zoom:'+(zoom||1)+'}'
+    +'.bkbar{display:flex;gap:10px;align-items:center;margin:0 0 8px;font:12px system-ui,sans-serif;color:#555}.bkbar button{padding:6px 16px;border-radius:8px;border:0;background:#0f766e;color:#fff;font-weight:700;cursor:pointer}'
+    +'@page{size:A4 landscape;margin:8mm}</style></head><body class="bkprint"><div class="bkbar"><button id="bkGo" type="button">Cetak</button><span>Jika dialog cetak tidak muncul sendiri, klik Cetak atau tekan Ctrl+P.</span></div><div id="bkPrint">'+inner+'</div></body></html>');
+  w.document.close();
+  const go=w.document.getElementById('bkGo');if(go)go.onclick=()=>w.print();
+  setTimeout(()=>{try{w.focus();w.print()}catch(e){}},600);
 }
 $('#bPrint').onclick=bkPrint;
 
@@ -2807,9 +2837,11 @@ function bakeSpecs(){
     sched={head:[h1,h2,h3],rows:body,foot};
   }
   const t0=D.d.tk[S.tg.tk];
-  const info=[['TOKO',S.tg.name],['BULAN',S.label+' ('+S.hari+' hari)'],['PARETO',R.nPar+' dari '+R.N+' item'],['TARGET QPD',nf(R.tgt,1)+' + buffer '+nf(o.buf)+'%'],['MINIMAL',nf(o.minP)+' pcs Pareto / '+nf(o.minN)+' pcs Non Pareto']];
+  const info=[['TOKO',S.tg.name],['DOMAIN',bkDomain(S)||'-'],['BULAN',S.label+' ('+S.hari+' hari)'],['TARGET QPD',nf(R.tgt,1)+' + buffer '+nf(o.buf)+'%']];
   return{main,sched,info,base:'Bake_Plan_'+norm(t0[0])+'_'+stamp(),title:'Bake Plan',sub:S.tg.name};
 }
+/* domain toko dari sheet TOKO (ORG.m[kode][5]) */
+const bkDomain=S=>{const k=D.d.tk[S.tg.tk];return k?ogVal(k[0],5):''};
 const BKLEGT=[['t','Thaw'],['p','Proof'],['b','Bake'],['r','Ready / display']];
 
 async function bakeJpg(){
@@ -2968,7 +3000,7 @@ function bakeCsv(){
   if(sp.sched){L.push('');line(['ALOKASI BAKE','titik: T = thaw, P = proof, B = bake, R = ready / display']);dump(sp.sched)}
   saveBlob(new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv;charset=utf-8'}),sp.base+'.csv');
 }
-function dlBake(f){ if(!BKCUR)return; if(f==='csv')bakeCsv();else if(f==='xls')bakeXls();else bakeJpg() }
+function dlBake(f){ if(!BKCUR)return; ensureOrg().then(()=>{if(f==='csv')bakeCsv();else if(f==='xls')bakeXls();else bakeJpg()}) }   // ensureOrg: DOMAIN toko harus sudah termuat
 
 /* ================= PER TANGGAL (sheet SALES_TGL) =================
    Vektor harian: [stock, prod, qty, rp, margin, baq, barp] (+ jumlah toko pada Perform Cabang) */
