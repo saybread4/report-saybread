@@ -229,15 +229,15 @@ td.qc{background:var(--hl)!important;font-weight:700;color:#5b3a00}
 .bkm td.np{background:#1f2937!important}
 .bkm td.bd.hr{border-left:1px solid #dfe6e4}
 /* linimasa: satu bilah bersambung per item (thaw > proof > bake > ready), ujung membulat, gradasi halus, titik putih di slot bake */
-.g{display:block;height:12px;position:relative}
-.g-t{background:linear-gradient(180deg,#fadb82,#f0b93c)}.g-p{background:linear-gradient(180deg,#f8bccb,#ec8ea6)}.g-b{background:linear-gradient(180deg,#f0615f,#d73a40)}.g-r{background:linear-gradient(180deg,#52c595,#2a9d6e)}
-.g.s{margin-left:2px;border-top-left-radius:6px;border-bottom-left-radius:6px}.g.e{margin-right:2px;border-top-right-radius:6px;border-bottom-right-radius:6px}
-.g.f:not(.s){box-shadow:inset 1.5px 0 0 rgba(255,255,255,.92)}
-.g-b::after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#fff}
-.g.lg{display:inline-block;width:26px;height:10px;border-radius:5px;margin:0;vertical-align:middle}
+.tlb{display:block;height:12px;position:relative}
+.tlb-t{background:linear-gradient(180deg,#fadb82,#f0b93c)}.tlb-p{background:linear-gradient(180deg,#f8bccb,#ec8ea6)}.tlb-b{background:linear-gradient(180deg,#f0615f,#d73a40)}.tlb-r{background:linear-gradient(180deg,#52c595,#2a9d6e)}
+.tlb.s{margin-left:2px;border-top-left-radius:6px;border-bottom-left-radius:6px}.tlb.e{margin-right:2px;border-top-right-radius:6px;border-bottom-right-radius:6px}
+.tlb.f:not(.s){box-shadow:inset 1.5px 0 0 rgba(255,255,255,.92)}
+.tlb-b::after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#fff}
+.tlb.lg{display:inline-block;width:26px;height:10px;border-radius:5px;margin:0;vertical-align:middle}
 #bkPrint{display:none}
 #bkPrint .mt{font-size:8.5px;width:auto}#bkPrint .bkm .sc2{max-width:none;white-space:nowrap;width:auto}
-#bkPrint .bkm td.bd,#bkPrint .bkm th.bs{min-width:19px;width:19px}#bkPrint .bkm th.bs{font-size:6px;letter-spacing:-.2px}#bkPrint .g{height:10px}#bkPrint .g.s{margin-left:1px}#bkPrint .g.e{margin-right:1px}
+#bkPrint .bkm td.bd,#bkPrint .bkm th.bs{min-width:19px;width:19px}#bkPrint .bkm th.bs{font-size:6px;letter-spacing:-.2px}#bkPrint .tlb{height:10px}#bkPrint .tlb.s{margin-left:1px}#bkPrint .tlb.e{margin-right:1px}
 #bkPrint .bkph{font-size:15px;margin:0 0 4px}#bkPrint .bkph small{display:block;font-size:9px;color:#555;font-weight:400;margin-top:1px}
 @media print{
   /* html/body dinetralkan (body punya min-height:100vh di layar; itu yang membuat halaman 2 kosong) */
@@ -2687,7 +2687,7 @@ function buildB(tg){
   bkRes();
 }
 const BKCOL=['#0f766e','#1e6f9f','#7c5aa6','#b45f2b'];   // warna kepala tiap batch
-const BKLEG='<div class="bkl"><span><i class="g g-t lg"></i>Thaw</span><span><i class="g g-p lg"></i>Proof</span><span><i class="g g-b lg"></i>Bake</span><span><i class="g g-r lg"></i>Ready / display</span><span>Kotak gelap = tanpa proof</span></div>';
+const BKLEG='<div class="bkl"><span><i class="tlb tlb-t lg"></i>Thaw</span><span><i class="tlb tlb-p lg"></i>Proof</span><span><i class="tlb tlb-b lg"></i>Bake</span><span><i class="tlb tlb-r lg"></i>Ready / display</span><span>Kotak gelap = tanpa proof</span></div>';
 const bkRdy=B=>B.r1===B.r2?bkClock(B.r1):bkClock(B.r1)+'–'+bkClock(B.r2);
 /* tabel utama: item | penjualan | stock | RENCANA PRODUKSI / HARI (target + qty tiap batch) */
 function bkMainHtml(){
@@ -2711,7 +2711,7 @@ function bkBars(dots,sl){
     const hr=sl[k]%60===0?' hr':'';
     if(!d)return`<td class="bd${hr}"></td>`;
     const pv=dots[k-1],nx=dots[k+1];
-    return`<td class="bd${hr}"><i class="g g-${d}${pv?'':' s'}${nx?'':' e'}${pv!==d?' f':''}" title="${bkHM(sl[k])} · ${BKPH[d]}"></i></td>`;
+    return`<td class="bd${hr}"><i class="tlb tlb-${d}${pv?'':' s'}${nx?'':' e'}${pv!==d?' f':''}" title="${bkHM(sl[k])} · ${BKPH[d]}"></i></td>`;
   }).join('');
 }
 function bkSchedHtml(tl){
