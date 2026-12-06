@@ -225,13 +225,19 @@ td.qc{background:var(--hl)!important;font-weight:700;color:#5b3a00}
 .bkl{display:flex;flex-wrap:wrap;gap:12px;margin:8px 2px 0;font-size:10px;color:var(--mu);font-weight:600}
 .bkl span{display:inline-flex;align-items:center;gap:4px}
 .bkm th.bs{font-size:7.5px;padding:2px 0;min-width:23px;width:23px;font-weight:600;color:#fff}
-.bkm td.bd{padding:1px 0;text-align:center;min-width:23px;width:23px;border-left:1px solid #f1f3f5}
+.bkm td.bd{padding:1px 0;text-align:center;min-width:23px;width:23px;border-left:0;vertical-align:middle}
 .bkm td.np{background:#1f2937!important}
-.d{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:middle;border:1px solid transparent}
-.d-t{background:#f0d9a8;border-color:#c9a45a}.d-p{background:#f6c3c3;border-color:#d98b8b}.d-b{background:#d9422f;border-color:#a82c1c}.d-r{background:#3f9d77;border-color:#2c7a5a}
+.bkm td.bd.hr{border-left:1px solid #dfe6e4}
+/* linimasa: satu bilah bersambung per item (thaw > proof > bake > ready), ujung membulat, gradasi halus, titik putih di slot bake */
+.g{display:block;height:12px;position:relative}
+.g-t{background:linear-gradient(180deg,#fadb82,#f0b93c)}.g-p{background:linear-gradient(180deg,#f8bccb,#ec8ea6)}.g-b{background:linear-gradient(180deg,#f0615f,#d73a40)}.g-r{background:linear-gradient(180deg,#52c595,#2a9d6e)}
+.g.s{margin-left:2px;border-top-left-radius:6px;border-bottom-left-radius:6px}.g.e{margin-right:2px;border-top-right-radius:6px;border-bottom-right-radius:6px}
+.g.f:not(.s){box-shadow:inset 1.5px 0 0 rgba(255,255,255,.92)}
+.g-b::after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#fff}
+.g.lg{display:inline-block;width:26px;height:10px;border-radius:5px;margin:0;vertical-align:middle}
 #bkPrint{display:none}
 #bkPrint .mt{font-size:8.5px;width:auto}#bkPrint .bkm .sc2{max-width:none;white-space:nowrap;width:auto}
-#bkPrint .bkm td.bd,#bkPrint .bkm th.bs{min-width:19px;width:19px}#bkPrint .bkm th.bs{font-size:6px;letter-spacing:-.2px}#bkPrint .d{width:9px;height:9px}
+#bkPrint .bkm td.bd,#bkPrint .bkm th.bs{min-width:19px;width:19px}#bkPrint .bkm th.bs{font-size:6px;letter-spacing:-.2px}#bkPrint .g{height:10px}#bkPrint .g.s{margin-left:1px}#bkPrint .g.e{margin-right:1px}
 #bkPrint .bkph{font-size:15px;margin:0 0 4px}#bkPrint .bkph small{display:block;font-size:9px;color:#555;font-weight:400;margin-top:1px}
 @media print{
   /* html/body dinetralkan (body punya min-height:100vh di layar; itu yang membuat halaman 2 kosong) */
@@ -2660,7 +2666,7 @@ function buildB(tg){
   BKS={tg,items:[...items.values()],hari:mc.hari,label:MONF[mc.b]+' '+mc.y};
   const L=(t,inp)=>`<label>${t}${inp}</label>`,num=(k,mn,mx,st)=>`<input data-k="${k}" type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${st}" value="${esc(BK[k])}">`;
   $('#bkOut').innerHTML=
-    `<div class="card bknp" style="margin-top:8px"><details class="bkd"${innerWidth>700?' open':''}><summary>Pengaturan Bake Plan <small style="font-weight:500;color:var(--mu)">· versi 11 (cetak tanpa header/footer)</small></summary><div class="bkg">`
+    `<div class="card bknp" style="margin-top:8px"><details class="bkd"${innerWidth>700?' open':''}><summary>Pengaturan Bake Plan <small style="font-weight:500;color:var(--mu)">· versi 12 (linimasa bilah)</small></summary><div class="bkg">`
     +L('Target QPD toko (pcs/hari)',`<input data-k="tq" type="number" inputmode="decimal" min="0" step="1" value="${esc(BK.tq)}" placeholder="Aktual" id="bkTq">`)
     +L('Buffer produksi (%)',num('buf',0,100,1))
     +L('Item Pareto (% dari jumlah item)',num('par',1,100,1))
@@ -2681,7 +2687,7 @@ function buildB(tg){
   bkRes();
 }
 const BKCOL=['#0f766e','#1e6f9f','#7c5aa6','#b45f2b'];   // warna kepala tiap batch
-const BKLEG='<div class="bkl"><span><i class="d d-t"></i>Thaw</span><span><i class="d d-p"></i>Proof</span><span><i class="d d-b"></i>Bake</span><span><i class="d d-r"></i>Ready / display</span><span>Kotak gelap = tanpa proof</span></div>';
+const BKLEG='<div class="bkl"><span><i class="g g-t lg"></i>Thaw</span><span><i class="g g-p lg"></i>Proof</span><span><i class="g g-b lg"></i>Bake</span><span><i class="g g-r lg"></i>Ready / display</span><span>Kotak gelap = tanpa proof</span></div>';
 const bkRdy=B=>B.r1===B.r2?bkClock(B.r1):bkClock(B.r1)+'–'+bkClock(B.r2);
 /* tabel utama: item | penjualan | stock | RENCANA PRODUKSI / HARI (target + qty tiap batch) */
 function bkMainHtml(){
@@ -2698,6 +2704,16 @@ function bkMainHtml(){
 /* ALOKASI BAKE: satu tabel untuk semua batch. NO dan DESKRIPSI sekali di kiri; di kanan tiap batch punya blok
    QTY, THAW, PROOF, BAKE, READY + garis waktu. Baris = item yang diproduksi di salah satu batch.
    tl=false menyembunyikan garis waktu (hanya di layar; cetak dan download selalu lengkap) */
+const BKPH={t:'Thaw',p:'Proof',b:'Bake',r:'Ready / display'};
+/* sel linimasa satu baris: bilah bersambung (s = awal bilah, e = akhir bilah, f = awal fase), garis tipis di tiap jam penuh */
+function bkBars(dots,sl){
+  return dots.map((d,k)=>{
+    const hr=sl[k]%60===0?' hr':'';
+    if(!d)return`<td class="bd${hr}"></td>`;
+    const pv=dots[k-1],nx=dots[k+1];
+    return`<td class="bd${hr}"><i class="g g-${d}${pv?'':' s'}${nx?'':' e'}${pv!==d?' f':''}" title="${bkHM(sl[k])} · ${BKPH[d]}"></i></td>`;
+  }).join('');
+}
 function bkSchedHtml(tl){
   const{R,SC}=BKCUR,G=bkGrid(R,SC),hr=tl?3:2,rows=G.rows.filter(r=>r.cells.some(c=>c)),sp=G.bat.map(b=>5+(tl?b.sl.length:0));
   if(!rows.length)return'';
@@ -2712,9 +2728,9 @@ function bkSchedHtml(tl){
     let t=`<tr><td class="sc1">${n+1}</td><td class="sc2" title="${esc(r.x.name)}">${esc(r.x.name)}</td>`;
     r.cells.forEach((c,bi)=>{
       const b=G.bat[bi];
-      if(!c){t+=`<td class="r bl"></td><td class="tm"></td><td class="tm"></td><td class="tm"></td><td class="tm"></td>`+(tl?b.sl.map(()=>'<td class="bd"></td>').join(''):'');return}
+      if(!c){t+=`<td class="r bl"></td><td class="tm"></td><td class="tm"></td><td class="tm"></td><td class="tm"></td>`+(tl?b.sl.map(t=>`<td class="bd${t%60===0?' hr':''}"></td>`).join(''):'');return}
       t+=`<td class="r bq bl">${c.qty}</td><td class="tm">${bkClock(c.t.thaw)}</td>${c.t.proof===null?'<td class="np"></td>':`<td class="tm">${bkClock(c.t.proof)}</td>`}<td class="tm">${bkClock(c.t.bake)}</td><td class="tm">${bkClock(c.t.ready)}</td>`
-        +(tl?c.dots.map(d=>`<td class="bd">${d?`<i class="d d-${d}"></i>`:''}</td>`).join(''):'');
+        +(tl?bkBars(c.dots,b.sl):'');
     });
     return t+'</tr>';
   }).join('');
@@ -2817,7 +2833,9 @@ function bkPrintWin(inner,hs,ps,orient){
 $('#bPrint').onclick=bkPrint;
 
 /* ===== DOWNLOAD BAKE PLAN: JPG / Excel / CSV mengikuti tampilan web (tabel utama, keterangan, lalu ALOKASI BAKE) ===== */
-const BKDOT={t:['#f0d9a8','#c9a45a'],p:['#f6c3c3','#d98b8b'],b:['#d9422f','#a82c1c'],r:['#3f9d77','#2c7a5a']};
+/* palet linimasa: [0] warna isi (Excel), [1] warna teks gelap; BKGR = gradasi atas/bawah (JPG) */
+const BKDOT={t:['#f5c451','#b97f00'],p:['#f2a2b3','#c4506c'],b:['#e5484d','#c42a30'],r:['#34a874','#1d7a52']};
+const BKGR={t:['#fadb82','#f0b93c'],p:['#f8bccb','#ec8ea6'],b:['#f0615f','#d73a40'],r:['#52c595','#2a9d6e']};
 const BKCODE={t:'T',p:'P',b:'B',r:'R'};
 /* spesifikasi dua tabel (sama dengan layar). head = baris kepala (cs = colspan, rs = rowspan); rows/foot = sel:
    t teks, n angka asli, nf format Excel, al rata, bg/fg warna, b tebal, dot status titik, np kotak gelap, pill status, bl pemisah batch, cs gabung kolom */
@@ -2845,9 +2863,9 @@ function bakeSpecs(){
       const c=[{t:String(n+1),al:'c'},{t:r.x.name,al:'l'}];
       r.cells.forEach((q,bi)=>{
         const b=G.bat[bi];
-        if(!q){c.push({t:'',bl:1},{t:''},{t:''},{t:''},{t:''});b.sl.forEach(()=>c.push({t:''}));return}
+        if(!q){c.push({t:'',bl:1},{t:''},{t:''},{t:''},{t:''});b.sl.forEach(t=>c.push({t:'',slot:1,hr:t%60===0}));return}
         c.push({t:String(q.qty),n:q.qty,al:'c',b:1,bg:'#f0fdfa',bl:1},{t:bkClock(q.t.thaw),al:'c'},q.t.proof===null?{t:'',np:1}:{t:bkClock(q.t.proof),al:'c'},{t:bkClock(q.t.bake),al:'c'},{t:bkClock(q.t.ready),al:'c'});
-        q.dots.forEach(d=>c.push(d?{t:'',dot:d}:{t:''}));
+        q.dots.forEach((d,k)=>{const pv=q.dots[k-1],nx=q.dots[k+1],hr=b.sl[k]%60===0;c.push(d?{t:'',dot:d,ds:!pv,de:!nx,df:pv!==d,hr,slot:1}:{t:'',slot:1,hr})});
       });
       return c;
     });
@@ -2886,7 +2904,7 @@ async function bakeJpg(){
     T.H=T.HR.reduce((a,b)=>a+b,0);
   });
   let infoW=MG;sp.info.forEach(([l,v])=>{infoW+=me(l+' :','700 10px '+SYS)+6+me(v,FB)+26});
-  const legW=MG+BKLEGT.reduce((a,[,t])=>a+me(t)+34,0)+me('Kotak gelap = tanpa proof',FB)+20;
+  const legW=MG+BKLEGT.reduce((a,[,t])=>a+me(t)+48,0)+me('Kotak gelap = tanpa proof',FB)+20;
   const CW=Math.ceil(Math.max(640,infoW+MG,legW,...tabs.map(T=>T.tw+MG*2)));
   let CH=TOP+INFO+MG/2;
   tabs.forEach((T,i)=>{CH+=T.H+(T.rows.length+1)*RH+MG;if(i===0)CH+=RH+4;if(i===1)CH+=0});
@@ -2904,7 +2922,20 @@ async function bakeJpg(){
   cx.fillStyle='#f1f5f4';cx.fillRect(0,y,CW,INFO);
   {let x=MG;sp.info.forEach(([l,v])=>{cx.textAlign='left';cx.font='700 10px '+SYS;cx.fillStyle='#6b7280';cx.fillText(l+' :',x,y+INFO/2);x+=me(l+' :','700 10px '+SYS)+6;cx.font=FB;cx.fillStyle='#1f2937';cx.fillText(v,x,y+INFO/2);x+=me(v,FB)+26})}
   y+=INFO+MG/2;
-  const dot=(x,yy,k)=>{cx.beginPath();cx.arc(x,yy,5.2,0,Math.PI*2);cx.fillStyle=BKDOT[k][0];cx.fill();cx.lineWidth=1;cx.strokeStyle=BKDOT[k][1];cx.stroke()};
+  /* bilah linimasa: persegi panjang bersambung antar sel, ujung bilah membulat, gradasi atas-bawah, titik putih pada slot bake */
+  const barPath=(xa,xb,y0,hh,rl,rr)=>{cx.beginPath();cx.moveTo(xa+rl,y0);cx.lineTo(xb-rr,y0);if(rr)cx.arcTo(xb,y0,xb,y0+rr,rr);else cx.lineTo(xb,y0);
+    cx.lineTo(xb,y0+hh-rr);if(rr)cx.arcTo(xb,y0+hh,xb-rr,y0+hh,rr);else cx.lineTo(xb,y0+hh);
+    cx.lineTo(xa+rl,y0+hh);if(rl)cx.arcTo(xa,y0+hh,xa,y0+hh-rl,rl);else cx.lineTo(xa,y0+hh);
+    cx.lineTo(xa,y0+rl);if(rl)cx.arcTo(xa,y0,xa+rl,y0,rl);else cx.lineTo(xa,y0);cx.closePath()};
+  const bar=(x0,ry,w,x)=>{
+    const hh=12,y0=ry+(RH-hh)/2,rl=x.ds?6:0,rr=x.de?6:0,xa=x0+(x.ds?2:0),xb=x0+w-(x.de?2:0);
+    const g=cx.createLinearGradient(0,y0,0,y0+hh);g.addColorStop(0,BKGR[x.dot][0]);g.addColorStop(1,BKGR[x.dot][1]);
+    barPath(xa,xb,y0,hh,rl,rr);cx.fillStyle=g;cx.fill();
+    if(x.df&&!x.ds){cx.fillStyle='rgba(255,255,255,.92)';cx.fillRect(xa,y0,1.5,hh)}
+    if(x.dot==='b'){cx.beginPath();cx.arc(x0+w/2,ry+RH/2,2.2,0,Math.PI*2);cx.fillStyle='#fff';cx.fill()}
+  };
+  const swatch=(x,yy,k)=>{const g=cx.createLinearGradient(0,yy-5,0,yy+5);g.addColorStop(0,BKGR[k][0]);g.addColorStop(1,BKGR[k][1]);barPath(x,x+26,yy-5,10,5,5);cx.fillStyle=g;cx.fill();
+    if(k==='b'){cx.beginPath();cx.arc(x+13,yy,2,0,Math.PI*2);cx.fillStyle='#fff';cx.fill()}};
   const pill=(x,yy,w,hh,r)=>{cx.beginPath();cx.moveTo(x+r,yy);cx.arcTo(x+w,yy,x+w,yy+hh,r);cx.arcTo(x+w,yy+hh,x,yy+hh,r);cx.arcTo(x,yy+hh,x,yy,r);cx.arcTo(x,yy,x+w,yy,r);cx.closePath()};
   const drawTable=(T,y0)=>{
     const colX=[];{let a=MG;T.W.forEach(w=>{colX.push(a);a+=w})}
@@ -2923,7 +2954,7 @@ async function bakeJpg(){
         const cs=x.cs||1;let w=0;for(let k=0;k<cs;k++)w+=T.W[c+k];const x0=colX[c];
         cx.fillStyle=x.bg||(foot?'#f1f5f4':ri%2?'#f8fafb':'#fff');cx.fillRect(x0,ry,w,RH);
         if(x.np){cx.fillStyle='#1f2937';cx.fillRect(x0,ry,w,RH)}
-        else if(x.dot)dot(x0+w/2,ry+RH/2,x.dot);
+        else if(x.dot)bar(x0,ry,w,x);
         else if(x.pill){
           cx.font=FS;const pw=me(x.t,FS)+14;pill(x0+(w-pw)/2,ry+4,pw,RH-8,7);
           cx.fillStyle=x.pill==='p'?'#d7efe9':'#eef1f4';cx.fill();cx.fillStyle=x.pill==='p'?'#0f766e':'#64748b';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(x.t,x0+w/2,ry+RH/2+.5);
@@ -2933,7 +2964,8 @@ async function bakeJpg(){
           else if(x.al==='c'){cx.textAlign='center';cx.fillText(x.t,x0+w/2,ry+RH/2+.5)}
           else{cx.textAlign='left';cx.fillText(x.t,x0+PX,ry+RH/2+.5)}
         }
-        cx.fillStyle=x.bl?'#c8d3d0':'#eef1f0';cx.fillRect(x0,ry,x.bl?2:1,RH);
+        if(x.slot){if(x.hr){cx.fillStyle='#dfe6e4';cx.fillRect(x0,ry,1,RH)}}   // sel linimasa: tanpa garis tegak kecuali tiap jam penuh
+        else{cx.fillStyle=x.bl?'#c8d3d0':'#eef1f0';cx.fillRect(x0,ry,x.bl?2:1,RH)}
         c+=cs;
       });
       cx.fillStyle='#e3e8e6';cx.fillRect(MG,ry+RH-1,T.tw,1);
@@ -2949,7 +2981,7 @@ async function bakeJpg(){
   if(sp.sched){
     // keterangan warna titik + judul ALOKASI BAKE (seperti di web)
     let x=MG;cx.textBaseline='middle';cx.textAlign='left';
-    BKLEGT.forEach(([k,t])=>{dot(x+6,y+RH/2-2,k);cx.font='600 11px '+SYS;cx.fillStyle='#6b7280';cx.fillText(t,x+16,y+RH/2-2);x+=me(t,'600 11px '+SYS)+34});
+    BKLEGT.forEach(([k,t])=>{swatch(x,y+RH/2-2,k);cx.font='600 11px '+SYS;cx.fillStyle='#6b7280';cx.fillText(t,x+34,y+RH/2-2);x+=me(t,'600 11px '+SYS)+48});
     cx.font='600 11px '+SYS;cx.fillStyle='#6b7280';cx.fillText('Kotak gelap = tanpa proof',x,y+RH/2-2);
     y+=RH+4;
     cx.font='700 13px '+SYS;cx.fillStyle='#1f2937';cx.textAlign='left';cx.fillText('ALOKASI BAKE',MG,y+10);
@@ -2970,11 +3002,11 @@ function bakeXls(){
   R.push(row([cell(sp.title,{bg:'#1F2937',fg:'#FFFFFF',b:1,sz:14,bd:0,txt:1},nc-1)],26));
   R.push(row([cell(sp.sub,{bg:'#334155',fg:'#E2E8F0',bd:0,txt:1},nc-1)],18));
   R.push(row([cell(sp.info.map(x=>x[0]+': '+x[1]).join('     ·     '),{bg:'#F1F5F4',fg:'#1F2937',b:1,bd:0,txt:1},nc-1)],20));
-  const XD={t:'#B8892B',p:'#D98B8B',b:'#D9422F',r:'#2C7A5A'};
+  const XD={t:BKDOT.t[0].toUpperCase(),p:BKDOT.p[0].toUpperCase(),b:BKDOT.b[0].toUpperCase(),r:BKDOT.r[0].toUpperCase()};
   tabs.forEach((T,ti)=>{
     R.push(row([],8));
     if(ti===1){
-      R.push(row(BKLEGT.map(([k,t])=>cell('● '+t,{fg:XD[k],b:1,bd:0,txt:1},1)).concat([cell('Kotak gelap = tanpa proof',{fg:'#6B7280',bd:0,txt:1},3)]),18));
+      R.push(row(BKLEGT.map(([k,t])=>cell('■ '+t,{fg:XD[k],b:1,bd:0,txt:1},1)).concat([cell('Kotak gelap = tanpa proof',{fg:'#6B7280',bd:0,txt:1},3)]),18));
       R.push(row([cell('ALOKASI BAKE',{b:1,sz:12,bd:0,txt:1},3)],22));
     }
     const two=T.head.some(r=>r.some(h=>h.rs===1&&/\n/.test(h.t)));
@@ -2991,7 +3023,8 @@ function bakeXls(){
       let c=0;const out=[];
       r.forEach(x=>{
         const s=x.cs||1,bg=x.bg?x.bg.toUpperCase():foot?'#F1F5F4':ri%2?'#F8FAFB':null;
-        if(x.dot)out.push(cell('●',{fg:BKDOT[x.dot][1].toUpperCase(),b:1,al:'c',sz:14,bg,txt:1}));
+        if(x.dot)out.push(x.dot==='b'?cell('●',{bg:BKDOT.b[0].toUpperCase(),fg:'#FFFFFF',al:'c',sz:8,bdc:'#FFFFFF',bds:'TB',bdw:2,txt:1}):cell('',{bg:BKDOT[x.dot][0].toUpperCase(),bdc:'#FFFFFF',bds:'TB',bdw:2,txt:1}));   // sel diwarnai = bilah linimasa bersambung
+        else if(x.slot)out.push(cell('',{bg,bdc:'#FFFFFF',bds:'TB',bdw:2,txt:1}));
         else if(x.np)out.push(cell('',{bg:'#1F2937',txt:1}));
         else if(x.pill)out.push(cell(x.t,{fg:x.pill==='p'?'#0F766E':'#64748B',b:1,al:'c',bg:x.pill==='p'?'#D7EFE9':'#EEF1F4',txt:1}));
         else out.push(cell(x.t,{bg,fg:x.fg?x.fg.toUpperCase():null,b:(x.b||foot)?1:0,al:x.al||'l',n:x.n,nf:x.nf,txt:x.n===undefined}));
@@ -4541,7 +4574,7 @@ const xe=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&
 function XBook(){
   const reg=new Map(),defs=[],sheets=[];
   const NF={i:'#,##0;-#,##0;\\-',d:'#,##0.0;-#,##0.0;\\-'};
-  const sid=o=>{const k=[o.bg||'',o.fg||'',o.b?1:0,o.al||'l',o.nf||'',o.wrap?1:0,o.sz||10,o.bd===0?0:1].join('|');let id=reg.get(k);if(!id){id='s'+reg.size;reg.set(k,id);defs.push([id,o])}return id};
+  const sid=o=>{const k=[o.bg||'',o.fg||'',o.b?1:0,o.al||'l',o.nf||'',o.wrap?1:0,o.sz||10,o.bd===0?0:1,o.bdc||'',o.bds||'',o.bdw||''].join('|');let id=reg.get(k);if(!id){id='s'+reg.size;reg.set(k,id);defs.push([id,o])}return id};
   const cell=(v,o,mg,md,ix)=>{
     o=o||{};let ty='String',val=v==null?'':v,nf=o.nf,m;
     if(o.n!==undefined&&o.n!==null&&isFinite(o.n)){ty='Number';val=o.n;nf=nf||NF.i}   // o.n = angka asli (display tetap dibulatkan lewat NumberFormat)
@@ -4601,7 +4634,7 @@ function XBook(){
   };
   const styles=()=>'<Styles><Style ss:ID="Default" ss:Name="Normal"><Alignment ss:Vertical="Center"/><Font ss:FontName="Calibri" ss:Size="10"/></Style>'
     +defs.map(([id,o])=>'<Style ss:ID="'+id+'"><Alignment ss:Horizontal="'+({l:'Left',c:'Center',r:'Right'}[o.al||'l'])+'" ss:Vertical="Center"'+(o.wrap?' ss:WrapText="1"':'')+'/>'
-      +(o.bd===0?'':'<Borders>'+['Left','Right','Top','Bottom'].map(s=>'<Border ss:Position="'+s+'" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#D5DCE0"/>').join('')+'</Borders>')
+      +(o.bd===0?'':'<Borders>'+['Left','Right','Top','Bottom'].filter(s=>!o.bds||o.bds.indexOf(s[0])>-1).map(s=>'<Border ss:Position="'+s+'" ss:LineStyle="Continuous" ss:Weight="'+(o.bdw||1)+'" ss:Color="'+(o.bdc||'#D5DCE0')+'"/>').join('')+'</Borders>')
       +'<Font ss:FontName="Calibri" ss:Size="'+(o.sz||10)+'"'+(o.b?' ss:Bold="1"':'')+' ss:Color="'+(o.fg||'#1F2937')+'"/>'
       +(o.bg?'<Interior ss:Color="'+o.bg+'" ss:Pattern="Solid"/>':'')+(o.nf?'<NumberFormat ss:Format="'+xe(o.nf)+'"/>':'')+'</Style>').join('')+'</Styles>';
   /* lembar bebas: R = baris (hasil row/cell), W = lebar kolom dalam jumlah karakter */
