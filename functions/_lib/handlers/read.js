@@ -336,11 +336,14 @@ export const readHandlers = {
     async run({ db, user }) {
       const [d, toko] = await Promise.all([stockDictionaries(db, user), tokoScoped(db, user)]);
       const srows = storeRows(d, toko);
-      const st = (await db.query('SELECT MAX(created_at) AS u, MAX(tanggal) AS t FROM stock'))[0] || {};
+      // MAX(created_at) tidak punya index -> memindai seluruh tabel stock (~400 RU sekali jalan). Hanya dibaca bila data_updates kosong;
+      // MAX(tanggal) memakai index idx_stock_tanggal sehingga murah.
+      const lu = await lastUpdated(db);
+      const st = (await db.query(lu ? 'SELECT MAX(tanggal) AS t FROM stock' : 'SELECT MAX(created_at) AS u, MAX(tanggal) AS t FROM stock'))[0] || {};
       const last = await stockLastMap(db);
       const sb = await salesBulan(db);
       return {
-        updated: jakarta((await lastUpdated(db)) || st.u),
+        updated: jakarta(lu || st.u),
         tgl: stockTglLabel(last ? [...last.values()] : [], dmy(ymd(st.t))),
         d,
         srows,
