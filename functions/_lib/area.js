@@ -11,7 +11,9 @@ import { HttpError } from './http.js';
 
 export const upper = (v) => String(v == null ? '' : v).trim().toUpperCase();
 const uniq = (a) => [...new Set(a)];
-const list = (x) => (Array.isArray(x) ? x : []).map((v) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 500);
+// Nama dipakai persis seperti di tabel toko (hanya dipangkas di ujung): spasi ganda di tengah JANGAN dirapikan, kalau tidak nama
+// tidak cocok lagi dengan tabel toko (pilihan hilang saat disimpan) dan dengan pembatas SQL UPPER(TRIM(branches_detail)).
+const list = (x) => (Array.isArray(x) ? x : []).map((v) => String(v == null ? '' : v).trim()).filter(Boolean).slice(0, 500);
 
 // Hierarki dari tabel toko: [{ k, b, c }] (nama asli, tanpa duplikat). k kosong = toko belum punya KOORBAM.
 // Bila kolom koorbam belum ada, semua k kosong (KOORBAM tidak bisa dipilih, BAM & CABANG tetap jalan).
