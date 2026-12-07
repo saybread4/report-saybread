@@ -439,3 +439,31 @@ test('getrankcab: a[3] = satu kelompok -> hanya kelompok itu, isinya sama dengan
   assert.deepEqual(Object.keys(bam).filter((k) => k === 'bam' || k === 'cab'), ['bam']);
   await assert.rejects(handlers.getrankcab.run({ db, user: { jabatan: 'BAS', bam_scope: ['BAM A'] } }, [[], '', false, 'bam']), /akses/);   // BAM tetap dibatasi jabatan
 });
+
+// ---- Tahap 1p: baris mv_stock_idx hanya angka; teks dari kamus mv_stock_dict; filter area lewat daftar kode (bukan regex per baris) ----
+test('Stock (kamus): baris tanpa teks + mv_stock_dict menghasilkan kamus & baris yang sama, dan area BAM tidak bocor', async () => {
+  const db = sqliteDb((raw) => {
+    raw.exec('CREATE TABLE IF NOT EXISTS mv_stock_last (kode TEXT, tgl TEXT); CREATE TABLE IF NOT EXISTS mv_stock_dict (dim TEXT, k INT, v TEXT);');
+    ins(raw, 'toko', [
+      { kode: 'G020', store: 'YOGYAKARTA', branches_detail: 'YOGYA', bam: 'BAM A', bas: 'ANI', bastr: 'BUDI', am: 'CICI', as: 'DEDE' },
+      { kode: 'G107', store: 'PARUNG', branches_detail: 'BOGOR', bam: 'BAM B', bas: 'ZAKI', bastr: '', am: 'EKA', as: '' },
+    ]);
+    ins(raw, 'mv_stock_last', [{ kode: 'G020', tgl: '2026-12-01' }, { kode: 'G107', tgl: '2026-12-01' }]);
+    const row = (kode, i, qty) => ({ kode, qty, qpd: 1.5, i_cab: i, i_bas: i, i_as: i, i_tk: i, i_ds: 10 + i, i_jn: 1, i_md: 2 });   // teks sengaja NULL
+    ins(raw, 'mv_stock_idx', [row('G020', 1, 5), row('G107', 2, 7)]);
+    const d = (dim, k, v) => ({ dim, k, v });
+    ins(raw, 'mv_stock_dict', [
+      d('cab', 1, 'YOGYA'), d('cab', 2, 'BOGOR'), d('bas', 1, 'ANI'), d('bas', 2, 'ZAKI'), d('as', 1, 'DEDE'), d('as', 2, ''),
+      d('tk', 1, JSON.stringify(['G020', 'YOGYAKARTA', 'CICI', 'BUDI'])), d('tk', 2, JSON.stringify(['G107', 'PARUNG', 'EKA', ''])),
+      d('ds', 11, 'ROTI A'), d('ds', 12, 'ROTI B'), d('jn', 1, 'DOUGH'), d('md', 2, 'RSBD'),
+    ]);
+  });
+  const p = await handlers.getmeta.run({ db, user: users.pusat });
+  assert.deepEqual(p.d.cab, ['YOGYA', 'BOGOR']); assert.deepEqual(p.d.ds, ['ROTI A', 'ROTI B']);
+  assert.deepEqual(p.d.tk[1], ['G107', 'PARUNG', 'EKA', '']); assert.deepEqual(p.d.md, ['RSBD']);
+  assert.deepEqual((await handlers.getrows.run({ db, user: users.pusat })).toJSON(), [[0, 0, 0, 0, 0, 0, 5, 1.5, 0], [1, 1, 1, 1, 1, 0, 7, 1.5, 0]]);
+  const a = await handlers.getmeta.run({ db, user: users.bamA });
+  assert.deepEqual(a.d.cab, ['YOGYA']); assert.deepEqual(a.d.ds, ['ROTI A']); assert.equal(a.d.tk.length, 1);
+  assert.deepEqual((await handlers.getrows.run({ db, user: users.bamA })).toJSON(), [[0, 0, 0, 0, 0, 0, 5, 1.5, 0]]);
+  assert.ok(db.log.every((q) => !/REGEXP_REPLACE/.test(q) || !/FROM mv_stock_idx/.test(q)), 'tidak ada regex per baris di mv_stock_idx');
+});

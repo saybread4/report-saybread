@@ -439,3 +439,9 @@ CREATE TABLE IF NOT EXISTS read_cache (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (k, part)
 );
+
+-- Kamus teks Stock (tahap 1q): mv_stock_idx hanya menyimpan angka; teks toko/item/cabang disimpan sekali di sini. Dibangun otomatis oleh Perbarui Dashboard (langkah stock).
+CREATE TABLE IF NOT EXISTS mv_stock_dict (
+  dim VARCHAR(4) NOT NULL, k INT NOT NULL, v VARCHAR(1000),
+  PRIMARY KEY (dim, k)
+);

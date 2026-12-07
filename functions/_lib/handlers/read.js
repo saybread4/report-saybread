@@ -106,15 +106,52 @@ const parseTk = (tk) => {
 // Memindai seluruh mv_stock_idx (~195 ribu baris) DUA kali (getmeta + getrows) setiap cache habis -- yaitu tepat setelah \"Perbarui Dashboard\" --
 // memakai banyak CPU/memori Worker dan puluhan subrequest, sehingga Cloudflare menjawab HTTP 503. Jalur cepat ini hanya mengirim ratusan
 // baris kamus + satu teks JSON per halaman; jalur lama (stockEach) tetap ada sebagai cadangan bila SQL-nya ditolak database.
-function stockScope(user) {
+// Filter area untuk mv_stock_idx. Dulu: NORM(kode) IN (SELECT NORM(...) FROM toko ...) = REGEXP_REPLACE di ~195 ribu baris, tiap query (CPU mahal).
+// Sekarang: daftar kode toko yang diizinkan dihitung di Worker dari mv_stock_last (satu baris per toko) lalu dipakai sebagai kode IN (...) (indeks).
+// Bila mv_stock_last belum ada / kosong, kembali ke cara lama.
+async function stockScope(db, user) {
   if (isPusat(user)) return { sql: '1=1', params: [] };
+  try {
+    const [last, ok] = await Promise.all([db.query('SELECT kode FROM mv_stock_last'), allowedNorm(db, user)]);
+    if (last.length && ok !== null) {
+      const kodes = last.map((r) => String(r.kode)).filter((k) => ok.has(norm(k)));
+      if (!kodes.length) return { sql: '1=0', params: [] };
+      return { sql: `kode IN (${kodes.map(() => '?').join(',')})`, params: kodes };
+    }
+  } catch (e) { /* cara lama */ }
   const w = bamWhere(user, 'x.bam');
   return { sql: `${NORM('kode')} IN (SELECT ${NORM('x.kode')} FROM toko x WHERE ${w.sql})`, params: w.params };
 }
 
+// Kamus teks hasil refresh (mv_stock_dict): dim -> Map(k -> teks). null bila tabel belum ada / kosong (sebelum refresh stock pertama dengan versi ini).
+async function stockDict(db) {
+  try {
+    const rs = await db.query('SELECT dim, k, v FROM mv_stock_dict');
+    if (!rs.length) return null;
+    const m = {};
+    for (const [name] of DIM) m[name] = new Map();
+    for (const r of rs) if (m[r.dim]) m[r.dim].set(num(r.k), r.v);
+    return m;
+  } catch (e) { return null; }
+}
+
 // { cab: [{k, v}...], ... } urut k naik. k = indeks asli (hash), v = nilai pertama. Dibaca per halaman (driver memotong 10.000 baris tanpa galat).
 async function stockKeys(db, user) {
-  const sc = stockScope(user), out = {};
+  const sc = await stockScope(db, user), out = {};
+  const dict = await stockDict(db);
+  if (dict) {
+    // Jalur kamus: 2 pemindaian kolom angka saja (dulu 7 GROUP BY dengan teks). Baris tidak lagi menyimpan teks.
+    const g1 = await queryAll(db, `SELECT i_cab, i_bas, i_as, i_tk FROM mv_stock_idx WHERE ${sc.sql} GROUP BY i_cab, i_bas, i_as, i_tk`, sc.params, 'i_tk, i_cab, i_bas, i_as');
+    const g2 = await queryAll(db, `SELECT i_ds, i_jn, i_md FROM mv_stock_idx WHERE ${sc.sql} GROUP BY i_ds, i_jn, i_md`, sc.params, 'i_ds, i_jn, i_md');
+    const used = {};
+    for (const [name] of DIM) used[name] = new Set();
+    for (const r of g1) { used.cab.add(num(r.i_cab)); used.bas.add(num(r.i_bas)); used.as.add(num(r.i_as)); used.tk.add(num(r.i_tk)); }
+    for (const r of g2) { used.ds.add(num(r.i_ds)); used.jn.add(num(r.i_jn)); used.md.add(num(r.i_md)); }
+    for (const [name] of DIM) {
+      out[name] = [...used[name]].sort((x, y) => x - y).map((k) => { const v = dict[name].get(k); return { k, v: v == null ? '' : v }; });
+    }
+    return out;
+  }
   for (const [name, col, icol] of DIM) {
     const v = name === 'tk' ? 'MIN(CAST(tk AS CHAR))' : `MIN(${col})`;
     out[name] = await queryAll(db, `SELECT ${icol} AS k, ${v} AS v FROM mv_stock_idx WHERE ${sc.sql} GROUP BY ${icol}`, sc.params, 'k');
@@ -171,7 +208,7 @@ async function stockNumericRowsSlow(db, user) {
 async function stockNumericRowsFast(db, user) {
   const keys = await stockKeys(db, user), map = {};
   for (const [name] of DIM) map[name] = new Map(keys[name].map((r, i) => [num(r.k), i]));
-  const sc = stockScope(user), COLS = 'qty, qpd, i_cab, i_bas, i_as, i_tk, i_ds, i_jn, i_md';
+  const sc = await stockScope(db, user), COLS = 'qty, qpd, i_cab, i_bas, i_as, i_tk, i_ds, i_jn, i_md';
   const pieces = [];
   let last = -1, fast = true;
   for (let off = 0; ; off += PAGE) {

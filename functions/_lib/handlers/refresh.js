@@ -23,6 +23,11 @@ const STOCK_FROM = `DATE_SUB((SELECT MAX(tanggal) FROM stock), INTERVAL ${STOCK_
 export const STOCK_LAST_DDL = 'CREATE TABLE IF NOT EXISTS mv_stock_last (kode VARCHAR(50) NOT NULL, tgl DATE NOT NULL, PRIMARY KEY (kode))';
 // Satu baris per toko: tanggal stock terbaru toko itu di dalam jendela. Dibangun sekali per refresh, dipakai kedelapan bagian + halaman baca.
 export const STOCK_LAST_SQL = `INSERT INTO mv_stock_last (kode, tgl) SELECT kode, MAX(tanggal) FROM stock WHERE tanggal >= ${STOCK_FROM} GROUP BY kode`;
+const STORE_SRC = `(SELECT lt.kode AS kode, ${NZ('t.branches_detail')} AS cab, ${NZ('t.bas')} AS bas, ${NZ('t.`as`')} AS as_,
+    JSON_ARRAY(lt.kode, ${NZ('t.store')}, ${NZ('t.am')}, ${NZ('t.bastr')}) AS tk,
+    CONCAT_WS('|', lt.kode, ${NZ('t.store')}, ${NZ('t.am')}, ${NZ('t.bastr')}) AS tk_key
+  FROM mv_stock_last lt LEFT JOIN toko t ON ${NORMSQL('t.kode')} = ${NORMSQL('lt.kode')})`;
+export const STOCK_DICT_DDL = 'CREATE TABLE IF NOT EXISTS mv_stock_dict (dim VARCHAR(4) NOT NULL, k INT NOT NULL, v VARCHAR(1000), PRIMARY KEY (dim, k))';
 const STOCK_BUCKETS = 8; // langkah stock dibagi 8 agar query tidak memakan memori TiDB terlalu besar
 
 // Langkah 4 dan 5 dikerjakan per bulan (mi) DAN per bagian kode, supaya satu transaksi tidak terlalu besar.
@@ -75,8 +80,33 @@ export const SQL = {
   monRows: monSql('mv_mon_rows', 'closing', HAVING_NONZERO),
   monSame: monSql('mv_mon_same', 'tgl_yang_sama', ''),
 
-  stockIdx: (bucket) => `INSERT INTO mv_stock_idx (kode, deskripsi, cab, bas, as_, tk, tk_key, jn, qty, qpd, md, i_cab, i_bas, i_as, i_tk, i_ds, i_jn, i_md)
-    SELECT b.kode, b.deskripsi, b.cab, b.bas, b.as_, b.tk, b.tk_key, b.jn, b.qty, b.qpd, b.md,
+  // Kamus teks per dimensi (dim, k = indeks hash yang sama dengan i_*, v = teks). Sumbernya tabel kecil (mv_stock_last, toko, modis) + satu pemindaian item/jenis.
+  stockDict: [
+    `INSERT INTO mv_stock_dict (dim, k, v)
+     SELECT u.d, u.k, MIN(u.v) FROM (
+       SELECT 'cab' AS d, MOD(CRC32(COALESCE(x.cab, '')), 2000000000) AS k, x.cab AS v FROM ${STORE_SRC} x
+       UNION ALL SELECT 'bas', MOD(CRC32(COALESCE(x.bas, '')), 2000000000), x.bas FROM ${STORE_SRC} x
+       UNION ALL SELECT 'as', MOD(CRC32(COALESCE(x.as_, '')), 2000000000), x.as_ FROM ${STORE_SRC} x
+       UNION ALL SELECT 'tk', MOD(CRC32(COALESCE(x.tk_key, '')), 2000000000), CAST(x.tk AS CHAR) FROM ${STORE_SRC} x
+     ) u GROUP BY u.d, u.k`,
+    `INSERT INTO mv_stock_dict (dim, k, v)
+     SELECT 'ds', y.k, MIN(y.v) FROM (
+       SELECT z.v AS v, MOD(CRC32(COALESCE(z.v, '')), 2000000000) AS k FROM (SELECT DISTINCT TRIM(st.deskripsi) AS v FROM mv_stock_last lt JOIN stock st ON st.kode = lt.kode AND st.tanggal = lt.tgl) z
+     ) y GROUP BY y.k`,
+    `INSERT INTO mv_stock_dict (dim, k, v)
+     SELECT 'jn', y.k, MIN(y.v) FROM (
+       SELECT z.v AS v, MOD(CRC32(COALESCE(z.v, '')), 2000000000) AS k FROM (SELECT DISTINCT COALESCE(st.jenis, '') AS v FROM mv_stock_last lt JOIN stock st ON st.kode = lt.kode AND st.tanggal = lt.tgl) z
+     ) y GROUP BY y.k`,
+    `INSERT INTO mv_stock_dict (dim, k, v)
+     SELECT 'md', y.k, MIN(y.v) FROM (
+       SELECT z.v AS v, MOD(CRC32(COALESCE(z.v, '')), 2000000000) AS k FROM (SELECT modis AS v FROM modis WHERE ${NZ('modis')} <> '' UNION SELECT 'Tidak Aktif') z
+     ) y GROUP BY y.k`,
+  ],
+
+  // Hanya ANGKA yang ditulis (kode, qty, qpd, 7 indeks). Teks (toko, item, cabang, ...) tidak diulang di ~195 ribu baris; disimpan sekali di mv_stock_dict.
+  // Kolom teks lama tetap ada di tabel tetapi dibiarkan NULL (tidak perlu ALTER TABLE).
+  stockIdx: (bucket) => `INSERT INTO mv_stock_idx (kode, qty, qpd, i_cab, i_bas, i_as, i_tk, i_ds, i_jn, i_md)
+    SELECT b.kode, b.qty, b.qpd,
            MOD(CRC32(COALESCE(b.cab, '')), 2000000000),
            MOD(CRC32(COALESCE(b.bas, '')), 2000000000),
            MOD(CRC32(COALESCE(b.as_, '')), 2000000000),
@@ -249,6 +279,9 @@ export async function refreshStep(db, step, sub = 0, force = false) {
       await db.exec('TRUNCATE TABLE mv_stock_last');
       await db.exec(STOCK_LAST_SQL);
       await db.exec(`TRUNCATE TABLE ${TABLES[step]}`);
+      await db.exec(STOCK_DICT_DDL);                         // kamus teks: dibangun sekali per refresh stock (tabel kecil)
+      await db.exec('TRUNCATE TABLE mv_stock_dict');
+      for (const q of SQL.stockDict) await db.exec(q);
     }
     if (sub >= STOCK_BUCKETS) return { next: null, total: STOCK_BUCKETS };
     await db.exec(SQL.stockIdx(sub));

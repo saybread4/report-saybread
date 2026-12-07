@@ -1,5 +1,14 @@
 # Dashboard — pindah ke TiDB Cloud + login NIK (Cloudflare Pages)
 
+## Tahap 1q — tulis harian lebih ringan (Stock)
+**Tidak ada migrasi wajib.** Cukup deploy. Dipakai otomatis begitu stock hari berikutnya diunggah (atau `DELETE FROM mv_meta WHERE k = 'stock_fp';` lalu Perbarui Dashboard tanpa Shift; jangan Shift+klik, itu menghitung ulang SEMUA).
+
+- **Penyebab**: tiap refresh stock menulis ulang ~195 ribu baris `mv_stock_idx`, dan tiap baris mengulang teks toko/item/cabang/BAS/AS/JSON toko (sekitar 400 byte). Tulis dikenai RU per byte (`INSERT mv_stock_idx` + `COMMIT` = bagian terbesar RU harian).
+- **Sekarang** `mv_stock_idx` hanya menulis angka (kode, qty, qpd, 7 indeks). Kolom teks lama dibiarkan NULL (tanpa `ALTER TABLE`). Teks disimpan sekali di tabel kecil `mv_stock_dict` (dim, k, v), dibangun di awal langkah stock dari `mv_stock_last`, `toko`, `modis`, dan item/jenis stock.
+- **Baca**: `getmeta` memakai kamus itu (2 pemindaian kolom angka, dulu 7 `GROUP BY` bersama teks). Filter area memakai `kode IN (...)` dari `mv_stock_last` (dulu `REGEXP_REPLACE` di setiap baris). Sebelum refresh stock pertama dengan versi ini (kamus kosong) semua halaman memakai cara lama.
+- Kode: `refresh.js` (`SQL.stockDict`, `SQL.stockIdx`, `STORE_SRC`), `handlers/read.js` (`stockScope`, `stockDict`, `stockKeys`). Tes: akhir `test/sqlite.test.mjs`. SQL refresh khusus MySQL (`CRC32`, `JSON_ARRAY`) tidak bisa dijalankan di SQLite; uji dengan satu kali Perbarui Dashboard dan buka halaman Stock.
+- Jalur cadangan lama (`stockEach`, `stockNumericRowsSlow`) membaca kolom teks, jadi pada baris baru (teks NULL) tidak lagi bermakna; jalur cepat adalah yang dipakai.
+
 ## Tahap 1p — hemat RU (target: muat di kuota gratis 50 juta RU / bulan)
 **Jalankan `migrasi-hemat-ru.sql` sekali di SQL Editor TiDB, lalu deploy.**
 
