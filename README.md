@@ -1,5 +1,8 @@
 # Dashboard — pindah ke TiDB Cloud + login NIK (Cloudflare Pages)
 
+## Tahap 1r — kotak "Perbarui dashboard otomatis" dihapus
+Unggah/hapus data tidak lagi memicu refresh. Setelah selesai, pesan hasil mengingatkan menekan **Perbarui Dashboard** (sekali, setelah semua data masuk). Kode `autoRf`, `RF_FOR`, dan kotak `#dmAuto` dihapus dari `index.html`.
+
 ## Tahap 1q — tulis harian lebih ringan (Stock)
 **Tidak ada migrasi wajib.** Cukup deploy. Dipakai otomatis begitu stock hari berikutnya diunggah (atau `DELETE FROM mv_meta WHERE k = 'stock_fp';` lalu Perbarui Dashboard tanpa Shift; jangan Shift+klik, itu menghitung ulang SEMUA).
 

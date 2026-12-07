@@ -1049,7 +1049,7 @@ td.qc{background:var(--hl)!important;font-weight:700;color:#5b3a00}
     <label id="dmLT">Keterangan<select id="dmKet"><option value="">Semua</option><option>closing</option><option>tgl_yang_sama</option></select></label>
    </div>
    <div class="dmhint" id="dmInfo" style="margin-top:5px"></div>
-   <div class="dmr"><button class="b s" id="dmRf" type="button" title="Hitung ulang data ringkasan yang berubah saja (hemat kuota database). Shift + klik = hitung ulang SEMUA"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Perbarui Dashboard</button><label><input type="checkbox" id="dmAuto">Perbarui dashboard otomatis setelah upload / hapus <small>(disarankan MATI: unggah semua data dulu, lalu tekan Perbarui Dashboard sekali)</small></label></div>
+   <div class="dmr"><button class="b s" id="dmRf" type="button" title="Hitung ulang data ringkasan yang berubah saja (hemat kuota database). Shift + klik = hitung ulang SEMUA"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Perbarui Dashboard</button><small>Unggah semua data dulu, lalu tekan Perbarui Dashboard sekali.</small></div>
    <div class="dmtabs"><button type="button" data-t="up" class="on">Upload</button><button type="button" data-t="ed">Lihat / Edit / Hapus</button></div>
    <div id="dmUp">
     <div class="dmr"><b>1. Sumber data</b>
@@ -6323,15 +6323,9 @@ async function refreshSteps(steps,onProg,force){
   return m;
 }
 const RF_ALL=[0,1,2,3,4,5,6];
-/* Setelah upload/hapus, hanya bagian ringkasan yang terdampak yang dihitung ulang. Tabel lain (budged, trend, item, gempar...) tidak memengaruhi ringkasan. */
-const RF_FOR={sales_toko:RF_ALL,sales_item:[4,5,6],stock:[6],stock_toko:[3],toko:[1,6],modis:[6]};
 const rfProg=(k,n,sub,tot)=>pg((k+(tot>1?sub/tot:0))/n*100,'Memperbarui dashboard '+(k+1)+' / '+n+(tot>1?' ('+(sub+1)+'/'+tot+')':'')+'…');
 async function refreshAll(steps,force){const m=await refreshSteps(steps||RF_ALL,rfProg,force);pg(100,'Selesai');return m}
-async function autoRf(){
-  if(!$$('#dmAuto').checked)return'';
-  const st=RF_FOR[tb];if(!st)return'';
-  try{return'<br>✔ '+esc(await refreshAll(st))}catch(e){return'<br>⚠ Data sudah masuk, tetapi dashboard gagal diperbarui ('+esc((e&&e.message)||e)+'). Tekan tombol "Perbarui Dashboard".'}
-}
+const RF_HINT='<br>ℹ Tekan <b>Perbarui Dashboard</b> setelah semua data selesai diunggah.';
 const okBtn='<br><button class="b p" type="button" onclick="location.reload()">Tampilkan data terbaru</button>';
 async function loadInfo(){try{INFO=await call('adminInfo')||{};showInfo()}catch(e){INFO={}}}
 function showInfo(){const i=INFO[tb];$$('#dmInfo').textContent=i?nf(i.n)+' baris di tabel ini'+(i.min?' · '+(T[tb].m?fr(i.min)+' s/d '+fr(i.max):i.min+' s/d '+i.max):''):''}
@@ -6392,7 +6386,7 @@ async function doUpload(){const t=T[tb],F=filt(),md=mode(),D=DATA;if(!D||!D.ok||
    const part=D.rows.slice(i,i+size);let r;
    try{r=await call('adminImport',tb,part,D.cols,md==='ganti')}catch(e){if(/timeout/i.test((e&&e.message)||'')&&size>100){size=Math.max(100,size>>1);continue}throw e}
    S.baru+=r.baru;S.ubah+=r.ubah;i+=part.length;pg((delN+i)/tot*100,'Mengirim '+nf(i)+' / '+nf(D.rows.length)+' baris…')}
-  pg(100,'Selesai');const sk=D.bad+D.dup+D.outN,rfh=await autoRf();
+  pg(100,'Selesai');const sk=D.bad+D.dup+D.outN,rfh=RF_HINT;
   res('ok','<b>✔ Upload berhasil</b> — tabel <b>'+tb+'</b><br>Dikirim: <b>'+nf(D.rows.length)+'</b> baris · baru: <b>'+nf(S.baru)+'</b> · diperbarui: <b>'+nf(S.ubah)+'</b>'+(md==='ganti'?' · data lama dihapus: <b>'+nf(S.del)+'</b>':'')+(sk?' · dilewati/digabung: '+nf(sk):'')+'<br>Waktu: '+((Date.now()-t0)/1000).toFixed(1)+' detik'+rfh+okBtn);
  }catch(e){const m=(e&&e.message)||String(e);res('er','<b>✖ Upload berhenti</b> setelah '+nf(i)+' dari '+nf(D.rows.length)+' baris masuk.<br>'+esc(/Hanya administrator/.test(m)?'Sesi administrator habis. Keluar lalu masuk lagi.':m)+'<br><span class="dmhint">Jalankan ulang dengan mode "Tambah / perbarui" untuk melanjutkan dengan aman'+(md==='ganti'?' (data lama sudah terhapus).':'.')+'</span>')}
  busy(false);loadInfo()}
@@ -6424,7 +6418,7 @@ async function delAll(){const t=T[tb],F=filt();if(busyF)return;
  else if(!await dlg('Hapus '+nf(n)+' baris dari tabel '+tb+' ('+desc(F)+')?'))return;
  busy(true);const t0=Date.now();let done=0;
  try{for(;;){const r=await call('adminDelete',tb,F.d1,F.d2,F.kode,F.ket,5000,!any);done+=r.terhapus;pg(Math.min(100,done/n*100),'Menghapus '+nf(done)+' / '+nf(n)+' baris…');if(!r.lagi||stopF)break}
-  pg(100,'Selesai');const rfh=stopF?'':await autoRf();res(stopF?'wn':'ok',(stopF?'<b>Dibatalkan.</b> ':'<b>✔ Berhasil dihapus</b> — ')+'<b>'+nf(done)+'</b> baris dari tabel <b>'+tb+'</b> ('+esc(desc(F))+') · '+((Date.now()-t0)/1000).toFixed(1)+' detik'+rfh+okBtn)}
+  pg(100,'Selesai');const rfh=stopF?'':RF_HINT;res(stopF?'wn':'ok',(stopF?'<b>Dibatalkan.</b> ':'<b>✔ Berhasil dihapus</b> — ')+'<b>'+nf(done)+'</b> baris dari tabel <b>'+tb+'</b> ('+esc(desc(F))+') · '+((Date.now()-t0)/1000).toFixed(1)+' detik'+rfh+okBtn)}
  catch(e){res('er','<b>✖ Penghapusan berhenti</b> setelah '+nf(done)+' baris terhapus.<br>'+esc((e&&e.message)||String(e)))}
  busy(false);loadInfo();if(edR)edLoad(0)}
 /* ---- pasang event ---- */
