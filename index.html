@@ -836,8 +836,8 @@ td.qc{background:var(--hl)!important;font-weight:700;color:#5b3a00}
     <button data-p="Monitor">Perform Toko</button>
     <button data-p="Cabang">Perform Cabang</button>
     <button data-p="BAS">Monitor Area</button>
-    <button data-p="KPI" id="navKPI" style="display:none">KPI (WYO)</button>
     <button data-p="Trend">Trend / History</button>
+    <button data-p="KPI" id="navKPI" style="display:none">KPI (WYO)</button>
   </nav>
   <span class="mpill">
     <button id="bMaster" class="mx" title="Buka halaman Download Master Excel: pilih bulan, pembanding, dan isi file"><svg class="ic" aria-hidden="true"><use href="#i-sheet"/></svg>Master Excel</button>
@@ -989,7 +989,8 @@ td.qc{background:var(--hl)!important;font-weight:700;color:#5b3a00}
   <!-- ===== Halaman Trend / History (Coming Soon) ===== -->
   <section class="page" id="pgKPI">
     <div class="kbar"><div class="seg big" id="kSub"><button type="button" data-s="kpi" class="on">KPI</button><button type="button" data-s="krit">Kriteria</button></div>
-      <span id="kCtl"><select id="kSel" aria-label="Bulan atau periode"></select><select id="kCmp" aria-label="Pembanding"><option value="auto">Pembanding otomatis</option><option value="same">Tgl yang sama</option><option value="closing">Closing bulan lalu</option></select></span></div>
+      <span id="kCtl"><select id="kSel" aria-label="Bulan atau periode"></select><select id="kCmp" aria-label="Pembanding"><option value="auto">Pembanding otomatis</option><option value="same">Tgl yang sama</option><option value="closing">Closing bulan lalu</option></select></span>
+      <span id="kDl"><button type="button" class="b g" data-f="xls"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Excel</button> <button type="button" class="b g" data-f="jpg"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>JPG</button></span></div>
     <div id="kOut"></div>
   </section>
   <section class="page" id="pgTrend">
@@ -6492,6 +6493,7 @@ const KIND=[['om','Omset','vs bulan lalu',10,[['Omset Rp plus',10],['Omset Rp mi
  ['ret','Retur % (BA %)','bulan berjalan',20,[['di bawah 6%',20],['6 – 10%',10],['di atas 10%',0]]],
  ['imp','Retur Membaik','vs bulan lalu',20,[['membaik di atas 2%',20],['membaik 1 – 2%',10],['membaik di bawah 1% / memburuk',0]]],
  ['ach','Ach Sales','vs target (budged)',20,[['di atas 100%',20],['80 – 100%',10],['di bawah 80%',0]]]];
+const KPERIODE=[['Des 2026 – Jan 2027',2],['Feb – Mar 2027',2],['Apr – Mei 2027',2],['Jun – Jul 2027',2],['Agu – Sep 2027',2],['Okt – Des 2027',3]];
 const KMAX=KIND.reduce((a,k)=>a+k[3],0);
 const kMon=k=>MONF[+k.slice(5)]+' '+k.slice(0,4),kN=(v,d)=>v==null?'-':nf(v,d||0),kSg=(v,d,u)=>v==null?'-':(v>0?'+':'')+nf(v,d)+u;
 const kPer=p=>kMon(p[0])+' – '+kMon(p[p.length-1]);
@@ -6501,7 +6503,7 @@ function kpiAkses(){
 }
 function kpiLoad(){
   if(KSUB==='krit'){kpiDraw();return}
-  const n=++KSEQ;$('#kOut').innerHTML=spin();
+  const n=++KSEQ;KD=null;$('#kOut').innerHTML=spin();
   gsr('getKpiWyo',KSELV,$('#kCmp').value).then(r=>{
     if(n!==KSEQ)return;KD=r;KSELV=r.sel;
     $('#kSel').innerHTML='<optgroup label="Bulanan">'+r.months.slice().reverse().map(m=>`<option value="${m}">${kMon(m)}</option>`).join('')+'</optgroup><optgroup label="Periode kompetisi">'+r.periods.map((p,i)=>`<option value="P${i}">${kPer(p)}</option>`).join('')+'</optgroup>';
@@ -6513,7 +6515,7 @@ function kpiDraw(){
   if(KSUB==='krit'){
     $('#kOut').innerHTML=`<div class="khero"><h2>Kriteria KPI · Wilayah Reg 1 (KOORBAM WYO)</h2><p>Reward terbaik berdasarkan rata-rata ranking selama periode kompetisi. Total bobot maksimal ${KMAX}.</p></div><div class="kgrid">`
     +KIND.map((k,i)=>`<div class="card"><h3><span>${i+1}. ${k[1]}</span><span class="kp f">${k[3]}</span></h3><small>${k[2]}</small><ul>${k[4].map(t=>`<li><span>${t[0]}</span><b>${t[1]}</b></li>`).join('')}</ul></div>`).join('')
-    +`<div class="card"><h3>Periode Kompetisi</h3><ul>${[['Des 2026 – Jan 2027',2],['Feb – Mar 2027',2],['Apr – Mei 2027',2],['Jun – Jul 2027',2],['Agu – Sep 2027',2],['Okt – Des 2027',3]].map(p=>`<li><span>${p[0]}</span><b>${p[1]} bln</b></li>`).join('')}</ul></div>
+    +`<div class="card"><h3>Periode Kompetisi</h3><ul>${KPERIODE.map(p=>`<li><span>${p[0]}</span><b>${p[1]} bln</b></li>`).join('')}</ul></div>
     <div class="card"><h3>Keterangan</h3><ul><li>Omset = Sales Rp</li><li>Retur = BA % / BAP %</li><li>Produksi = produksi per hari (PPD)</li><li>Target = Budged (bulan berjalan: prorata s/d tanggal data)</li><li>Seri nilai: Growth SPD, lalu Ach lebih tinggi</li></ul></div></div>`;return;
   }
   const r=KD;if(!r)return;
@@ -6534,6 +6536,40 @@ function kpiDraw(){
     +(per?`<td><b>${nf(o.avgRank,2)}</b></td>`+o.per.map(x=>`<td>#${x.rank}<small>nilai ${x.total}</small></td>`).join('')+tot(o,1):KIND.map(k=>cell(o,k[0])).join('')+tot(o,0))+'</tr>').join('');
   $('#kOut').innerHTML=`<div class="khero"><h2>Peringkat BAM · KOORBAM WYO</h2><p>${info} · ${L.length} BAM</p></div><div class="kpod">${pod}</div><div class="card ktw"><table class="kt"><thead><tr><th>RANK</th><th>BAM</th>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
+/* model unduhan (format sama dengan unduhan Rank) */
+function kModel(base,title,sub,heads,rows,left){
+  const head=heads.map((t,i)=>({t,al:left.includes(i)?'l':'c',bg:'#334155'}));
+  return{base:base+'_'+stamp(),title,sheet:base.replace(/_/g,' ').slice(0,31),sub,info:null,g:null,head,rows,
+    csv:[heads].concat(rows.map(r=>r.c.map(v=>typeof v==='object'?v.t:v))),pre:[],txt:new Set(left),hl:{},bold:new Set(),al:head.map(h=>h.al)};
+}
+function kpiModel(){
+  if(KSUB==='krit'){
+    const rows=[];
+    KIND.forEach((k,i)=>k[4].forEach((t,j)=>rows.push({c:[j?'':String(i+1),j?'':k[1]+' ('+k[2]+')',t[0],String(t[1]),j?'':String(k[3])],bg:i%2?'#f1f5f4':null})));
+    rows.push({c:['','TOTAL BOBOT MAKSIMAL','','',String(KMAX)],bg:'#fdf3d7',b:1});
+    KPERIODE.forEach((p,i)=>rows.push({c:['',i?'':'PERIODE KOMPETISI',p[0],'',p[1]+' bln']}));
+    ['Omset = Sales Rp','Retur = BA % / BAP %','Produksi = produksi per hari (PPD)','Target = Budged'].forEach((t,i)=>rows.push({c:['',i?'':'KETERANGAN',t,'','']}));
+    return kModel('Kriteria_KPI_WYO','Kriteria KPI KOORBAM WYO','Reward terbaik: rata-rata ranking per periode kompetisi',['NO','INDIKATOR','KRITERIA','NILAI','BOBOT MAKS'],rows,[1,2]);
+  }
+  const r=KD;if(!r)return null;
+  const per=r.rank,m=r.data[0],L=per||(m&&m.rows);if(!L||!L.length)return null;
+  const color=i=>i===0?'#fdf3d7':i===1?'#e2e8f0':i===2?'#fbe5d6':null,num=(v,d)=>v==null?'-':{t:nf(v,d),n:v};
+  if(per){
+    const p=r.periods[+r.sel.slice(1)];
+    return kModel('KPI_WYO_Periode_'+p[0],'Peringkat BAM KOORBAM WYO','Periode '+kPer(p)+' · '+r.data.length+' dari '+p.length+' bulan ada data',
+      ['RANK','BAM','RATA RANKING'].concat(...r.data.map(d=>['RANK '+kMon(d.key),'NILAI '+kMon(d.key)]),['RATA NILAI']),
+      L.map((o,i)=>({c:[String(o.rank),o.bam,num(o.avgRank,2)].concat(...o.per.map(x=>[String(x.rank),String(x.total)]),[num(o.total,1)]),bg:color(i)})),[1]);
+  }
+  const pct=(v,d)=>v==null?'-':nf(v,d)+'%';
+  return kModel('KPI_WYO_'+m.key,'Peringkat BAM KOORBAM WYO',kMon(m.key)+' tgl 1–'+m.last+' vs '+kMon(m.prev)+' tgl 1–'+m.pLast+(m.last<m.days?' · hasil sementara':''),
+    ['RANK','BAM','JML TOKO','OMSET\n(Rp)','SELISIH\nOMSET (Rp)','NILAI\nOMSET','SPD','GROWTH\nSPD','NILAI\nSPD','PPD','SELISIH\nPPD (pcs)','NILAI\nPRODUKSI','RETUR %','NILAI\nRETUR','RETUR\nMEMBAIK','NILAI\nMEMBAIK','ACH\nSALES','NILAI\nACH','TOTAL\nNILAI'],
+    L.map((o,i)=>({c:[String(o.rank),o.bam,String(o.tk),num(o.rp,0),num(o.v.om,0),String(o.s.om),num(o.spd,0),pct(o.v.spd,2),String(o.s.spd),num(o.ppd,1),num(o.v.prod,2),String(o.s.prod),pct(o.v.ret,2),String(o.s.ret),pct(o.v.imp,2),String(o.s.imp),pct(o.v.ach,1),String(o.s.ach),String(o.total)],bg:color(i)})),[1]);
+}
+$('#kDl').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const m=kpiModel();if(!m){toast('Data KPI belum siap');return}
+  runDl(m,b.dataset.f);
+};
 $('#kSub').onclick=e=>{const b=e.target.closest('button');if(!b)return;KSUB=b.dataset.s;document.querySelectorAll('#kSub button').forEach(x=>x.classList.toggle('on',x===b));if(KSUB==='kpi')kpiLoad();else{KSEQ++;kpiDraw()}};
 $('#kSel').onchange=e=>{KSELV=e.target.value;kpiLoad()};
 $('#kCmp').onchange=()=>kpiLoad();

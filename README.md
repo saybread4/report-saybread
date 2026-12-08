@@ -1,7 +1,7 @@
 # Dashboard — pindah ke TiDB Cloud + login NIK (Cloudflare Pages)
 
 ## Tahap 1s — halaman KPI (WYO)
-Tidak ada migrasi SQL; cukup deploy. Sub halaman KPI (peringkat BAM) dan Kriteria. Akses: Admin Utama, Administrator, serta KOORBAM / Admin KOORBAM / BAM di area KOORBAM WYO. Hitungan di `functions/_lib/handlers/kpi.js`; tes `test/kpi.test.mjs`.
+Tidak ada migrasi SQL; cukup deploy. Sub halaman KPI (peringkat BAM) dan Kriteria. Akses: Admin Utama, Administrator, serta KOORBAM / Admin KOORBAM / BAM di area KOORBAM WYO. Menu berada setelah Trend / History; kedua sub halaman bisa diunduh Excel (.xls) dan JPG. Hitungan di `functions/_lib/handlers/kpi.js`; tes `test/kpi.test.mjs`.
 
 ## Tahap 1r — kotak "Perbarui dashboard otomatis" dihapus
 Unggah/hapus data tidak lagi memicu refresh. Setelah selesai, pesan hasil mengingatkan menekan **Perbarui Dashboard** (sekali, setelah semua data masuk). Kode `autoRf`, `RF_FOR`, dan kotak `#dmAuto` dihapus dari `index.html`.
