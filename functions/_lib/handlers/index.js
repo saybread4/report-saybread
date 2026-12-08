@@ -9,6 +9,7 @@ import { readHandlers } from './read.js';
 import { refreshHandlers } from './refresh.js';
 import { adminHandlers } from './admin.js';
 import { cekHandlers } from './cekdata.js';
+import { kpiHandlers } from './kpi.js';
 
 const byText = (x, y) => (x < y ? -1 : x > y ? 1 : 0);
 
@@ -99,4 +100,4 @@ const baseHandlers = {
   },
 };
 
-export const handlers = { ...baseHandlers, ...readHandlers, ...refreshHandlers, ...adminHandlers, ...cekHandlers };
+export const handlers = { ...baseHandlers, ...readHandlers, ...refreshHandlers, ...adminHandlers, ...cekHandlers, ...kpiHandlers };
