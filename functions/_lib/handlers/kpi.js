@@ -113,7 +113,7 @@ async function month(db, list, key, mode, budRows, ovr) {
     const spd = c.rp / c.n, spdP = has ? p.rp / p.n : null;
     const ppd = c.np ? c.pd / c.np : null, ppdP = has && p.np ? p.pd / p.np : null;
     const ba = c.rp > 0 ? (c.ba / c.rp) * 100 : null, baP = has ? (p.ba / p.rp) * 100 : null;
-    const tgt = !T.miss.has(bam) && T.out.get(bam) > 0 ? (T.out.get(bam) * last) / N : null;
+    const tgt = T.out.get(bam) > 0 ? (T.out.get(bam) * last) / N : null;   // total target BAM = jumlah target cabang yang ada; cabang tanpa budged tidak menggugurkan target BAM
     const v = {
       om: has ? c.rp - p.rp : null,
       spd: has ? (spd / spdP - 1) * 100 : null,

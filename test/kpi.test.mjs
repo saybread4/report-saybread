@@ -33,3 +33,21 @@ test('KPI WYO: peringkat, periode, akses', async () => {
   await assert.rejects(run({ jabatan: 'BAM', bam_scope: ['ZZZ'] }, []));
   await assert.rejects(run({ jabatan: 'BAS', bam_scope: ['AAA'] }, []));
 });
+
+test('KPI WYO: target BAM tetap ada walau sebagian Branches Detail-nya tidak punya budged', async () => {
+  const raw = new DatabaseSync(':memory:');
+  raw.exec(`CREATE TABLE toko (kode TEXT, bam TEXT, koorbam TEXT, branches_detail TEXT);
+    CREATE TABLE mv_tgl (kode TEXT, tanggal TEXT, prod REAL, qty REAL, rp REAL, barp REAL);
+    CREATE TABLE mv_dates (tanggal TEXT);
+    CREATE TABLE budged (branches_detail TEXT, bam TEXT, bulan INT, tahun INT, budged REAL);
+    CREATE TABLE budged_override (\"key\" TEXT, val REAL);
+    INSERT INTO toko VALUES ('A','NEH','WYO','C1'),('B','NEH','WYO','C2');
+    INSERT INTO mv_dates VALUES ('2026-11-30'),('2026-12-31');
+    INSERT INTO mv_tgl VALUES ('A','2026-11-30',1,1,1000,0),('B','2026-11-30',1,1,1000,0),('A','2026-12-31',1,1,1000,0),('B','2026-12-31',1,1,1000,0);
+    INSERT INTO budged VALUES ('C1','NEH',12,2026,62000);`);   // C2 tidak punya budged
+  const db = { async query(s, a = []) { return raw.prepare(s).all(...a); } };
+  const r = await handlers.getkpiwyo.run({ db, user: { jabatan: 'ADMIN_PUSAT' } }, ['2026-12', 'closing']);
+  const x = r.data[0].rows.find((v) => v.bam === 'NEH');
+  assert.equal(x.tgt, 62000);
+  assert.ok(x.v.ach > 0);
+});
