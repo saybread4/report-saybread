@@ -74,7 +74,7 @@ function targets(list, key, budRows, ovr, prevM, curM) {
     if (s.kb === KOORBAM && curM.has(s.k)) c.wyo.add(s.bam);
     cabs.set(norm(s.cab), c);
   }
-  const out = new Map(), miss = new Set();
+  const out = new Map(), miss = new Set(), why = new Map();   // why: BAM -> nama Branches Detail yang budged-nya tidak ditemukan
   for (const [n, c] of cabs) {
     if (!c.wyo.size) continue;
     const rows = budRows.filter((b) => norm(b.cab) === n && num(b.tahun) === +key.slice(0, 4) && num(b.bulan) === +key.slice(5));
@@ -84,14 +84,14 @@ function targets(list, key, budRows, ovr, prevM, curM) {
     const named = rows.length > 0 && rows.every((b) => c.bam.has(nz(b.bam).toUpperCase()));
     const rowSum = rows.reduce((a, b) => a + num(b.budged), 0);
     for (const bam of c.wyo) {
-      if (!(total > 0)) { miss.add(bam); continue; }
+      if (!(total > 0)) { miss.add(bam); (why.get(bam) || why.set(bam, []).get(bam)).push(c.name); continue; }
       const share = named && rowSum > 0
         ? rows.filter((b) => nz(b.bam).toUpperCase() === bam).reduce((a, b) => a + num(b.budged), 0) / rowSum
         : c.all > 0 ? (c.bam.get(bam) || 0) / c.all : 1 / c.bam.size;
       out.set(bam, (out.get(bam) || 0) + total * share);
     }
   }
-  return { out, miss };
+  return { out, miss, why };
 }
 
 const order = (a, b) => b.total - a.total || (b.v.spd ?? -1e9) - (a.v.spd ?? -1e9) || (b.v.ach ?? -1e9) - (a.v.ach ?? -1e9) || a.bam.localeCompare(b.bam);
@@ -123,7 +123,7 @@ async function month(db, list, key, mode, budRows, ovr) {
       ach: tgt ? (c.rp / tgt) * 100 : null,
     };
     const s = {}; for (const k in v) s[k] = score(k, v[k]);
-    rows.push({ bam, cab: [...c.cab].sort(), tk: c.tk, rp: c.rp, rpP: has ? p.rp : null, spd, spdP, ppd, ppdP, ba, baP, tgt, v, s, total: Object.values(s).reduce((a, b) => a + b, 0) });
+    rows.push({ bam, noBud: tgt ? [] : (T.why.get(bam) || []).sort(), cab: [...c.cab].sort(), tk: c.tk, rp: c.rp, rpP: has ? p.rp : null, spd, spdP, ppd, ppdP, ba, baP, tgt, v, s, total: Object.values(s).reduce((a, b) => a + b, 0) });
   }
   rows.sort(order).forEach((r, i) => { r.rank = i + 1; });
   return { key, last, days: N, cmp, prev: pk, pLast, rows };

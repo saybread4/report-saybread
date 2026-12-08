@@ -6531,7 +6531,8 @@ function kpiDraw(){
     const v=o.v[k],s=o.s[k],max=KIND.find(x=>x[0]===k)[3];
     const main={om:kSg(v==null?null:v/1e6,1,' jt'),spd:kSg(v,2,'%'),prod:kSg(v,2,' pcs'),ret:v==null?'-':nf(v,2)+'%',imp:kSg(v,2,'%'),ach:v==null?'-':nf(v,1)+'%'}[k];
     const sub={om:kN(o.rp/1e6,1)+' jt',spd:'SPD '+kN(o.spd),prod:'PPD '+kN(o.ppd,1),ret:'',imp:'lalu '+(o.baP==null?'-':nf(o.baP,2)+'%'),ach:o.tgt==null?'tanpa target':'tgt '+nf(o.tgt/1e6,1)+' jt'}[k];
-    return`<td>${main}<small>${sub}</small><span class="kp ${s===max?'f':s?'m':''}">${s}</span></td>`};
+    const why=k==='ach'&&o.tgt==null&&o.noBud&&o.noBud.length?` title="Budged tidak ditemukan untuk Branches Detail: ${esc(o.noBud.join(', '))}"`:'';
+    return`<td>${main}<small${why}>${sub}</small><span class="kp ${s===max?'f':s?'m':''}">${s}</span></td>`};
   const tot=(o,d)=>`<td><b style="font-size:15px">${nf(o.total,d)}</b><div class="kbr"><i style="width:${Math.min(100,o.total/KMAX*100)}%"></i></div></td>`;
   const head=per?'<th>RATA RANKING</th>'+r.data.map(d=>`<th>${kMon(d.key).toUpperCase()}</th>`).join('')+'<th>RATA NILAI</th>':KIND.map(k=>`<th>${k[1].toUpperCase()}<br>(${k[3]})</th>`).join('')+'<th>TOTAL</th>';
   const body=L.map(o=>`<tr class="${mine.has(o.bam)?'me':''}"><td><span class="kmed kr${o.rank}">${o.rank}</span></td><td class="l"><b>${esc(o.bam)}</b>${per?'':`<small>${o.tk} toko · ${esc(o.cab.join(', '))}</small>`}</td>`
