@@ -117,8 +117,8 @@ export const SQL = {
       FROM (
         SELECT st.kode, TRIM(st.deskripsi) AS deskripsi,
                ${NZ('t.branches_detail')} AS cab, ${NZ('t.bas')} AS bas, ${NZ('t.`as`')} AS as_,
-               JSON_ARRAY(st.kode, ${NZ('t.store')}, ${NZ('t.am')}, ${NZ('t.bastr')}) AS tk,
-               CONCAT_WS('|', st.kode, ${NZ('t.store')}, ${NZ('t.am')}, ${NZ('t.bastr')}) AS tk_key,
+               JSON_ARRAY(lt.kode, ${NZ('t.store')}, ${NZ('t.am')}, ${NZ('t.bastr')}) AS tk,
+               CONCAT_WS('|', lt.kode, ${NZ('t.store')}, ${NZ('t.am')}, ${NZ('t.bastr')}) AS tk_key,   /* lt.kode (bukan st.kode): harus identik dengan STORE_SRC agar hash kamus toko cocok */
                COALESCE(st.jenis, '') AS jn, COALESCE(st.stock_qty, 0) AS qty,
                COALESCE(q.qpd, 0) AS qpd, COALESCE(md.modis, 'Tidak Aktif') AS md
           FROM mv_stock_last lt

@@ -1844,7 +1844,7 @@ function load(force){
 function init(m){
   D={d:m.d,updated:m.updated,tgl:m.tgl,defaults:m.defaults,qpd:m.qpd,warn:m.warn,rows:null,plu:null,srowsAll:m.srows||[],srows:null};   // srows = satu baris per toko dari tabel TOKO: [cab, bas, as, tk]
   KEYS.forEach(k=>{
-    DL[k]=D.d[k].map(x=>k==='tk'?(x[0]+' — '+x[1]):x);
+    DL[k]=D.d[k].map(x=>k==='tk'?((x[0]||'')+' — '+(x[1]||'')):x);
     const idx=DL[k].map((_,i)=>i).sort((a,b)=>CO(DL[k][a],DL[k][b]));
     RK[k]=[];idx.forEach((v,r)=>RK[k][v]=r);
   });
@@ -1932,7 +1932,7 @@ function drawJ(){
 }
 function itemRow(r){
   const t=D.d.tk[r[3]],md=D.d.md[r[IM]],na=SQ&&md==='Tidak Aktif';   // Packaging: tanpa blok warna & kolom MODIS
-  return `<tr class="it${na?' na':''}"><td>${esc(t[0])}</td><td title="${esc(t[1])}">${cut(t[1])}</td><td title="${esc(DL.ds[r[4]])}">${cut(DL.ds[r[4]],15)}</td>${SQ?`<td class="r">${fq(r[IP])}</td>`:''}<td class="r qc ${r[IQ]<0?'neg':''}">${fmt(r[IQ])}</td>${SQ?`<td class="r dsi">${fd(dsiOf(r[IQ],r[IP]))}</td><td class="${na?'ina':''}" title="${esc(md)}">${esc(md)}</td>`:''}</tr>`;
+  return `<tr class="it${na?' na':''}"><td>${esc(t[0]||'')}</td><td title="${esc(t[1]||'')}">${cut(t[1]||'')}</td><td title="${esc(DL.ds[r[4]])}">${cut(DL.ds[r[4]],15)}</td>${SQ?`<td class="r">${fq(r[IP])}</td>`:''}<td class="r qc ${r[IQ]<0?'neg':''}">${fmt(r[IQ])}</td>${SQ?`<td class="r dsi">${fd(dsiOf(r[IQ],r[IP]))}</td><td class="${na?'ina':''}" title="${esc(md)}">${esc(md)}</td>`:''}</tr>`;
 }
 /* baris total toko (gh) berada di bawah item: buka = sisipkan item DI ATAS baris total */
 function openG(tr){
@@ -2550,7 +2550,7 @@ function dlMon(f){ if(MCUR)runDl(monitorModel(),f) }
    - Jadwal tiap batch (seperti ALOKASI BAKE di Excel): mulai THAW -> PROOF -> BAKE -> READY. Item tanpa proof (mis. PIE) langsung bake.
    Bagian hitungan (BAKEPLAN-START .. END) murni angka tanpa DOM, dites di test/bakeplan.test.mjs. */
 /*BAKEPLAN-START*/
-const BKDEF={tq:'',buf:10,par:30,minP:4,minN:2,nb:2,p1:60,t1:'06:30',gapm:180,th:60,pf:60,nopf:'PIE',bk:15,one:true,tl:true};
+const BKDEF={tq:'',buf:10,par:30,minP:4,minN:2,nb:2,p1:60,t1:'06:30',gapm:180,th:60,pf:60,nopf:'PIE',bk:15,one:true,tl:true,hs:false};
 const bkP2=n=>('0'+n).slice(-2);
 function bkClock(m){m=((Math.round(m)%1440)+1440)%1440;return bkP2(Math.floor(m/60))+':'+bkP2(m%60)}
 function bkMin(t){const x=/^(\d{1,2}):(\d{2})$/.exec(String(t||''));return x?+x[1]*60+ +x[2]:null}
@@ -2692,6 +2692,7 @@ function buildB(tg){
     +L('Tanpa proof bila nama memuat',`<input data-k="nopf" type="text" value="${esc(BK.nopf)}" placeholder="mis. PIE, DANISH">`)
     +`<label class="chk"><input data-k="one" type="checkbox"${BK.one?' checked':''}>Non Pareto cukup Batch 1</label>`
     +`<label class="chk"><input data-k="tl" type="checkbox"${BK.tl?' checked':''}>Tampilkan garis waktu (titik)</label>`
+    +`<label class="chk"><input data-k="hs" type="checkbox"${BK.hs?' checked':''}>Sembunyikan stock</label>`
     +`<button class="b s" id="bkReset" type="button" style="align-self:end">Atur ulang</button>`
     +`</div><div class="bkn" id="bkHelp"></div></details></div><div id="bkRes"></div>`;
   bkRes();
@@ -2700,14 +2701,14 @@ const BKCOL=['#0f766e','#1e6f9f','#7c5aa6','#b45f2b'];   // warna kepala tiap ba
 const BKLEG='<div class="bkl"><span><i class="tlb tlb-t lg"></i>Thaw</span><span><i class="tlb tlb-p lg"></i>Proof</span><span><i class="tlb tlb-b lg"></i>Bake</span><span><i class="tlb tlb-r lg"></i>Ready / display</span><span>Kotak gelap = tanpa proof</span></div>';
 const bkRdy=B=>B.r1===B.r2?bkClock(B.r1):bkClock(B.r1)+'–'+bkClock(B.r2);
 /* tabel utama: item | penjualan | stock | RENCANA PRODUKSI / HARI (target + qty tiap batch) */
-function bkMainHtml(){
+function bkMainHtml(hs){   // hs=true: kolom STOCK disembunyikan (layar, cetak, JPG, Excel, CSV)
   const{R,SC}=BKCUR,bc=SC.map(B=>`<th class="ga2">BATCH ${B.i+1}<br><small>thaw ${bkClock(B.start)}</small></th>`).join('');
-  const cell=x=>`<td class="r">${z(x.qpd,v=>nf(v,1))}</td><td class="r">${pz(x.kt)}</td><td class="r">${pz(x.ba)}</td><td class="r qc">${nf(x.st)}</td><td class="r bq">${x.tgt||'-'}</td>`+x.b.map(v=>`<td class="r bq">${v||'-'}</td>`).join('');
+  const cell=x=>`<td class="r">${z(x.qpd,v=>nf(v,1))}</td><td class="r">${pz(x.kt)}</td><td class="r">${pz(x.ba)}</td>${hs?'':`<td class="r qc">${nf(x.st)}</td>`}<td class="r bq">${x.tgt||'-'}</td>`+x.b.map(v=>`<td class="r bq">${v||'-'}</td>`).join('');
   const body=R.list.map(x=>`<tr><td class="sc1">${x.rank}</td><td class="sc2" title="${esc(x.name)}">${esc(x.name)}</td><td style="text-align:center"><span class="bkp${x.pareto?'':' n'}">${x.pareto?'PARETO':'NON PARETO'}</span></td><td class="md${x.na?' ina':''}" title="${esc(x.md)}">${esc(x.md)}</td>${cell(x)}</tr>`).join('');
   const foot=`<tr><td class="sc1"></td><td class="sc2">TOTAL</td><td></td><td></td>${cell(R.tot)}</tr>`;
   return`<div class="tw bkw"><table class="mt bkm"><thead>`
     +`<tr class="g1"><th rowspan="2" class="sc1">NO</th><th rowspan="2" class="sc2 l">DESKRIPSI</th><th rowspan="2" class="ga">STATUS</th><th rowspan="2" class="gc">MODIS</th>`
-    +`<th colspan="3" class="gc">PENJUALAN</th><th rowspan="2" class="gs">STOCK</th><th colspan="${1+SC.length}" class="ga">RENCANA PRODUKSI / HARI (pcs)</th></tr>`
+    +`<th colspan="3" class="gc">PENJUALAN</th>${hs?'':'<th rowspan="2" class="gs">STOCK</th>'}<th colspan="${1+SC.length}" class="ga">RENCANA PRODUKSI / HARI (pcs)</th></tr>`
     +`<tr class="g2"><th class="gc">QPD</th><th class="gc">% KONT</th><th class="gc">BA %</th><th class="ga2">TARGET</th>${bc}</tr></thead>`
     +`<tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`;
 }
@@ -2754,7 +2755,7 @@ function bkRes(){
   const o=bkOpt(),R=bkCalc(BKS.items,BKS.hari,o),SC=bkSchedule(R.list,o),S=BKS;
   BKCUR={R,o,SC,S};
   const tq=$('#bkTq');if(tq)tq.placeholder='Aktual '+nf(R.totQpd,1);
-  $('#bkHelp').innerHTML=`Pareto = <b>${R.nPar}</b> item QPD tertinggi (${nf(o.par)}% dari ${nf(R.N)} item). Target produksi item = % kontribusi × target QPD × (1 + buffer), minimal ${nf(o.minP)} pcs untuk Pareto dan ${nf(o.minN)} pcs untuk Non Pareto (termasuk item yang masih ada stock walau belum laku). Item Pareto dibagi ke batch (Batch 1 = ${nf(o.p1)}%, sisanya rata)${o.one?'; Non Pareto cukup Batch 1':''}. Item MODIS "Tidak Aktif" dengan stock 0 tidak ditampilkan (seperti halaman Stock). Batch mulai dari thaw; item yang namanya memuat "${esc(o.nopf)}" tanpa proof. Stock = stock dough toko. Cetak dan download selalu memuat semua kolom.`;
+  $('#bkHelp').innerHTML=`Pareto = <b>${R.nPar}</b> item QPD tertinggi (${nf(o.par)}% dari ${nf(R.N)} item). Target produksi item = % kontribusi × target QPD × (1 + buffer), minimal ${nf(o.minP)} pcs untuk Pareto dan ${nf(o.minN)} pcs untuk Non Pareto (termasuk item yang masih ada stock walau belum laku). Item Pareto dibagi ke batch (Batch 1 = ${nf(o.p1)}%, sisanya rata)${o.one?'; Non Pareto cukup Batch 1':''}. Item MODIS "Tidak Aktif" dengan stock 0 tidak ditampilkan (seperti halaman Stock). Batch mulai dari thaw; item yang namanya memuat "${esc(o.nopf)}" tanpa proof. Stock = stock dough toko${o.hs?' (disembunyikan, juga di cetak dan download)':''}. Cetak dan download selalu memuat semua kolom tabel dan jadwal.`;
   const card=(t,b,i,cls)=>`<div${cls?` class="${cls}"`:''}><small>${t}</small><b>${b}</b><i>${i}</i></div>`;
   const ket=`<div class="bki">DOMAIN : <b>${esc(bkDomain(S)||'-')}</b>MODIS : <b>${esc(bkModis(S)||'-')}</b></div>`;
   const cards='<div class="bks">'+card('QPD TOKO',nf(R.totQpd,1),`${esc(S.label)} · ${S.hari} hari`+(o.tq>0?` · target ${nf(o.tq,1)}`:''))
@@ -2763,7 +2764,7 @@ function bkRes(){
     +card('PRODUKSI / HARI',nf(R.tot.tgt)+' pcs','target + buffer '+nf(o.buf)+'%')
     +SC.map(B=>card('BATCH '+(B.i+1),nf(B.qty)+' pcs',B.items.length?`Thaw ${bkClock(B.start)} · Ready ${bkRdy(B)}`+(B.late?'<br>⚠ bake lewat 19.00':''):'Tidak ada item',B.late?'late':'')).join('')+'</div>';
   BKH={cards,table:bkMainHtml(),sched:bkSchedHtml(true)};
-  $('#bkRes').innerHTML=ket+cards+BKH.table+(o.tl?BKLEG:'')+(o.tl?BKH.sched:bkSchedHtml(false));
+  $('#bkRes').innerHTML=ket+cards+(o.hs?bkMainHtml(true):BKH.table)+(o.tl?BKLEG:'')+(o.tl?BKH.sched:bkSchedHtml(false));
   setDl();
 }
 $('#bkOut').addEventListener('input',e=>{
@@ -2793,7 +2794,7 @@ function bkPrint(){
 }
 function bkPrintGo(){
   const{o,S}=BKCUR,d=new Date(),p=n=>('0'+n).slice(-2),dm=bkDomain(S);
-  const inner=`<div class="bkph"><b>BAKE PLAN</b> · ${esc(S.tg.name)}<small>${dm?'Domain '+esc(dm)+' · ':''}MODIS ${esc(bkModis(S)||'-')} · ${esc(S.label)} · ${S.hari} hari · target QPD ${nf(BKCUR.R.tgt,1)} + buffer ${nf(o.buf)}% · dicetak ${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}</small></div>`+BKH.table+BKLEG+BKH.sched;   // kartu ringkasan tidak ikut dicetak
+  const inner=`<div class="bkph"><b>BAKE PLAN</b> · ${esc(S.tg.name)}<small>${dm?'Domain '+esc(dm)+' · ':''}MODIS ${esc(bkModis(S)||'-')} · ${esc(S.label)} · ${S.hari} hari · target QPD ${nf(BKCUR.R.tgt,1)} + buffer ${nf(o.buf)}% · dicetak ${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}</small></div>`+(o.hs?bkMainHtml(true):BKH.table)+BKLEG+BKH.sched;   // kartu ringkasan tidak ikut dicetak
   let h=$('#bkPrint');if(!h){h=document.createElement('div');h.id='bkPrint';document.body.appendChild(h)}
   h.style.cssText='';h.innerHTML='<div class="bkpi">'+inner+'</div>';
   const pi=h.firstChild;
@@ -2852,12 +2853,12 @@ const BKCODE={t:'T',p:'P',b:'B',r:'R'};
 function bakeSpecs(){
   const{R,o,SC,S}=BKCUR,G=bkGrid(R,SC),nb=SC.length,TEAL='#0f766e',AMB='#a16207',SL='#475569',DK='#1f2937',PCT='0.0%;-0.0%;\\-';
   const num=(v,t,f,x)=>v?Object.assign({t,n:v,nf:f,al:'r'},x||{}):Object.assign({t:'-',al:'r'},x||{});
-  const mhead=[[{t:'NO',rs:2,bg:DK},{t:'DESKRIPSI',rs:2,bg:DK},{t:'STATUS',rs:2,bg:TEAL},{t:'MODIS',rs:2,bg:SL},{t:'PENJUALAN',cs:3,bg:'#334155'},{t:'STOCK',rs:2,bg:AMB},{t:'RENCANA PRODUKSI / HARI (pcs)',cs:1+nb,bg:TEAL}],
+  const mhead=[[{t:'NO',rs:2,bg:DK},{t:'DESKRIPSI',rs:2,bg:DK},{t:'STATUS',rs:2,bg:TEAL},{t:'MODIS',rs:2,bg:SL},{t:'PENJUALAN',cs:3,bg:'#334155'}].concat(o.hs?[]:[{t:'STOCK',rs:2,bg:AMB}],[{t:'RENCANA PRODUKSI / HARI (pcs)',cs:1+nb,bg:TEAL}]),
     [{t:'QPD',bg:SL},{t:'% KONT',bg:SL},{t:'BA %',bg:SL},{t:'TARGET',bg:TEAL}].concat(SC.map((B,i)=>({t:'BATCH '+(B.i+1)+'\nthaw '+bkClock(B.start),bg:BKCOL[i%4]})))];
   const mrow=(x,tot)=>[{t:tot?'':String(x.rank),al:'c'},{t:tot?'TOTAL':x.name,al:'l',b:tot?1:0},tot?{t:''}:{t:x.pareto?'PARETO':'NON PARETO',pill:x.pareto?'p':'n',al:'c'},tot?{t:''}:{t:x.md,al:'c',fg:x.na?'#b42318':null,b:x.na?1:0},
     num(x.qpd,nf(x.qpd,1),'#,##0.0'),num(x.kt,pz(x.kt),PCT),num(x.ba,pz(x.ba),PCT),
-    {t:nf(x.st),n:x.st,al:'r',b:1,bg:tot?'#f8e3a6':'#fdf3d7',fg:'#5b3a00'},
-    num(x.tgt,String(x.tgt),null,{b:1,bg:'#f0fdfa'})].concat(x.b.map(v=>num(v,String(v),null,{b:1,bg:'#f0fdfa'})));
+    ].concat(o.hs?[]:[{t:nf(x.st),n:x.st,al:'r',b:1,bg:tot?'#f8e3a6':'#fdf3d7',fg:'#5b3a00'}],[
+    num(x.tgt,String(x.tgt),null,{b:1,bg:'#f0fdfa'})],x.b.map(v=>num(v,String(v),null,{b:1,bg:'#f0fdfa'})));
   const main={head:mhead,rows:R.list.map(x=>mrow(x,0)),foot:mrow(R.tot,1)};
   const rws=G.rows.filter(r=>r.cells.some(c=>c));
   let sched=null;

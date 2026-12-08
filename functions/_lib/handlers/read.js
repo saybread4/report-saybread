@@ -135,6 +135,29 @@ async function stockDict(db) {
   } catch (e) { return null; }
 }
 
+// Penyelamat: bila indeks toko (i_tk) di mv_stock_idx tidak ada di mv_stock_dict (kamus basi / hash beda karena kode stock berbeda
+// huruf besar-kecil atau spasi dari kode di mv_stock_last), toko tampil "undefined". Susun ulang teksnya dari kode di mv_stock_idx + tabel toko.
+async function fillMissingTk(db, list) {
+  const miss = list.filter((e) => e.v === '' || e.v == null);
+  if (!miss.length) return;
+  try {
+    const kodeOf = new Map();
+    for (let i = 0; i < miss.length; i += 500) {
+      const ks = miss.slice(i, i + 500).map((e) => e.k);
+      const rs = await db.query(`SELECT i_tk, MIN(kode) AS kode FROM mv_stock_idx WHERE i_tk IN (${ks.map(() => '?').join(',')}) GROUP BY i_tk`, ks);
+      for (const r of rs) kodeOf.set(num(r.i_tk), r.kode);
+    }
+    const tm = await tokoMap(db);
+    for (const e of miss) {
+      const kode = kodeOf.get(e.k);
+      if (kode == null) continue;
+      const t = tm.get(norm(kode)) || {};
+      const z = (x) => { const v = String(x == null ? '' : x).trim(); return v === '0' ? '' : v; };
+      e.v = JSON.stringify([String(kode).trim(), z(t.toko), z(t.am), z(t.bastr)]);
+    }
+  } catch (e) { console.error('pemulihan kamus toko gagal:', e && e.message); }
+}
+
 // { cab: [{k, v}...], ... } urut k naik. k = indeks asli (hash), v = nilai pertama. Dibaca per halaman (driver memotong 10.000 baris tanpa galat).
 async function stockKeys(db, user) {
   const sc = await stockScope(db, user), out = {};
@@ -150,6 +173,7 @@ async function stockKeys(db, user) {
     for (const [name] of DIM) {
       out[name] = [...used[name]].sort((x, y) => x - y).map((k) => { const v = dict[name].get(k); return { k, v: v == null ? '' : v }; });
     }
+    await fillMissingTk(db, out.tk);
     return out;
   }
   for (const [name, col, icol] of DIM) {
