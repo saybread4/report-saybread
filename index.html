@@ -990,7 +990,8 @@ td.qc{background:var(--hl)!important;font-weight:700;color:#5b3a00}
   <section class="page" id="pgKPI">
     <div class="kbar"><div class="seg big" id="kSub"><button type="button" data-s="kpi" class="on">KPI</button><button type="button" data-s="krit">Kriteria</button></div>
       <span id="kCtl"><select id="kSel" aria-label="Bulan atau periode"></select><select id="kCmp" aria-label="Pembanding"><option value="auto">Pembanding otomatis</option><option value="same">Tgl yang sama</option><option value="closing">Closing bulan lalu</option></select></span>
-      <span id="kDl"><button type="button" class="b g" data-f="xls"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Excel</button> <button type="button" class="b g" data-f="jpg"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>JPG</button></span></div>
+      <div class="dl" id="dlK"><button class="b g"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Download<svg class="ic ch" aria-hidden="true"><use href="#i-chev"/></svg></button>
+        <div class="dl-menu"><a data-f="csv">CSV</a><a data-f="xls">Excel</a><a data-f="jpg">JPG</a></div></div></div>
     <div id="kOut"></div>
   </section>
   <section class="page" id="pgTrend">
@@ -3824,7 +3825,7 @@ document.querySelectorAll('.dl').forEach(d=>{
   const b=d.querySelector('button'),mn=d.querySelector('.dl-menu');
   b.onclick=e=>{e.stopPropagation();if(b.disabled)return;{const j=$('#dlJfa');if(j)j.style.display=isJfa()?'':'none'}const o=mn.classList.contains('on');closeAll();if(!o)mn.classList.add('on')};
   mn.onclick=e=>{const f=e.target.closest('a');if(!f)return;e.stopPropagation();closeAll();
-    d.id==='dlCek'?dlCek(f.dataset.f):d.id==='dlS'?dlStock(f.dataset.f):d.id==='dlB'?dlBas(f.dataset.f):d.id==='dlR'?dlRank(f.dataset.f):SUB==='Budged'&&d.id==='dlM'?(window.BGV==='Toko'?dlBgt(f.dataset.f):dlBgd(f.dataset.f)):isT()?dlTgl(f.dataset.f):SUB==='Item'?dlMon(f.dataset.f):SUB==='Bake'?dlBake(f.dataset.f):dlCtk(f.dataset.f)};
+    d.id==='dlK'?dlKpi(f.dataset.f):d.id==='dlCek'?dlCek(f.dataset.f):d.id==='dlS'?dlStock(f.dataset.f):d.id==='dlB'?dlBas(f.dataset.f):d.id==='dlR'?dlRank(f.dataset.f):SUB==='Budged'&&d.id==='dlM'?(window.BGV==='Toko'?dlBgt(f.dataset.f):dlBgd(f.dataset.f)):isT()?dlTgl(f.dataset.f):SUB==='Item'?dlMon(f.dataset.f):SUB==='Bake'?dlBake(f.dataset.f):dlCtk(f.dataset.f)};
 });
 
 function runDl(m,f){
@@ -6565,11 +6566,7 @@ function kpiModel(){
     ['RANK','BAM','JML TOKO','OMSET\n(Rp)','SELISIH\nOMSET (Rp)','NILAI\nOMSET','SPD','GROWTH\nSPD','NILAI\nSPD','PPD','SELISIH\nPPD (pcs)','NILAI\nPRODUKSI','RETUR %','NILAI\nRETUR','RETUR\nMEMBAIK','NILAI\nMEMBAIK','ACH\nSALES','NILAI\nACH','TOTAL\nNILAI'],
     L.map((o,i)=>({c:[String(o.rank),o.bam,String(o.tk),num(o.rp,0),num(o.v.om,0),String(o.s.om),num(o.spd,0),pct(o.v.spd,2),String(o.s.spd),num(o.ppd,1),num(o.v.prod,2),String(o.s.prod),pct(o.v.ret,2),String(o.s.ret),pct(o.v.imp,2),String(o.s.imp),pct(o.v.ach,1),String(o.s.ach),String(o.total)],bg:color(i)})),[1]);
 }
-$('#kDl').onclick=e=>{
-  const b=e.target.closest('button');if(!b)return;
-  const m=kpiModel();if(!m){toast('Data KPI belum siap');return}
-  runDl(m,b.dataset.f);
-};
+function dlKpi(f){const m=kpiModel();if(!m){toast('Data KPI belum siap');return}runDl(m,f)}
 $('#kSub').onclick=e=>{const b=e.target.closest('button');if(!b)return;KSUB=b.dataset.s;document.querySelectorAll('#kSub button').forEach(x=>x.classList.toggle('on',x===b));if(KSUB==='kpi')kpiLoad();else{KSEQ++;kpiDraw()}};
 $('#kSel').onchange=e=>{KSELV=e.target.value;kpiLoad()};
 $('#kCmp').onchange=()=>kpiLoad();
