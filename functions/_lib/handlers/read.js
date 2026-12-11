@@ -18,7 +18,7 @@ const dmy = (d) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : 
 // Bila tabel belum ada / kosong (belum pernah refresh dengan versi ini) -> null, dan semua orang memakai MAX(tanggal) seperti sebelumnya.
 async function stockLastMap(db) {
   try {
-    const rs = await db.query('SELECT kode, tgl FROM mv_stock_last');
+    const rs = await queryAll(db, 'SELECT kode, tgl FROM mv_stock_last', [], 'kode');   // satu baris per toko: bisa >10.000
     if (!rs.length) return null;
     const m = new Map();
     for (const r of rs) {
@@ -112,7 +112,7 @@ const parseTk = (tk) => {
 async function stockScope(db, user) {
   if (isPusat(user)) return { sql: '1=1', params: [] };
   try {
-    const [last, ok] = await Promise.all([db.query('SELECT kode FROM mv_stock_last'), allowedNorm(db, user)]);
+    const [last, ok] = await Promise.all([queryAll(db, 'SELECT kode FROM mv_stock_last', [], 'kode'), allowedNorm(db, user)]);
     if (last.length && ok !== null) {
       const kodes = last.map((r) => String(r.kode)).filter((k) => ok.has(norm(k)));
       if (!kodes.length) return { sql: '1=0', params: [] };
@@ -126,7 +126,7 @@ async function stockScope(db, user) {
 // Kamus teks hasil refresh (mv_stock_dict): dim -> Map(k -> teks). null bila tabel belum ada / kosong (sebelum refresh stock pertama dengan versi ini).
 async function stockDict(db) {
   try {
-    const rs = await db.query('SELECT dim, k, v FROM mv_stock_dict');
+    const rs = await queryAll(db, 'SELECT dim, k, v FROM mv_stock_dict', [], 'dim, k');
     if (!rs.length) return null;
     const m = {};
     for (const [name] of DIM) m[name] = new Map();
@@ -465,7 +465,7 @@ export const readHandlers = {
         for (const [tg, ks] of kelompokTanggal(norms, last, tgl)) {     // paling banyak 3 kelompok tanggal (jendela stock)
           for (const part of chunks(ks)) {
             const w = inList(NORM('kode'), part);
-            const rows = await db.query(`SELECT kode, plu, SUM(stock_qty) AS q FROM stock WHERE tanggal = ? AND ${w.sql} GROUP BY kode, plu`, [tg, ...w.params]);
+            const rows = await queryAll(db, `SELECT kode, plu, SUM(stock_qty) AS q FROM stock WHERE tanggal = ? AND ${w.sql} GROUP BY kode, plu`, [tg, ...w.params], 'kode, plu');
             for (const r of rows) {
               const k = norm(r.kode);
               if (!stock.has(k)) stock.set(k, new Map());
@@ -478,10 +478,10 @@ export const readHandlers = {
       if (sb.tahun && t.length) {
         for (const part of chunks(t.map((x) => x.kode))) {
           const w = inList('kode', part);
-          const rows = await db.query(
+          const rows = await queryAll(db,
             `SELECT kode, TRIM(deskripsi) AS d, SUM(sales_qty) AS q FROM sales_item
               WHERE ket = 'closing' AND tahun = ? AND bulan = ? AND ${w.sql} GROUP BY kode, TRIM(deskripsi)`,
-            [sb.tahun, sb.bulan, ...w.params]);
+            [sb.tahun, sb.bulan, ...w.params], 'kode, d');
           for (const r of rows) {
             if (!sales.has(r.kode)) sales.set(r.kode, new Map());
             sales.get(r.kode).set(r.d, num(r.q));

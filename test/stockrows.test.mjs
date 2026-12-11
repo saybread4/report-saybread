@@ -61,7 +61,7 @@ test('Stock: halaman dibaca lewat _tidb_rowid (tanpa OFFSET/ORDER BY tabel penuh
   const log = [];
   const rows = (await handlers.getrows.run({ db: fastDb({ log }), user: PUSAT }, [])).toJSON();
   assert.equal(rows.length, TOTAL);
-  assert.ok(log.filter((q) => /_tidb_rowid|OFFSET/.test(q)).every((q) => !/OFFSET/.test(q) || /GROUP BY/.test(q)));
+  assert.ok(log.filter((q) => /FROM mv_stock_idx/.test(q)).every((q) => !/OFFSET/.test(q) || /GROUP BY/.test(q)));
 });
 
 test('Stock: bila _tidb_rowid ditolak, jatuh ke cara OFFSET dan tetap lengkap', async () => {

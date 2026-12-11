@@ -20,7 +20,7 @@ const CACHE_REV = '7';
 // Revisi per fungsi: hanya fungsi yang BENTUK/ISI keluarannya berubah yang dinaikkan di sini. Jangan menaikkan CACHE_REV (berlaku untuk SEMUA fungsi):
 // itu membuang cache Rank, Perform, Monitor, dst. sekaligus, lalu semuanya dihitung ulang bersamaan -> HTTP 503 "Worker exceeded resource limits".
 // 8 = gethistory/gethistori dibaca per halaman (sebelumnya terpotong di 10.000 baris dan hasil terpotongnya ikut tersimpan).
-const FN_REV = { gethistory: '8', gethistori: '8', getmeta: '8', getkpiwyo: '9' };   // getmeta 8 = kamus toko Stock yang kosong/"undefined" dipulihkan (hasil lama di cache dibuang)
+const FN_REV = { gethistory: '8', gethistori: '8', getmeta: '10', getrows: '10', getexcelfd: '10', getkpiwyo: '9' };   // getmeta 8 = kamus toko Stock yang kosong/"undefined" dipulihkan (hasil lama di cache dibuang); getmeta/getrows/getexcelfd 10 = toko ke-10.001 dst. tidak lagi terpotong
 const MEM = new Map();            // kunci -> teks JSON (urutan masuk = urutan paling lama dulu)
 let memBytes = 0;
 const MEM_MAX_BYTES = 8 * 1024 * 1024;     // kecil dengan sengaja: batas memori Worker 128 MB dipakai bersama semua permintaan
